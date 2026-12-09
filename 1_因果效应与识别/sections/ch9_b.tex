@@ -184,13 +184,7 @@ Richardson 与 Robins（2013）指出了这一做法的严重困难。具体而�
 % 箭头：U->A, U->L, A->H, H->Y, H->L, A->Y
 
 
-\begin{rcheck}[R 复现：图 9.11 至图 9.19 的调整集]
-\begin{RCode}[code/S09\_dag.R（节选）]
-library(dagitty)
-g918 <- dagitty("dag{U[latent] H[latent] U->A U->H
-                 A->H H->L H->Y A->Y}")
-adjustmentSets(g918, "A", "Y")                   # 不存在
-\end{RCode}
+\begin{supnote}[补充理解：图 9.11 至图 9.19 的调整集]
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -208,7 +202,7 @@ adjustmentSets(g918, "A", "Y")                   # 不存在
 \end{tabular}
 \end{center}
 图 9.15 与图 9.16、图 9.17 至图 9.19 所用的已测变量完全相同，结论却不同。差别在于 $L$ 本身是结局的原因，还是某个未测变量的代理。
-\end{rcheck}
+\end{supnote}
 
 自第 6 章引入因果图以来，我们已经走了很长一段路。因果 DAG 和 SWIG 是研究者梳理与交流因果假定的强大工具；但正如本章所见，这些图同样受限于一般因果推断所固有的实际约束。具体而言，若不存在针对 $X$ 对 $Y$ 效应的定义明确干预，因果箭头 $X \to Y$ 就无法获得有意义的解释。
 

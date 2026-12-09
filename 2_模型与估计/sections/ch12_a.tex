@@ -115,21 +115,9 @@ Hájek（即加权最小二乘） & 3.44 & 3.44 & 3.44\\
 标准化均数差等于两组均数之差除以合并标准差，绝对值小于 0.1（虚线以内）通常认为两组均衡。加权前有 9 项超过 0.1，加权后都在 0.04 以内。这项检查只针对已测量的 $L$，不能说明未测量的混杂因素是否均衡。
 \end{supfig}
 
-\begin{rcheck}[R 复现：程序 12.2]
-\begin{RCode}[code/S12\_ipw.R（节选）]
-source("../common/code/prep_nhefs.R"); library(geepack)
-d <- nhefs.nmv                                    # 1566 人
-L <- ~ sex + race + age + I(age^2) + factor(education) +
-  smokeintensity + I(smokeintensity^2) + smokeyrs + I(smokeyrs^2) +
-  factor(exercise) + factor(active) + wt71 + I(wt71^2)
-ps  <- fitted(glm(update(L, qsmk ~ .), binomial, d))   # Pr[A=1|L]
-d$w <- ifelse(d$qsmk == 1, 1/ps, 1/(1 - ps))
-range(d$w); mean(d$w)                             # 1.05, 16.70; 2.00
-# 3.44 (2.41, 4.47)
-geeglm(wt82_71 ~ qsmk, data = d, weights = w, id = seqn)
-\end{RCode}
-\texttt{geeglm} 的作用只是给出稳健（三明治）标准误，每名个体自成一群，与重复测量无关。
-\end{rcheck}
+\begin{supnote}[补充理解：程序 12.2 为什么用 GEE]
+程序 12.2 用 GEE 拟合加权回归，作用只是给出稳健（三明治）标准误：每名个体自成一群，与重复测量无关。
+\end{supnote}
 \begin{supnote}[补充理解：为什么不能用加权回归的常规标准误]
 \texttt{lm(…, weights = w)} 把权重理解为观测的精度，权重越大，假定该观测的误差方差越小。IP 权重没有这个含义：权重为 16.7 的一个人代表 16.7 个人，只提供了一个人的信息。三种标准误的比较如下：
 \begin{center}\small

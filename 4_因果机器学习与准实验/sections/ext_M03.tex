@@ -1,15 +1,5 @@
-\begin{rcheck}[R 复现：按式 (3.16)–(3.18) 计算 AIPW 估计值和置信区间]
-以下函数只需要折外预测值 $\hat\mu_{(1)}$、$\hat\mu_{(0)}$、$\hat e$，与所用的学习器无关（模拟见 \texttt{code/M03\_sim.R}）。
-\begin{RCode}[AIPW 的估计与区间]
-aipw <- function(y, w, mu1, mu0, e, level = .95) {
-  # G 即式 (3.17) 的 Gamma
-  G <- mu1 - mu0 + w * (y - mu1) / e - (1 - w) * (y - mu0) / (1 - e)
-  est <- mean(G); se <- sd(G) / sqrt(length(y))
-  z <- qnorm(1 - (1 - level) / 2)
-  c(est = est, se = se, lower = est - z * se, upper = est + z * se)
-}
-\end{RCode}
-模拟数据中 ATE 的真值为 1.5，$n=1000$，重复 2000 次，结果如下。
+\begin{extbox}[延伸：AIPW 置信区间的模拟检验]
+按式 (3.16)–(3.18) 计算 AIPW 估计值和置信区间，只需要折外预测值 $\hat\mu_{(1)}$、$\hat\mu_{(0)}$、$\hat e$，与所用的学习器无关。模拟数据中 ATE 的真值为 1.5，$n=1000$，重复 2000 次，结果如下。
 \begin{center}\small
 \begin{tabular}{lccc}
 \toprule
@@ -23,7 +13,7 @@ AIPW，倾向评分和结局模型都用随机森林 & $-0.002$ & 2.49 & 96.0\% 
 \end{tabular}
 \end{center}
 三种 AIPW 的置信区间都达到名义覆盖率。回归估计量在这里的标准差也很小，但没有现成的标准误公式，偏倚也没有第二个模型加以校正。
-\end{rcheck}
+\end{extbox}
 
 \begin{extbox}[延伸：在随机试验中使用 AIPW]
 随机试验的倾向评分由设计决定，例如 1:1 随机化时 $e(x)=0.5$。推论 3.3 用在这里有三点含义。

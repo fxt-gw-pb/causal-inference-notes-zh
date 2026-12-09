@@ -1,28 +1,10 @@
-\begin{rcheck}[R 复现：NHEFS 中戒烟对体重变化的 TMLE]
-数据和协变量与主线第 12、13 章相同（1566 人）。体重变化是连续变量，先缩放到 $[0,1]$，再按六个步骤计算（完整代码见 \texttt{code/M04\_nhefs.R}）。
-\begin{RCode}[连续结局的 TMLE]
-a <- min(Y); b <- max(Y); Ys <- (Y - a)/(b - a)      # 缩放到 [0, 1]
-D <- data.frame(A, W2)                               # W2 含平方项
-# 第一步（si 为每日吸烟支数）
-m <- glm(Ys ~ . + A:si, quasibinomial, D); QA <- fitted(m)
-Q1 <- predict(m, transform(D, A = 1), type = "response")
-Q0 <- predict(m, transform(D, A = 0), type = "response")
-g  <- fitted(glm(A ~ ., binomial, W2))               # 第二步
-H1 <- A/g; H0 <- (1 - A)/(1 - g)                     # 第三步
-off <- qlogis(QA)
-eps <- coef(glm(Ys ~ -1 + H0 + H1 + offset(off), quasibinomial))
-Q1s <- plogis(qlogis(Q1) + eps[2]/g)                 # 第四步
-Q0s <- plogis(qlogis(Q0) + eps[1]/(1 - g))
-est <- mean(Q1s - Q0s)*(b - a)                       # 第五步
-ic  <- (H1*(Ys - Q1s) - H0*(Ys - Q0s) + Q1s - Q0s)*(b - a) - est
-est + c(0, -1.96, 1.96)*sd(ic)/sqrt(length(Y))       # 第六步
-\end{RCode}
-结果为 3.46 kg（95\% CI：2.50，4.41）。用 \texttt{tmle} 包和 Super Learner（候选算法为均值、线性或 logistic 回归、弹性网、广义加性模型和随机森林）得到 3.48 kg（2.56，4.40）。结局模型中，广义加性模型的权重为 0.73，随机森林为 0.27；倾向评分模型中，广义加性模型为 0.87，均值为 0.13。
-\end{rcheck}
+\begin{extbox}[延伸：NHEFS 中戒烟对体重变化的 TMLE]
+数据和协变量与主线第 12、13 章相同（1566 人）。体重变化是连续变量，先缩放到 $[0,1]$，按本章的六个步骤计算（结局的初始模型用拟二项 logistic 回归），最后再换算回 kg。结果为 3.46 kg（95\% CI：2.50，4.41）。用 Super Learner（候选算法为均值、线性或 logistic 回归、弹性网、广义加性模型和随机森林）估计两个模型，得到 3.48 kg（2.56，4.40）。结局模型中，广义加性模型的权重为 0.73，随机森林为 0.27；倾向评分模型中，广义加性模型为 0.87，均值为 0.13。
+\end{extbox}
 
 \begin{supfig}{同一份数据，不同方法的估计值}
 \supgraphic[0.86]{M04-nhefs.pdf}
-戒烟对体重变化的平均因果效应（NHEFS，1566 人）。前两行取自主线第 12、13 章，双重机器学习取自第 25 章的 R 复现。各方法的估计值相近，置信区间大部分重叠。本例的倾向评分在 0.05--0.78，重叠良好，参数模型也接近正确，所以方法的选择影响不大。各方法依赖相同的识别假定，结果一致不能说明没有未测量混杂。
+戒烟对体重变化的平均因果效应（NHEFS，1566 人）。前两行取自主线第 12、13 章，双重机器学习取自第 25 章的延伸。各方法的估计值相近，置信区间大部分重叠。本例的倾向评分在 0.05--0.78，重叠良好，参数模型也接近正确，所以方法的选择影响不大。各方法依赖相同的识别假定，结果一致不能说明没有未测量混杂。
 \end{supfig}
 
 \begin{extbox}[延伸：阅读和报告 TMLE 分析时应核对的内容]

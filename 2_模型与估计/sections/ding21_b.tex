@@ -150,16 +150,9 @@ Ding 图 21.3 绘制了这一系列检验的 P 值。
   \caption*{\textbf{Ding 图 21.3}\quad 通过反演检验得到的 $\tau_{\mathrm{c}}$ 置信区间：上图未作协变量调整，下图作协变量调整}
 \end{figure}
 
-\begin{rcheck}[R 复现：JOBS II 数据]
-\begin{RCode}[code/C08\_iv.R（节选）]
-library(mediation); data(jobs)
-Z <- jobs$treat; Y <- jobs$job_seek
-D <- as.numeric(as.character(jobs$comply))
-table(Z, D)        # Z=0 组没有人参加培训；Z=1 组 600 人中 372 人参加
-IV_Wald(Z, D, Y)                  # 0.620, 0.067, 0.109
-\end{RCode}
-本机复现的各项结果与正文一致（\texttt{jobsdata.csv} 即 mediation 包中的 \texttt{jobs}）。对照组没有机会参加培训，属于单侧不依从：没有始终接受者和违抗者，单调性自动成立，依从者中的效应就是实际参加者中的效应。意向性治疗分析的效应为 0.067（95\% 置信区间 $-0.031$，0.166），除以 0.62 得到 0.109。两个区间都包含 0，结论相同，正如 21.2.2 节末尾所说。
-\end{rcheck}
+\begin{supnote}[补充理解：JOBS II 的单侧不依从]
+JOBS II 的对照组没有机会参加培训（$Z=0$ 组无人参加；$Z=1$ 组 600 人中 372 人参加），属于单侧不依从：没有始终接受者和违抗者，单调性自动成立，依从者中的效应就是实际参加者中的效应。意向性治疗分析的效应为 0.067（95\% 置信区间 $-0.031$，0.166），除以依从比例 0.62 得到 0.109。两个区间都包含 0，结论相同，正如 21.2.2 节末尾所说。
+\end{supnote}
 
 \compsub{Ding 21.6}{CACE 的解释}
 

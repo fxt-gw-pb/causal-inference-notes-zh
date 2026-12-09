@@ -139,25 +139,6 @@
 \supgraphic[0.95]{S13-predict.pdf}
 左图中每条灰线是一个人，左端是设其未戒烟的预测值，右端是设其戒烟的预测值，黑线是 1629 人的平均。灰线的斜率略有不同，因为模型中有戒烟与吸烟强度的乘积项。右图是全部预测值的分布，两个均值之差就是因果效应的估计值。
 \end{supfig}
-\begin{rcheck}[R 复现：程序 13.1--13.4]
-\begin{RCode}[code/S13\_gformula.R（节选）]
-source("../common/code/prep_nhefs.R"); n <- nhefs   # 1629 人
-f <- wt82_71 ~ qsmk * smokeintensity + sex + race + age +
-  I(age^2) + factor(education) + I(smokeintensity^2) + smokeyrs +
-  I(smokeyrs^2) + factor(exercise) + factor(active) +
-  wt71 + I(wt71^2)
-std <- function(dat) {
-  m <- lm(f, dat)                  # 缺失结局的 63 人自动不参与
-  c(mean(predict(m, transform(dat, qsmk = 0))),   # 都不戒烟
-    mean(predict(m, transform(dat, qsmk = 1)))) } # 都戒烟
-std(n); diff(std(n))               # 1.66, 5.18; 3.52
-# 自助法，1000 次
-set.seed(13)
-b <- replicate(1000, diff(std(n[sample(nrow(n), replace = TRUE), ])))
-diff(std(n)) + c(-1.96, 1.96) * sd(b)             # 2.57, 4.46
-\end{RCode}
-结果与书中一致。程序不必真的复制三份数据，调用两次 \texttt{predict} 即可。
-\end{rcheck}
 
 \begin{techpoint}{13.1}{自助法}
 在第 10 章中，我们讨论了因果效应随机变异的基础。效应估计值需要附带变异性度量，例如标准误（或标准误的函数，如 95\% 置信区间）。由于计算精确估计值存在困难，实践中标准误的估计往往基于依赖渐近性质的大样本近似。然而，有时连大样本近似也过于复杂而难以计算。

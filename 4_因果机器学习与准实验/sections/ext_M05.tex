@@ -1,13 +1,5 @@
-\begin{rcheck}[R 复现：戒烟对体重的影响是否因人而异]
-对主线的 NHEFS 数据（1566 人）拟合因果森林（\texttt{code/M05\_nhefs.R}），协变量与主线第 12--15 章相同。
-\begin{RCode}[code/M05\_nhefs.R（节选）]
-library(grf)
-cf <- causal_forest(X, Y, W, num.trees = 10000)   # 自动估计 m(x)、e(x)
-average_treatment_effect(cf)                      # 3.49 (SE 0.47)
-phi <- get_scores(cf)                             # 每个人的正交信号
-tapply(phi, X[, "sex"], mean)                     # 分组平均效应
-test_calibration(cf)                              # 异质性的检验
-\end{RCode}
+\begin{extbox}[延伸：戒烟对体重的影响是否因人而异]
+对主线的 NHEFS 数据（1566 人）拟合因果森林，协变量与主线第 12--15 章相同。平均处理效应为 3.49 kg（标准误 0.47）。
 \supgraphic[0.96]{M05-nhefs.pdf}
 左图为各亚组的平均效应，右图为每个人的 CATE 估计值。
 \begin{itemize}[leftmargin=*]
@@ -15,7 +7,7 @@ test_calibration(cf)                              # 异质性的检验
   \item \textbf{亚组的差别也不明确。}每日吸烟不超过 10 支者的效应为 1.9 kg，11--20 支者为 4.1 kg，差值为 2.2 kg（95\% CI：0.1，4.3）。这里比较了多个亚组，没有作多重性校正，不能据此下结论。
   \item \textbf{与主线一致。}主线 15.1 节的模型含有戒烟与吸烟量的乘积项，效应在每日 5 支时为 2.8 kg，40 支时为 4.4 kg，方向相同，区间也有大部分重叠。
 \end{itemize}
-\end{rcheck}
+\end{extbox}
 
 \begin{extbox}[延伸：阅读亚组分析和“个体化效应”论文时应核对的内容]
 \begin{enumerate}[leftmargin=*]

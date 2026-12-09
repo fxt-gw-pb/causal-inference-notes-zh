@@ -54,27 +54,6 @@ g 估计的第一步是将模型与观测数据联系起来。为此，回顾由
 \supgraphic[0.8]{S14-grid.pdf}
 上图：每个候选值 $\psi^\dagger$ 拟合一个 logistic 模型，$\hat\alpha_1$ 随 $\psi^\dagger$ 增大而减小，在 3.446 处为零。下图：检验 $\alpha_1=0$ 的 $P$ 值，峰值处为点估计，$P>0.05$ 的范围就是 95\% 置信区间（约 2.5 至 4.5）。
 \end{supfig}
-\begin{rcheck}[R 复现：程序 14.2]
-\begin{RCode}[code/S14\_gest.R（节选）]
-source("../common/code/prep_nhefs.R"); library(geepack)
-L <- ~ sex + race + age + I(age^2) + factor(education) +
-  smokeintensity + I(smokeintensity^2) + smokeyrs + I(smokeyrs^2) +
-  factor(exercise) + factor(active) + wt71 + I(wt71^2)
-n <- nhefs
-mc <- glm(update(L, I(cens == 0) ~ qsmk + .), binomial, n)
-n$wc <- 1/fitted(mc)
-d <- subset(n, cens == 0)                       # 删失权重 W^C
-one <- function(psi) {                          # 检验一个候选值
-  d$H <- d$wt82_71 - psi * d$qsmk
-  m <- geeglm(update(L, qsmk ~ . + H), binomial, d,
-              weights = wc, id = seqn)
-  coef(summary(m))["H", c("Estimate", "Pr(>|W|)")] }
-one(3.446)                                # alpha1 = 0.0000, P = 1.00
-psi <- seq(2, 5, 0.1); p <- sapply(psi, function(x) one(x)[[2]])
-range(psi[p > 0.05])                            # 2.6, 4.4
-\end{RCode}
-网格细化到 0.01 后，区间为 2.55 至 4.40，四舍五入后与书中的 2.5、4.5 略有出入（书中写“大约”）。
-\end{rcheck}
 
 回到非秩保持模型。假设均值模型设定正确（即平均处理效应在 $L$ 的所有水平中都相等），针对 $\psi_1$ 的 g 估计算法（即实现该过程的计算机代码）能给出均值模型参数 $\beta_1$ 的相合估计值。无论个体治疗效应是否为常数，即无论条件加性秩保持是否成立，这一结论都成立。也就是说，g 估计算法的有效性实际上并不要求对所有个体均有 $H(\beta_1) = Y^{a=0}$，其中 $\beta_1$ 是均值模型中的参数值。相反，该算法只要求给定 $L$ 时 $H(\beta_1)$ 与 $Y^{a=0}$ 具有相同的条件均值。
 

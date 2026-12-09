@@ -1,30 +1,19 @@
-\begin{rcheck}[R 复现：西西里的禁烟与急性冠脉事件]
-数据和代码由作者公开（github.com/gasparrini/2017\_lopezbernal\_IJE\_codedata）。下面的代码不需要另装软件包，完整脚本为 \texttt{code/Q03\_its.R}。
-\begin{RCode}
-d <- read.csv("sicily.csv")
-w <- 2 * pi * d$month / 12
-S <- cbind(sin(w), cos(w), sin(2 * w), cos(2 * w))     # Fourier 项
-m1 <- glm(aces ~ offset(log(stdpop)) + smokban + time, poisson, d)
-m2 <- update(m1, family = quasipoisson)                # 过度离散
-m3 <- update(m2, . ~ . + S)                            # 季节性
-m4 <- update(m3, . ~ . + I((time - 36) * smokban))     # 斜率改变
-exp(cbind(coef(m3), confint.default(m3)))["smokban", ]
-pacf(residuals(m3, "deviance"))
-\end{RCode}
+\begin{extbox}[延伸：西西里的禁烟与急性冠脉事件]
+数据由原文作者公开（github.com/gasparrini/2017\_lopezbernal\_IJE\_codedata）。四个模型逐步加入各项：m1 为以人口为偏移量的 Poisson 回归，含禁烟哑变量和线性时间趋势；m2 改用拟 Poisson，允许过度离散；m3 再加两对 Fourier 项（正弦、余弦）调整季节性；m4 再加禁烟后的斜率改变。
 \begin{center}\small
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \toprule
-模型 & RR（95\% 置信区间） & 原文 & 离散参数\\
+模型 & RR（95\% 置信区间） & 离散参数\\
 \midrule
-m1：Poisson & 0.894（0.865，0.925） & 0.894（0.864，0.925） & 1\\
-m2：拟 Poisson & 0.894（0.839，0.953） & （0.839，0.953） & 3.56\\
-m3：拟 Poisson，调整季节 & 0.885（0.839，0.933） & 0.885（0.839，0.933） & 2.26\\
-m4：再加斜率改变 & 0.876（0.827，0.929） & --- & 2.27\\
+m1：Poisson & 0.894（0.865，0.925） & 1\\
+m2：拟 Poisson & 0.894（0.839，0.953） & 3.56\\
+m3：拟 Poisson，调整季节 & 0.885（0.839，0.933） & 2.26\\
+m4：再加斜率改变 & 0.876（0.827，0.929） & 2.27\\
 \bottomrule
 \end{tabular}
 \end{center}
-m4 中斜率改变的率比为每月 1.001（0.998，1.005），$P=0.43$，没有证据支持加入斜率改变。按 m3，禁烟后 23 个月预期有 22\,284 例，实际为 19\,723 例，约少 2600 例。
-\end{rcheck}
+允许过度离散后点估计不变，区间变宽；调整季节后离散参数下降。m4 中斜率改变的率比为每月 1.001（0.998，1.005），$P=0.43$，没有证据支持加入斜率改变。按 m3，禁烟后 23 个月预期有 22\,284 例，实际为 19\,723 例，约少 2600 例。
+\end{extbox}
 
 \begin{extbox}[延伸：阅读和报告中断时间序列研究]
 \begin{enumerate}[leftmargin=*]

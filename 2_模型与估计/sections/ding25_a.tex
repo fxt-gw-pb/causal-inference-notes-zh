@@ -254,20 +254,6 @@ beta.exposure 0.3172989306 0.110948506 2.85987564 0.004811017
 \end{supfig}
 
 
-\begin{rcheck}[R 复现：25.3 节的结果与 MR 软件包]
-\begin{RCode}[code/C09\_mr.R（节选）]
-library(MendelianRandomization)
-o <- within(d, {s <- sign(beta.exposure)                   # 统一方向
-  beta.exposure <- s*beta.exposure; beta.outcome <- s*beta.outcome})
-x <- mr_input(bx = o$beta.exposure, bxse = o$se.exposure,
-              by = o$beta.outcome,  byse = o$se.outcome)
-mr_ivw(x, model = "random")      # 0.317（95% 置信区间 0.101，0.534）
-mr_egger(x)            # 0.452（0.112，0.792）；截距 -0.003，P = 0.31
-mr_median(x, weighting = "weighted") # 0.522（0.319，0.725）
-\end{RCode}
-本机重跑 25.3 节的四段代码，结果与正文一致。\texttt{mr\_bmisbp.csv} 就是 mr.raps 包中的 \texttt{bmi.sbp}（公开的汇总数据）。
-\end{rcheck}
-
 \compsub{Ding 25.4}{对基于 MR 分析的批评}
 
 MR 是 IV 思想的一种应用，依赖于较强的假定。下面从概念、生物学与技术三个角度提出三组批评。

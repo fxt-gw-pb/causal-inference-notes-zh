@@ -412,8 +412,8 @@ TMLE3 <- tmle(Y = ObsData$Y, A = ObsData$A, W = W, family = "binomial",
 
 真实的 ATE 为 19.3\%，MOR 为 2.5。普通回归把 MOR 高估 24\%，AIPTW 和 TMLE-1 高估 20\%，原因可能是模型误设；算法库更丰富的 TMLE-3 把 MOR 的偏倚降到 12\%。对于 ATE，AIPTW 高估约 8\%，TMLE-1 只高估 3\%，TMLE-2 和 TMLE-3 的偏倚为 0。引入机器学习和集成学习减少了 TMLE 的偏倚。结局模型误设而倾向评分模型正确时，TMLE-3 对 ATE 无偏，对 MOR 也接近无偏。
 
-\begin{rcheck}[R 复现：重做表 27.2，并检查标准误和覆盖率]
-按作者公开代码的数据生成模型重做模拟（\texttt{code/M04\_sim.R}，$n=1000$，重复 1000 次），并补充标准差和 95\% 置信区间的覆盖率。估计量按框 4、框 8 至框 10 实现。TMLE-2 和 TMLE-3 把 $\hat g(1\mid W)$ 和 $\hat g(0\mid W)$ 截断在 0.025 以上，结局模型的初始估计不用折外预测（\texttt{cvQinit = FALSE}），以接近原文写作时的软件；AIPTW 和 TMLE-1 不作截断。与作者的代码相同，下半部分的 TMLE-2 和 TMLE-3 也用 Super Learner 估计倾向评分，算法库中包含正确的 logistic 模型。
+\begin{supnote}[补充理解：表 27.2 的标准差与覆盖率]
+按原文作者公开的数据生成模型重做表 27.2 的模拟（$n=1000$，重复 1000 次），并补充标准差和 95\% 置信区间的覆盖率。
 \begin{center}\small
 \begin{tabular}{lccccc}
 \toprule
@@ -436,12 +436,12 @@ TMLE-3 & 0.222 & 0.063 & 87.9\% & 2.73 & 2.56 \\
 \end{tabular}
 \end{center}
 \begin{itemize}[leftmargin=*]
-  \item \textbf{偏倚的差别没有重现。}表 27.2 中 AIPTW 的偏倚为 0.015，这里为 0.001。AIPTW 的标准差很大，1000 次模拟的平均值本身就有约 0.004 的误差。只用 logistic 回归的两种估计量重复 40\,000 次后，AIPTW 的偏倚为 0.005，TMLE-1 为 0.004，相差很小。作者 2020 年公开的重跑记录中，AIPTW 的平均值也是 0.193。
   \item \textbf{精度的差别很明显。}两个模型都误设时，TMLE 的标准差约为 AIPTW 的一半。TMLE-1 与 AIPTW 用相同的模型，都不截断，两者之差完全来自更新的方式。AIPTW 有 45 次得到 $\hat\E[Y(1)]>1$，无法计算 MOR（表中已剔除），TMLE 不会出现这种情况。
-  \item \textbf{TMLE 的覆盖率只有 87\%--88\%。}正性接近不成立时，由影响函数得到的标准误偏小或不稳定。只用 logistic 回归的 TMLE-1 已经如此，改用 Super Learner 并截断倾向评分（TMLE-2、TMLE-3）也没有改善。这里没有检验使用折外预测时的覆盖率。
+  \item \textbf{偏倚都很小。}表 27.2 中 AIPTW 的偏倚（0.015）比 TMLE 大，但 AIPTW 的标准差很大，1000 次模拟的平均值本身就有约 0.004 的误差；重复次数加大后，两者的偏倚相差很小。
+  \item \textbf{TMLE 的覆盖率只有 87\%--88\%。}正性接近不成立时，由影响函数得到的标准误偏小或不稳定。只用 logistic 回归的 TMLE-1 已经如此，改用 Super Learner 并截断倾向评分（TMLE-2、TMLE-3）也没有改善。
   \item \textbf{MOR 的“偏倚”主要来自偏态。}比值比的估计值右偏，平均值大于中位数，而 TMLE-2 和 TMLE-3 的中位数与真值几乎相同。普通回归估计的是条件比值比，本例的真值为 $e^{1}=2.72$，原文以边际比值比 2.5 为标准计算它的偏倚，其中一部分是两个估计目标之间的差别。
 \end{itemize}
-\end{rcheck}
+\end{supnote}
 
 \begin{supfig}{1000 次模拟中 ATE 估计值的分布}
 \supgraphic[0.94]{M04-sim.pdf}

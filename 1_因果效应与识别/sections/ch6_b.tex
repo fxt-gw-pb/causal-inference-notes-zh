@@ -44,20 +44,6 @@
 \end{enumerate}
 同一个变量在一条路径上可以是对撞节点，在另一条路径上不是，所以要逐条路径判断。
 \end{supfig}
-\begin{rcheck}[R 复现：用 dagitty 检查 d-分离]
-\begin{RCode}[code/S06\_dagitty.R（节选）]
-library(dagitty)
-g61 <- dagitty("dag { L -> A -> Y ; L -> Y }")        # 图 6.1
-g68 <- dagitty("dag { A -> L <- Y ; L -> C }")        # 图 6.8
-paths(g61, "A", "L")           # A -> Y <- L 阻断；A <- L 开放
-dseparated(g68, "A", "Y")                             # TRUE
-dseparated(g68, "A", "Y", "L")                        # FALSE
-dseparated(g68, "A", "Y", "C")                        # FALSE
-impliedConditionalIndependencies(g68)
-#  A _||_ C | L      A _||_ Y      C _||_ Y | L
-\end{RCode}
-最后一条命令列出因果图所蕴含的全部独立关系，可以拿来与数据对照。
-\end{rcheck}
 
 \begin{finepoint}{6.2}{忠实性}
 在因果 DAG 中，若没有从 $A$ 指向 $Y$ 的箭头，表示精确原假设成立，即 $A$ 对任何个体的 $Y$ 均无因果效应；而存在箭头 $A \to Y$（如图 6.2 所示）表示 $A$ 至少对总体中某一名个体的结局 $Y$ 具有因果效应。因此，在图 6.2 下，我们通常会预期 $A$ 对 $Y$ 的平均因果效应 $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ 以及 $A$ 与 $Y$ 之间的关联 $\Pr[Y = 1 \mid A = 1] - \Pr[Y = 1 \mid A = 0]$ 均不为零。然而，情况未必如此：图 6.2 所表示的情景中，可能既不存在平均因果效应，也不存在关联。举一个例子，回顾表 4.1 中的数据。心脏移植 $A$ 增加了女性（占总体一半）的死亡风险 $Y$，降低了男性（占总体另一半）的死亡风险。由于 $A$ 的有益效应与有害效应恰好完全抵消，平均因果效应为零，即 $\Pr[Y^{a=1} = 1] = \Pr[Y^{a=0} = 1]$。尽管如此，图 6.2 仍然是正确的因果图，因为治疗 $A$ 影响了总体中部分个体——实际上是所有个体——的结局 $Y$。

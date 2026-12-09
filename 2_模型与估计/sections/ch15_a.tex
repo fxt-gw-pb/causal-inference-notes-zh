@@ -34,20 +34,6 @@
 在 13.2 节中，结局回归是估计标准化结局均值的中间步骤。在这里，结局回归则是分析流程的终点。我们不再将条件均值估计值标准化以估计边际均值，而是直接比较条件均值估计值。在 13.2 节中，我们拟合了一个在 $\beta_2$ 中仅含一个乘积项（$A$ 与吸烟强度之间）的回归模型，即事先将大多数乘积项设为零。使用与 13.2 节相同的模型，这里得到参数估计值 $\hat{\beta}_1 = 2.6$ 与 $\hat{\beta}_2 = 0.05$。举例而言，在每日吸烟 5 支者中，效应估计值 $\widehat{\E}[Y \mid A = 1, C = 0, L] - \widehat{\E}[Y \mid A = 0, C = 0, L]$ 为 2.8（95\% 置信区间：1.5，4.1）；在每日吸烟 40 支者中，为 4.4（95\% 置信区间：2.8，6.1）。结局回归的一种常见做法是假定 $L$ 中任何变量均不存在效应修饰，此时拟合不含乘积项的模型，$\hat{\beta}_1$ 同时作为治疗的条件平均因果效应与边际平均因果效应的估计值。在本例中，不含乘积项的模型得到的估计值为 3.5（95\% 置信区间：2.6，4.3）kg。
 \mnote{代码：程序 15.1}
 
-\begin{rcheck}[R 复现：程序 15.1]
-\begin{RCode}[code/S15\_ps.R（节选）]
-source("../common/code/prep_nhefs.R"); n <- nhefs
-L <- ~ sex + race + age + I(age^2) + factor(education) +
-  smokeintensity + I(smokeintensity^2) + smokeyrs + I(smokeyrs^2) +
-  factor(exercise) + factor(active) + wt71 + I(wt71^2)
-m  <- lm(update(L, wt82_71 ~ qsmk * smokeintensity + .), n)
-coef(m)[c("qsmk", "qsmk:smokeintensity")]               # 2.56, 0.047
-m2 <- lm(update(L, wt82_71 ~ qsmk + .), n)               # 不含乘积项
-confint(m2)["qsmk", ]                             # 3.46 (2.60, 4.32)
-\end{RCode}
-每日吸 5 支者的效应为 $2.56+0.047\times5=2.79$ kg，每日吸 40 支者为 $2.56+0.047\times40=4.43$ kg，与书中一致。
-\end{rcheck}
-
 本章不必再说明如何拟合结局回归模型，因为第 13 章估计参数 g 公式的各组成部分时已经介绍过。将结局回归用于离散结局同样直接。对于二分类结局 $Y$，可以拟合关于 $\Pr[Y = 1 \mid A = a, C = 0, L]$ 的 logistic 模型。
 
 \subsection{倾向评分}

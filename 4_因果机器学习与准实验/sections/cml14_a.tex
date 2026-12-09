@@ -235,24 +235,13 @@ Semenova 和 Chernozhukov（2021）完整推导了 $p(x)'\hat{\beta}$ 作为最�
 \end{figure}
 
 %%box:r401k
-\begin{rcheck}[R 复现：图 28.1 和图 28.2 的两处问题]
-按官方笔记本的代码可以得到与图 28.1、图 28.2 相同的数值，但代码有两处错误，两张图因此都不准确。
+\begin{supnote}[补充理解：图 28.1 和图 28.2 的两处问题]
+图 28.1、图 28.2 由官方笔记本的代码画出，但代码有两处错误，两张图因此都不准确。
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{图 28.1 没有做到交叉拟合。}代码用 \texttt{randomForest(Z, Y, subset = ...)} 在一半样本上拟合。这个函数只有公式接口才接受 \texttt{subset}，矩阵接口会忽略它，森林实际用全部样本拟合。每个家庭的预测值都用到了自己的数据，残差过小，标准误也过小。
-  \item \textbf{图 28.2 用错了基函数。}代码用 \texttt{poly(X, 2)} 拟合，画图时却把系数乘以在网格上重新生成的 \texttt{poly(x\_grid, 2)}。后者是另一组正交多项式，应当用 \texttt{predict(poly(X, 2), x\_grid)}。纵轴的单位也应是万美元，不是千美元。
+  \item \textbf{图 28.1 没有做到交叉拟合。}多余函数实际是用全部样本拟合的，每个家庭的预测值都用到了自己的数据，残差过小，标准误也过小。这正说明了交叉拟合的作用。
+  \item \textbf{图 28.2 用错了基函数。}拟合与画图用的是两组不同的正交多项式基，曲线的数值因此不对。纵轴的单位也应是万美元，不是千美元。
 \end{enumerate}
-\begin{RCode}[正确的做法（code/M05\_401k.R，节选）]
-# phi：5 折交叉拟合得到的正交信号 Y(eta)；inc：收入
-g <- cut(inc, quantile(inc, 0:5/5), include.lowest = TRUE)
-est <- tapply(phi, g, mean)                          # GATE
-se  <- tapply(phi, g, function(v) sd(v)/sqrt(length(v)))
-# 5 组互不重叠，估计值近似独立，同时置信区间的临界值为
-z5  <- qnorm((1 + 0.95^(1/5))/2)                     # 2.57
-B   <- poly(log(inc), 1); fit <- lm(phi ~ B)         # 最优线性近似
-new <- cbind(1, predict(B, log(c(3e4, 7e4))))        # 同一组基
-new %*% coef(fit)
-\end{RCode}
 \supgraphic[0.96]{M05-401k.pdf}
 左图的方点为图 28.1 的结果，圆点为 5 折交叉拟合（重复分折 20 次取平均）的结果；粗线为逐点 95\% 置信区间，细线为同时置信区间。改正后标准误为原图的 2--3 倍，收入第二组的效应为 0.09 万美元，置信区间包含 0。右图中，图 28.2 的曲线约为正确数值的 4--5 倍。效应随收入增加的结论不变。
-\end{rcheck}
+\end{supnote}
 %%endbox

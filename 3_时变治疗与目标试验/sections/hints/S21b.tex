@@ -1,6 +1,6 @@
 \textbf{第 21 章（21.4–21.6）}\par
 1. 取 $R_k = Q_k = 1$，$S_{i,k} = \sum_{j \ge k} A_{i,j}$，$X_{i,k} = A_{i,k} - \widehat{\Pr}[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}]$，则 $\widehat{\beta} = \sum_{i,k} X_{i,k} Y_i \big/ \sum_{i,k} X_{i,k} S_{i,k}$。不需要：$L_1$ 只通过治疗模型 $\Pr[A_1 = 1 \mid L_0, A_0, L_1]$ 进入估计，这正是 g 估计与代入 g 公式的区别。
 
-2. $W^{\bar{C}} = 1/(0.6 \times 0.5) \approx 3.33$，$SW^{\bar{C}} = (0.7 \times 0.8)/(0.6 \times 0.5) \approx 1.87$。留存比例是分子 $\Pr(C_1 = 0 \mid A_0 = 1) = 0.7$，与 $L_0$ 无关，但与 $A_0 = 0$ 的人不同（见 R 复现“两种删失权重的伪总体”）。
+2. $W^{\bar{C}} = 1/(0.6 \times 0.5) \approx 3.33$，$SW^{\bar{C}} = (0.7 \times 0.8)/(0.6 \times 0.5) \approx 1.87$。留存比例是分子 $\Pr(C_1 = 0 \mid A_0 = 1) = 0.7$，与 $L_0$ 无关，但与 $A_0 = 0$ 的人不同（见 21.5 节的补充理解框“用模拟数据看两种伪总体”）。
 
 3. 第一步用 $U \indep M \mid A$ 把 $\Pr[M = m \mid A = a, U = u]$ 换成 $\Pr[M = m \mid A = a]$；加了 $U \to M$ 后这一步不成立，$U$ 消不掉。此时 $A \to M$ 和 $M \to Y$ 都受 $U$ 混杂，前门公式一般不等于 $\Pr[Y^a = y]$，在这张图上 $\Pr[Y^a = y]$ 也不能由观测数据识别。

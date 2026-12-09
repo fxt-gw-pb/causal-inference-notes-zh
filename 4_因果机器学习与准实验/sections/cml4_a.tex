@@ -259,17 +259,7 @@ lasso 本身见 ESL 译注卷一 3.4 节（PDF 第 73 页），交叉验证见�
 %%endbox
 
 %%box:growthR
-\begin{rcheck}[R 复现：表 24.1]
-\begin{RCode}[code/M01\_growth.R（节选）]
-library(hdm); library(sandwich); data(GrowthData)
-Y <- GrowthData$Outcome; D <- GrowthData$gdpsh465
-drop <- c("Outcome", "intercept", "gdpsh465")
-W <- as.matrix(GrowthData[, setdiff(names(GrowthData), drop)])
-ry <- rlasso(W, Y, post = FALSE)$residuals    # 第 1 步：两次 lasso
-rd <- rlasso(W, D, post = FALSE)$residuals
-f  <- lm(ry ~ rd)                             # 第 2 步：残差对残差
-c(coef(f)[2], sqrt(vcovHC(f, type = "HC1")[2, 2]))
-\end{RCode}
+\begin{supnote}[补充理解：表 24.1 与单重选择]
 \begin{center}\small
 \begin{tabular}{lccc}
 \toprule
@@ -283,10 +273,8 @@ OLS（全部 60 个控制变量） & $-0.009$ & 0.032 & $[-0.073,\,0.054]$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-前两行与表 24.1 一致。表 24.1 注明使用 HC1 标准误，此时置信上限为 $-0.0094$；书中的 $-0.010$ 对应不作自由度校正的标准误。
-
-后三行采用后 lasso：预测 $Y$ 时只选中 1 个控制变量，预测 $D$ 时选中 6 个，二者没有重叠。单重选择只保留了前 1 个，遗漏了与 $D$ 密切相关的 6 个，估计值接近零，标准误也明显偏小。
-\end{rcheck}
+前两行即表 24.1。后三行采用后 lasso：预测 $Y$ 时只选中 1 个控制变量，预测 $D$ 时选中 6 个，二者没有重叠。单重选择只保留了前 1 个，遗漏了与 $D$ 密切相关的 6 个，估计值接近零，标准误也明显偏小。
+\end{supnote}
 %%endbox
 
 在以上分析中，我们先用 lasso 估计残差 $\check{Y}$ 和 $\check{D}$，再作普通最小二乘回归，并如同这些残差已知一般直接套用现成的标准误。为何在构造 $\alpha$ 的置信区间时可以合理地忽略第一步的估计？下一节将回答这一问题；简短的答案是 Neyman 正交性。

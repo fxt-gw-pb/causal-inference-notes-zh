@@ -187,20 +187,6 @@ abline(h = 0.05, lty = 2)
 abline(v = gammastar, lty = 2)
 \end{RCode}
 
-\begin{rcheck}[R 复现：Ding 19.3 节的 Rosenbaum 敏感性分析]
-\texttt{code/C05\_rosenbaum.R} 读入 Ding 在 Harvard Dataverse 公开的 \texttt{cps1re74.csv}，按原书代码匹配（另需 \texttt{Matching}、\texttt{sensitivitymv}、\texttt{sensitivitymw} 包）。$\Gamma^{*} = 1.233$ 与原书相同；图 19.1 的三个 P 值是模拟结果，原书没有给随机种子，这里 1 万次模拟得 0.003、0.010、0.082，与原书的 0.002、0.011、0.084 只差模拟误差。两个软件包数据的 $\Gamma^{*}$ 分别为 3.805 与 1.872，与图 19.3 中虚线的位置一致。
-\begin{RCode}[code/C05\_rosenbaum.R（运行结果）]
-匹配对数 248 ；平均差 1581.4 
-Gamma = 1.0：模拟 p = 0.003
-Gamma = 1.1：模拟 p = 0.010
-Gamma = 1.3：模拟 p = 0.082
-senmw：p 首次 >= 0.05 时 Gamma = 1.233 
-erpcp： 39 对；p 首次 >= 0.05 时 Gamma = 3.805 
-lead250： 250 对；p 首次 >= 0.05 时 Gamma = 1.872 
-Lambda = Delta 时：LaLonde 1.954 ；erpcp 7.476 ；lead250 3.455 
-\end{RCode}
-\end{rcheck}
-
 \begin{supnote}[补充理解：$\Gamma$ 有多大才算大]
 $\Gamma$ 只说匹配对内两人接受处理的比值最多相差几倍，没有说未测量混杂 $U$ 与结局有多强的关联。Rosenbaum 与 Silber（2009）把它拆成两个参数：$\Lambda$ 是 $U$ 使接受处理的比值放大的倍数，$\Delta$ 是 $U$ 使配对内结局差为正的比值放大的倍数，二者满足
 \[

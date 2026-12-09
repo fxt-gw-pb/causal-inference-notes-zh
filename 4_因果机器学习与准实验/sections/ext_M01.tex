@@ -1,5 +1,5 @@
-\begin{rcheck}[R 复现：用双重 lasso 分析戒烟与体重变化]
-对主线的 NHEFS 数据（1566 人），把第 15 章回归中的协变量扩展到全部两两交互项和三次项，共 105 列，比较几种方法（\texttt{code/M01\_nhefs.R}）。单位为 kg。
+\begin{extbox}[延伸：用双重 lasso 分析戒烟与体重变化]
+对主线的 NHEFS 数据（1566 人），把第 15 章回归中的协变量扩展到全部两两交互项和三次项，共 105 列，比较几种方法。单位为 kg。
 \begin{center}\small
 \begin{tabular}{lccc}
 \toprule
@@ -14,7 +14,7 @@
 \end{tabular}
 \end{center}
 这里 $n=1566$ 而 $p=105$，$p/n$ 很小，最小二乘仍然可靠，各种调整方法的结果相近。双重 lasso 的优势要在 $p$ 与 $n$ 相当时才显现，如表 24.1。
-\end{rcheck}
+\end{extbox}
 
 \begin{extbox}[延伸：高维协变量与医保数据]
 用医保或电子病历数据研究药物效应时，诊断、处方和操作编码可以产生成百上千个候选协变量。药物流行病学中常用的高维倾向评分（high-dimensional propensity score，hdPS；Schneeweiss 等，2009）按每个编码与暴露、与结局的关联估计它可能造成的混杂偏倚，再挑选排在前面的进入倾向评分模型。双重选择的出发点与此相近：变量是否需要调整，要同时看它与处理和与结局的关系。

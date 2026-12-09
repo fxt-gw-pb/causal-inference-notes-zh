@@ -135,34 +135,5 @@
 \end{center}
 橙色箭头是加权要去掉的箭头。$W^{A,C}$ 把指向 $A$ 和 $C$ 的箭头全部去掉；$SW^{A,C}$ 保留 $A\to C$，因为分子是 $\Pr[C=0\mid A]$。只要没有 $L\to C$，就没有经过 $L$ 的路径把 $C$ 与 $Y$ 联系起来，选择不会带来偏倚。
 \end{supfig}
-\begin{rcheck}[R 复现：程序 12.5--12.7]
-\begin{RCode}[code/S12\_ipw.R（节选）]
-# 12.7 删失权重，用全部 1629 人
-n   <- nhefs; p1 <- mean(n$qsmk)
-pa  <- fitted(glm(update(L, qsmk ~ .), binomial, n))
-swA <- ifelse(n$qsmk == 1, p1/pa, (1 - p1)/(1 - pa))
-# 分母 Pr[C=0|A,L] 与分子 Pr[C=0|A]
-pc  <- fitted(glm(update(L, I(1 - cens) ~ qsmk + .), binomial, n))
-pc0 <- fitted(glm(I(1 - cens) ~ qsmk, binomial, n))
-n$sw <- swA * pc0/pc
-# 只用未删失者拟合：3.50 (2.47, 4.53)
-geeglm(wt82_71 ~ qsmk, data = subset(n, cens == 0),
-       weights = sw, id = seqn)
-\end{RCode}
-各程序的结果与书中一致：
-\begin{center}\small
-\begin{tabular}{llcc}
-\toprule
-程序 & 参数 & 估计值 & 95\% 置信区间\\
-\midrule
-12.2、12.3 & 戒烟的效应（kg） & 3.44 & 2.41, 4.47\\
-12.4 & 每日增加 20 支对不变（kg） & $-1.1$ & $-3.9$, 1.7\\
-12.5 & 死亡的因果比值比 & 1.03 & 0.76, 1.40\\
-12.6 & 性别的效应修饰 $\theta_2$（kg） & $-0.16$ & $-2.21$, 1.89\\
-12.7 & 戒烟的效应，校正删失（kg） & 3.50 & 2.47, 4.53\\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{rcheck}
 
 下面介绍一种替代 IP 加权来调整混杂和选择偏倚的方法：标准化。

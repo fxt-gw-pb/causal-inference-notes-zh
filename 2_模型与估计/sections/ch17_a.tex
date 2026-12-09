@@ -192,24 +192,6 @@
 随后，我们分别针对接受治疗者与未接受治疗者，将 logistic 模型给出的 $\Pr[D_{k+1} = 1 \mid D_k = 0, A = a]$ 估计值用 1 减去后相乘，从而计算出生存概率 $\Pr[D_{k+1} = 0 \mid A = a]$ 的估计值。图 17.4 展示了对危险率作参数估计后得到的生存曲线。这些曲线是图 17.1 中曲线的平滑版本。
 \mnote{代码：程序 17.2}
 
-\begin{rcheck}[R 复现：程序 17.1、17.2]
-\begin{RCode}[code/S17\_surv.R（节选）]
-n <- nhefs                                                # 1629 人
-n$t <- ifelse(n$death == 0, 120, (n$yrdth - 83)*12 + n$modth)
-library(survival)
-# 82.0%, 76.2%
-summary(survfit(Surv(t, death) ~ qsmk, n), times = 120)
-# 176764 行
-P <- n[rep(1:nrow(n), n$t), ]; P$time <- sequence(n$t) - 1
-P$event <- as.integer(P$death == 1 & P$time == P$t - 1)
-m <- glm(event ~ qsmk * (time + I(time^2)), binomial, P)
-h <- predict(m, data.frame(qsmk = 1, time = 0:119),
-             type = "response")
-cumprod(1 - h)[120]                                       # 76.2%
-\end{RCode}
-官方程序以 \texttt{event==0} 为因变量，估计的是一减危险率的 logit，与这里只差正负号。
-\end{rcheck}
-
 \begin{figure}[htbp]
   \centering
   \origfig{fig17-4.pdf}

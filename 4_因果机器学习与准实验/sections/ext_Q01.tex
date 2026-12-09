@@ -1,14 +1,5 @@
-\begin{rcheck}[R 复现：交错采用的分析]
-31.4 节只分析 2004 年提高最低工资的县。同一份数据中，各州在 2002 至 2007 年先后提高最低工资，属于交错采用：2507 个县，其中 1417 个县从未处理，分属 33 个州。Callaway 和 Sant'Anna（2021）的方法先对每一批采用者、每一个时期分别作双重差分，只用当时尚未处理的县作对照，再对这些估计取平均。
-\begin{RCode}[code/Q01\_cs.R（节选）]
-library(did)
-a <- att_gt("lemp", "year", "id", "G", data = d,   # G：开始处理的年份
-            control_group = "notyettreated",
-            base_period = "universal",
-            clustervars = c("id", "st"))           # 按州聚类
-aggte(a, "simple", na.rm = TRUE)                   # 总的平均效应
-aggte(a, "dynamic", na.rm = TRUE)                  # 按处理后的年数
-\end{RCode}
+\begin{extbox}[延伸：交错采用的分析]
+31.4 节只分析 2004 年提高最低工资的县。同一份数据中，各州在 2002 至 2007 年先后提高最低工资，属于交错采用：2507 个县，其中 1417 个县从未处理，分属 33 个州。Callaway 和 Sant'Anna（2021）的方法先对每一批采用者、每一个时期分别作双重差分，只用当时尚未处理的县作对照，再对这些估计取平均（总的平均效应，或按处理后的年数平均）。
 \begin{center}\small
 \begin{tabular}{lccc}
 \toprule
@@ -27,7 +18,7 @@ Callaway--Sant'Anna，总体 & $-0.049$ & 0.006 & 0.015\\
   \item \textbf{标准误。}按州聚类后约为按县聚类的 2.6 倍（Callaway--Sant'Anna）和 3.8 倍（双向固定效应）。处理后第 3 年及以后的估计只来自一两个州，按州聚类的标准误也不可靠，表中没有列出。
   \item 本分析没有调整协变量，只用于比较方法，不宜据此判断最低工资的效应。
 \end{itemize}
-\end{rcheck}
+\end{extbox}
 
 \begin{extbox}[延伸：阅读双重差分研究时应核对的内容]
 \begin{enumerate}[leftmargin=*]

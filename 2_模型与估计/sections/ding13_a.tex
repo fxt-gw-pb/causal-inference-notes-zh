@@ -334,7 +334,7 @@ Li 等（2018a）对观察性研究中的因果估计目标作了统一讨论。
 
 我们也可以构造 $\tau^h$ 的双重稳健估计量，细节留作习题 13.10。
 
-\begin{rcheck}[R 复现：戒烟数据的四种估计目标]
+\begin{supnote}[补充理解：戒烟数据的四种估计目标]
 \begin{center}\small
 \begin{tabular}{lcccc}
 \toprule
@@ -347,5 +347,5 @@ Li 等（2018a）对观察性研究中的因果估计目标作了统一讨论。
 \bottomrule
 \end{tabular}
 \end{center}
-代码见 \texttt{code/C07\_att.R}。四种目标总体的人群特征不同，但效应几乎一样，说明本例的效应修饰较弱（参见习题 13.1：$\tau_T-\tau$ 与 $e(X)$ 和 $\tau(X)$ 的协方差成正比）。重叠总体的标准误最小。WeightIt 包的 \texttt{weightit(..., estimand = "ATO")} 可以直接得到重叠权重。
-\end{rcheck}
+四种目标总体的人群特征不同，但效应几乎一样，说明本例的效应修饰较弱（参见习题 13.1：$\tau_T-\tau$ 与 $e(X)$ 和 $\tau(X)$ 的协方差成正比）。重叠总体的标准误最小。
+\end{supnote}

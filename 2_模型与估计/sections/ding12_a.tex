@@ -336,19 +336,9 @@ se   0.223  0.422  0.235  0.231
 \end{verbatim}
 Hájek 估计量变得与结局回归估计量及双重稳健估计量接近得多，而 Horvitz–Thompson 估计量仍是离群值。
 
-\begin{rcheck}[R 复现：把书中的函数用于戒烟数据]
-\begin{RCode}[code/C06\_dr.R（节选）]
-d <- nhefs.nmv                                            # 1566 人
-x <- model.matrix(~ sex + race + age + I(age^2) + factor(education) +
-  smokeintensity + I(smokeintensity^2) + smokeyrs + I(smokeyrs^2) +
-  factor(exercise) + factor(active) + wt71 + I(wt71^2), d)[, -1]
-OS_ATE(d$qsmk, d$wt82_71, x, n.boot = 1000)
-#      reg   HT Hajek   DR
-# est 3.44 3.42  3.44 3.37
-# se  0.49 0.49  0.49 0.49
-\end{RCode}
-四种估计值都在 3.4 kg 左右，与第 12 至 14 章的结果一致。若倾向评分模型只含性别，双重稳健估计值为 3.44；若结局模型只含性别，也是 3.44；两个模型都只含性别时为 2.50，接近未调整的 2.54。
-\end{rcheck}
+\begin{supnote}[补充理解：双重稳健性的一个演示]
+把本章的四种估计用于戒烟数据（第 12 章所用的 1566 人和协变量），回归、HT、Hajek 和双重稳健估计都在 3.4 kg 左右，与第 12 至 14 章的结果一致。只保留性别一个协变量，可以看到双重稳健性：若倾向评分模型只含性别，双重稳健估计值为 3.44；若结局模型只含性别，也是 3.44；两个模型都只含性别时为 2.50，接近未调整的 2.54。
+\end{supnote}
 
 \compsub{Ding 12.4}{进一步讨论}
 
