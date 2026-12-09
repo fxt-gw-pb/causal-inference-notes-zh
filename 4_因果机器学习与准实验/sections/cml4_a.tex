@@ -1,0 +1,292 @@
+\section{高维线性回归模型中预测效应与因果效应的统计推断}
+
+%%box:guide
+\begin{supnote}[导读]
+本章译自 Chernozhukov 等《Applied Causal Inference Powered by ML and AI》（2026 年 5 月版，以下简称 CML）第 4 章，不含附录 4.A（高维中心极限定理）。节、图、表按本讲义的章号编排，例如 CML 4.3 节是本讲义 24.3 节，CML 图 4.1 是图 24.1；方程、定理、例、注沿用原书编号，例如式 (4.2.3)、定理 4.2.1。CML 4.6 节是学习清单，未译。
+
+\textbf{为什么读。}主线第 13、15 章用回归调整混杂时，协变量只有几个，函数形式由研究者指定。协变量很多（加入交互项、非线性项，或使用病历和医保编码）时，普通回归不稳定，而先用 lasso 筛选变量再作普通回归，得到的置信区间不可信。本章说明怎样在这种情形下对一个系数作有效推断。其核心概念 Neyman 正交性，是第 25 章双重机器学习和第 27 章 TMLE 的共同基础。
+
+\textbf{与主线的对应。}主线 18.4 节介绍了双重稳健机器学习估计量，本章是它在线性模型中的特例。
+
+\textbf{记号。}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+含义 & 主线 What If & 本章 \\
+\midrule
+治疗（处理） & $A$ & $D$，可以是连续变量 \\
+协变量 & $L$ & $W$，称为控制变量；$X=(D,W)$ \\
+样本均值 & $\widehat{\E}[\,\cdot\,]$ & $\mathbb{E}_n[\,\cdot\,]$ \\
+总体残差、估计残差 & --- & $\tilde Y,\tilde D$；$\check Y,\check D$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{系数 $\alpha$ 何时是因果效应。}本章只讨论 $\alpha$ 的统计推断，称它为“预测效应”。要把它解释为平均因果效应，还需要主线第 3 章的可识别性条件（给定 $W$ 的条件可交换性、正性、一致性），并且线性模型正确、效应不随 $W$ 变化。变量再多，也不能代替这些条件。
+\end{supnote}
+%%endbox
+
+\begin{quote}
+“偏趋势回归方法确实绝不可能做到个体趋势方法所做不到的，因为从定义上看，这两种方法导出完全相同的结果。”
+
+（这是对 FWL 定理的文字重述。）
+\begin{flushright}
+——Ragnar Frisch 和 Frederick V. Waugh（1933）
+\end{flushright}
+\end{quote}
+
+在本章中，我们回到一个熟悉的回归思路——考察在保持其余变量 $W$ 不变的情况下，微调某个回归变量 $D$ 时预测结局如何变化——但将其置于高维情形之中，此时控制变量向量 $W$ 可能包含数百乃至数千个变量。本章的核心对象是给定 $(D, W)$ 时 $Y$ 的最优线性预测子中 $D$ 的系数 $\alpha$；目标是在 $p$ 与 $n$ 相当甚至大于 $n$ 的情形下，仍能对 $\alpha$ 作出可靠的统计推断。
+
+我们分三步构建这一统计推断。首先，用双重 lasso（剔除协变量影响）流程学习 $\alpha$：先用 lasso 分别从 $Y$ 和 $D$ 中去除可由 $W$ 解释的部分，再将 $Y$ 余下的部分对 $D$ 余下的部分作回归。其次，解释为什么这一两步估计量的表现如同事先已知总体残差一般——关键性质是 Neyman 正交性，一种将在全书反复出现的低偏倚不敏感条件。第三，将同一思想推广至同时推断多个系数（例如刻画异质性效应的交互项），此时还须考虑多重性并构造同时置信带。
+
+我们用两个例子说明上述思想：一是检验增长经济学中的一个经典收敛假说，二是在性别工资差距中寻找异质性。两个例子指向同一个结论：在高维控制变量情形下，仅有良好的预测是不够的，我们需要专门为统计推断设计的方法。
+
+\subsection{引言}
+
+我们希望学习给定 $X = (D, W)$ 时 $Y$ 的最优线性预测子中回归变量 $D$ 的系数 $\alpha$，并量化其不确定性。$\alpha$ 回答了如下预测效应问题\footnote{我们在 CML 第 5 章至第 11 章详细讨论预测效应问题在何种假定与建模框架下具有因果解释。在这些章节建立的框架下，本章的工具为因果效应的统计推断提供了一种方法。此处仅指出，无论预测效应是否具有因果解释，我们都可能希望对其作出统计推断。}：
+\begin{itemize}
+  \item 如果回归变量 $D$ 增加一个单位，而其他回归变量 $W$ 保持不变，$Y$ 的预测值会如何变化？
+\end{itemize}
+
+等价地，若保持 $W$ 不变并将 $D$ 增加一个单位，最优线性预测子的拟合值约变化 $\alpha$ 个单位。
+
+如前所述，我们将回归变量集合记作 $X = (D, W)$。在 CML 第 1 章中，我们讨论了如何用变量 $D$ 对应的总体回归系数 $\alpha$ 回答上述问题，也讨论了如何通过回归估计这一效应并构造置信区间。现在，我们利用 CML 第 3 章发展的工具，转向高维情形下对 $\alpha$ 的估计与置信区间构造。
+
+此处我们聚焦于 lasso 方法。也可以使用其他惩罚方法，但需注意，除非额外采用数据拆分，否则无法获得理论保证。在 CML 第 9 章（本讲义第 25 章）引入“双重机器学习”或“去偏机器学习”时，我们将详细讨论数据拆分以及更一般机器学习方法的使用。
+
+%%box:ch3
+\begin{supnote}[补充理解：本章用到的 CML 第 3 章结论]
+\begin{itemize}
+  \item \textbf{近似稀疏性}（CML 定义 3.1.1）：把系数按绝对值从大到小排列，第 $j$ 个不超过 $A j^{-a}$，其中 $a>1/2$。系数可以都不为零，但只有少数较大。有效维数 $s$ 约为 $A^{1/a}n^{1/(2a)}$。
+  \item \textbf{lasso 的预测误差}（CML 定理 3.2.1）：误差的均方根至多是 $\sqrt{s\log(\max\{p,n\})/n}$ 的常数倍。与已知哪 $s$ 个变量重要时的 $\sqrt{s/n}$ 相比，多出的对数因子是从 $p$ 个变量中搜寻的代价。
+  \item \textbf{代入规则}：$\lambda$ 由噪声水平、$n$ 和 $p$ 按公式算出，不用交叉验证。R 包 \texttt{hdm} 的 \texttt{rlasso()} 默认采用这种做法。
+  \item \textbf{后 lasso（Post-Lasso）}：先用 lasso 选出变量，再对选中的变量作最小二乘，以减轻系数的收缩。
+\end{itemize}
+lasso 本身见 ESL 译注卷一 3.4 节（PDF 第 73 页），交叉验证见同卷 7.10 节（第 225 页）。
+\end{supnote}
+%%endbox
+
+\subsection{基于双重 lasso 的统计推断}
+
+\subsubsection{单个系数的统计推断}
+
+统计推断的关键在于运用 Frisch–Waugh–Lovell 剔除协变量影响方法。考虑如下简单预测模型：
+\[
+  Y = \alpha D + \beta' W + \epsilon,
+  \tag{CML 4.2.1}
+\]
+其中 $D$ 为目标回归变量，$W$ 由 $p$ 个控制变量组成。剔除 $W$ 的影响后，得到
+\[
+  \tilde{Y} = \alpha \tilde{D} + \epsilon, \qquad \E[\epsilon \tilde{D}] = 0.
+  \tag{CML 4.2.2}
+\]
+
+用文字来说，我们先从 $Y$ 中去除可由 $W$ 线性解释的部分，并对 $D$ 做同样处理；随后，将剩余结局对剩余回归变量作回归所得的斜率便是预测效应 $\alpha$。带波浪号的变量是从 $Y$ 和 $D$ 中去除 $W$ 的线性影响后得到的残差：
+\begin{align*}
+  \tilde{Y} &= Y - \gamma'_{YW} W, & \gamma_{YW} &\in \arg\min_{\gamma \in \mathbb{R}^p} \E[(Y - \gamma' W)^2], \\
+  \tilde{D} &= D - \gamma'_{DW} W, & \gamma_{DW} &\in \arg\min_{\gamma \in \mathbb{R}^p} \E[(D - \gamma' W)^2].
+\end{align*}
+
+随后，可通过将 $\tilde{Y}$ 对 $\tilde{D}$ 作总体线性回归来还原 $\alpha$：
+\[
+  \alpha = \arg\min_{a \in \mathbb{R}} \E[(\tilde{Y} - a \tilde{D})^2] = (\E[\tilde{D}^2])^{-1} \E[\tilde{D}\tilde{Y}].
+\]
+
+另请注意，$a = \alpha$ 求解如下“剔除协变量影响后的”矩方程：
+\[
+  \E[(\tilde{Y} - a \tilde{D}) \tilde{D}] = 0.
+  \tag{CML 4.2.3}
+\]
+
+%%box:fwl
+\begin{supderiv}[补充推导：剔除协变量影响后系数不变（FWL 定理）]
+对任一变量 $V$，记 $\tilde V=V-\gamma_{VW}'W$ 为 $V$ 对 $W$ 作总体线性回归的残差。这一运算是线性的，并且 $\E[W\tilde V]=0$。对模型 $Y=\alpha D+\beta'W+\epsilon$ 两边取残差：
+\begin{align*}
+\tilde Y &= \alpha\tilde D+\beta'\tilde W+\tilde\epsilon \tag*{\small （线性）}\\
+ &= \alpha\tilde D+\epsilon \tag*{\small （$\tilde W=0$；$\E[W\epsilon]=0$，故 $\tilde\epsilon=\epsilon$）}\\
+\E[\epsilon\tilde D] &= \E[\epsilon D]-\gamma_{DW}'\E[W\epsilon]=0 \tag*{\small （$\epsilon$ 与 $D$、$W$ 都不相关）}
+\end{align*}
+因此 $\tilde Y$ 对 $\tilde D$ 的一元回归系数就是 $\alpha$。样本中的最小二乘估计也有同样的等式。
+\end{supderiv}
+%%endbox
+
+现在考虑高维情形下对 $\alpha$ 的估计。为此，假定我们拥有随机样本 $\{(Y_i, X_i)\}_{i=1}^n$，其中 $X_i = (D_i, W_i)$。
+
+为估计 $\alpha$，我们在样本中模仿总体层面的剔除协变量影响过程。在 CML 第 1 章中，$p/n$ 较小，我们在剔除协变量影响步骤中采用普通最小二乘法作为预测方法。现在我们考虑 $p/n$ 不小的情况，改在剔除协变量影响步骤中采用基于 lasso 的方法。
+
+高维线性模型下目标参数 $\alpha$ 的估计过程可概括如下：
+
+\begin{algobox}{双重 lasso 过程}{}
+\begin{enumerate}
+  \item 分别将 $Y_i$ 对 $W_i$ 以及 $D_i$ 对 $W_i$ 作 lasso 回归：
+  \begin{align*}
+    \hat{\gamma}_{YW} &= \arg\min_{\gamma \in \mathbb{R}^p} \sum_i (Y_i - \gamma' W_i)^2 + \lambda_1 \sum_j \hat{\psi}_j^Y |\gamma_j|, \\
+    \hat{\gamma}_{DW} &= \arg\min_{\gamma \in \mathbb{R}^p} \sum_i (D_i - \gamma' W_i)^2 + \lambda_2 \sum_j \hat{\psi}_j^D |\gamma_j|,
+  \end{align*}
+  并得到相应残差：
+  \begin{align*}
+    \check{Y}_i &= Y_i - \hat{\gamma}'_{YW} W_i, \\
+    \check{D}_i &= D_i - \hat{\gamma}'_{DW} W_i.
+  \end{align*}
+  也可以用后 lasso（Post-Lasso）或其他 lasso 衍生方法（Dantzig 选择器、平方根 lasso 等）替代 lasso。
+
+  \item 将 $\check{Y}_i$ 对 $\check{D}_i$ 作最小二乘回归，得到估计量 $\hat{\alpha}$：
+  \[
+    \begin{aligned}
+      \hat{\alpha} &= \arg\min_{a \in \mathbb{R}} \mathbb{E}_n[(\check{Y} - a \check{D})^2] \\
+      &= (\mathbb{E}_n[\check{D}^2])^{-1} \mathbb{E}_n[\check{D}\check{Y}].
+    \end{aligned}
+    \tag{CML 4.2.4}
+  \]
+  我们可以把残差视为已知观测量，直接套用该回归的标准结果。具体而言，记 $\hat{\epsilon}_i := \check{Y}_i - \hat{\alpha} \check{D}_i$，则渐近方差 $\mathsf{V}$ 的异方差稳健估计为
+  \[
+    \hat{\mathsf{V}} = (\mathbb{E}_n[\check{D}^2])^{-1} \mathbb{E}_n[\check{D}^2 \hat{\epsilon}^2] (\mathbb{E}_n[\check{D}^2])^{-1},
+  \]
+  从而 $\hat{\alpha}$ 的标准误为 $\sqrt{\hat{\mathsf{V}}/n}$。
+\end{enumerate}
+\end{algobox}
+
+%%box:flow
+\begin{supfig}{双重 lasso 的步骤}
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=2.1mm,width=1.6mm]},semithick,font=\small,
+  bx/.style={draw,rounded corners=2pt,inner sep=5pt,align=center}]
+  \definecolor{okO}{RGB}{213,94,0}\definecolor{okB}{RGB}{0,114,178}
+  \node[bx] (w) at (0,0) {数据\\$Y,\ D,\ W$};
+  \node[bx,draw=okB] (y) at (4,1) {lasso：$Y$ 对 $W$};
+  \node[bx,draw=okB] (d) at (4,-1) {lasso：$D$ 对 $W$};
+  \node[bx] (ry) at (7.7,1) {残差 $\check Y$};
+  \node[bx] (rd) at (7.7,-1) {残差 $\check D$};
+  \node[bx,draw=okO] (a) at (11.4,0) {最小二乘：$\check Y$ 对 $\check D$\\得到 $\hat\alpha$ 和稳健标准误};
+  \draw[->] (w) -- (y.west); \draw[->] (w) -- (d.west); \draw[->] (y) -- (ry); \draw[->] (d) -- (rd);
+  \draw[->] (ry.east) -- (a); \draw[->] (rd.east) -- (a);
+\end{tikzpicture}
+\end{center}
+前两步（蓝色）是预测问题，用 lasso 完成；最后一步（橙色）是只有一个自变量的普通回归，推断在这一步进行。
+\end{supfig}
+%%endbox
+
+这一过程之所以有效，是因为式 (4.2.3) 的剔除协变量影响矩方程满足 Neyman 正交性——因而第一步的估计误差仅通过高阶项影响 $\hat{\alpha}$。下文将详细说明这一性质。
+
+一种看似简便的做法是：只将 $Y$ 对 $(D, W)$ 作一次 lasso 回归，保留选出的控制变量，再用最小二乘法重新拟合。这种“单重选择”思路用于预测尚可，但对 $\alpha$ 却可能给出偏倚严重的点估计值和具有误导性的置信区间；在说明 Neyman 正交性之后，我们将回到这一失效情形。
+
+双重 lasso 过程的良好表现依赖于总体回归系数 $\gamma_{YW}$ 和 $\gamma_{DW}$ 满足近似稀疏性且排序后的系数以足够快的速度衰减，以及对 lasso 调节参数的审慎选择。就近似稀疏性而言，我们要求排序后的系数满足
+\[
+  |\gamma_{YW}|_{(j)} \le A j^{-a} \quad \text{且} \quad |\gamma_{DW}|_{(j)} \le A j^{-a}
+\]
+对 $a > 1$ 及 $j = 1, \dots, p$ 成立\footnote{注意，此时该问题的有效维数 $s$ 为 $s \approx A^{1/a} n^{1/2a} \ll n^{1/2}$。直观地说，非零系数的有效个数增长慢于 $\sqrt{n}$。}。更强的衰减要求 $a > 1$ 反映出我们的目标是对 $\alpha$ 作 $\sqrt{n}$ 速率的统计推断，而不仅仅是对 $Y$ 和 $D$ 作出良好预测；第一步的估计误差必须足够小，使其影响在第二步中消失。
+
+在这些稀疏性条件下，我们可以采用 CML 第 3 章概述的代入规则来选择 $\lambda_1$ 和 $\lambda_2$。重要的是，采用这些调节参数从理论上保证在近似稀疏性下既能为 $D$ 和 $Y$ 构造高质量的预测规则，又能同时避免过拟合。缺少这些保证时，便无法在理论上确保第一步对 $\check{D}$ 和 $\check{Y}$ 的估计不对最终估计量 $\hat{\alpha}$ 产生一阶影响。尽管在剔除协变量影响步骤中使用交叉验证 lasso 可达到相近的理论表现，但我们发现它在中等样本量下往往容易过拟合，导致在模拟研究中的实际表现不佳。我们将在 CML 第 9 章引入双重（或去偏）机器学习时再次讨论这一问题。届时将展示，如何在不牺牲有效统计推断的前提下使用灵活的学习器——包括采用数据驱动调节方式的 lasso 及其他正则化估计量。核心机制是交叉拟合，它能够防范多余函数估计步骤中的过拟合\footnote{作为简要预告，交叉拟合是一种高效的样本拆分形式。我们在数据的 $K - 1$ 折上估计多余函数，并在余下的留出折上计算正交得分（在本章中即为残差）。对每个留出折轮流执行这一操作，即可得到一整套交叉拟合得分，随后用它计算目标参数的最终估计量。}。
+
+为明确思路，设想我们能够观测到式 (4.2.2) 中的总体残差 $\tilde{Y}$ 和 $\tilde{D}$。那么，将 $\tilde{Y}$ 对 $\tilde{D}$ 作普通最小二乘回归即可给出关于 $\alpha$ 的常规 $\sqrt{n}$ 速率近似正态推断。双重 lasso 理论的核心内容在于：在近似稀疏性和适当的调节参数选取下，使用估计残差的可行过程的表现与已知这些理想（oracle）残差时相同。
+
+\paragraph{定理 4.2.1（高维回归中基于双重 lasso 的自适应推断）} 在上述 $a > 1$ 的近似稀疏性条件、CML 第 3 章定理 3.2.1 所需的条件（例如受限等距性）以及其他正则条件下，$\check{D}_i$ 和 $\check{Y}_i$ 中的估计误差对 $\hat{\alpha}$ 没有一阶影响，并且
+\[
+  \sqrt{n}(\hat{\alpha} - \alpha) \approx \sqrt{n}\mathbb{E}_n[\tilde{D}\epsilon] / \mathbb{E}_n[\tilde{D}^2] \stackrel{\mathrm{a}}{\sim} N(0, \mathsf{V}),
+\]
+其中
+\[
+  \mathsf{V} = (\E[\tilde{D}^2])^{-1} \E[\tilde{D}^2 \epsilon^2] (\E[\tilde{D}^2])^{-1}.
+\]
+
+%%box:remainder
+\begin{supderiv}[补充推导（选读）：为什么要求 $a>1$]
+记估计残差与总体残差之差为 $r_D=\check D-\tilde D$，$r_Y=\check Y-\tilde Y$，它们都是 $W$ 的线性函数，大小约为 $\sqrt{s\log(p\vee n)/n}$。于是 $\check Y-\alpha\check D=\epsilon+r_Y-\alpha r_D$，
+\begin{align*}
+\hat\alpha-\alpha &=\frac{\mathbb{E}_n[\check D(\check Y-\alpha\check D)]}{\mathbb{E}_n[\check D^2]} \tag*{\small （由式 (4.2.4)）}\\
+\text{分子} &=\underbrace{\mathbb{E}_n[\tilde D\epsilon]}_{\text{主项}}
+ +\underbrace{\mathbb{E}_n[\tilde D(r_Y-\alpha r_D)]+\mathbb{E}_n[r_D\epsilon]}_{\text{一阶误差项}}
+ +\underbrace{\mathbb{E}_n[r_D(r_Y-\alpha r_D)]}_{\text{二阶误差项}} \tag*{\small （展开）}
+\end{align*}
+\begin{itemize}
+  \item 主项就是已知总体残差时的误差，大小为 $1/\sqrt n$。
+  \item $\tilde D$ 和 $\epsilon$ 都与 $W$ 不相关，所以一阶误差项的总体对应量为零，在样本中可以忽略。这正是正交性的作用。
+  \item 二阶误差项是两个预测误差的乘积，大小约为 $s\log(p\vee n)/n$。它要远小于 $1/\sqrt n$，就要求 $s\log(p\vee n)\ll\sqrt n$。由 $s\approx n^{1/(2a)}$，需要 $1/(2a)<1/2$，即 $a>1$。
+\end{itemize}
+如果只关心预测，$s\log(p\vee n)\ll n$ 就够了，对应 $a>1/2$。
+\end{supderiv}
+%%endbox
+
+注意，主导项 $\sqrt{n}\,\mathbb{E}_n[\tilde{D}\epsilon] / \mathbb{E}_n[\tilde{D}^2]$ 正是将理想残差 $\tilde{Y}$ 对 $\tilde{D}$ 回归所得到的结果。
+
+上述结论意味着 $\hat{\alpha}$ 集中在 $\alpha$ 的 $\sqrt{\mathsf{V}/n}$ 邻域内，且偏离程度受正态分布律控制。双重 lasso 估计量的近似性态与低维模型中最小二乘估计量的近似性态相同；参见 CML 第 1 章定理 1.4.2。
+
+与低维情形一样，我们可以利用上述结果为 $\alpha$ 构造置信区间。$\hat{\alpha}$ 的标准误为
+\[
+  \sqrt{\hat{\mathsf{V}}/n},
+\]
+其中 $\hat{\mathsf{V}}$ 是 $\mathsf{V}$ 的代入估计量。例如，这一结果意味着区间
+\[
+  [\hat{\alpha} \pm 1.96\sqrt{\hat{\mathsf{V}}/n}]
+\]
+在约 95\% 的情形下覆盖 $\alpha$。
+
+\subsubsection{在检验收敛假说中的应用}
+
+我们给出一个用 lasso 剔除协变量影响以估计高维线性回归模型中回归系数 $\alpha$ 的实证例子：
+\[
+  Y = \alpha D + \beta' W + \epsilon.
+\]
+
+在本例中，我们关心在控制一国制度、教育及其他类似特征（$W$）后，各国经济增长率（$Y$）与初始财富水平（$D$）之间的关系。
+
+这一关系由 $\alpha$ 刻画，即“收敛／发散速度”，它预测在控制 $W$ 之后，穷国追赶富国（$\alpha < 0$）或进一步落后于富国（$\alpha > 0$）的速度。这里，我们希望了解在控制教育及其他特征的情况下，穷国的经济增长是否快于富国。也就是说，收敛速度是否为负：是否满足 $\alpha < 0$\footnote{假说 $\alpha < 0$ 对应于 Solow 增长模型所预言的收敛假说。Robert M. Solow 是世界知名的 MIT 经济学家，曾获 1987 年诺贝尔经济学奖。}？
+
+在所用数据中，结局（$Y$）为一国财富（人均国内生产总值，GDP）已实现的年增长率，目标回归变量（$D$）为一国财富的初始水平，控制变量（$W$）包括衡量该国教育水平、制度质量、贸易开放度及政治稳定性的指标。该样本基于 Barro 和 Lee（2013）的 Barro–Lee 数据集，包含 90 个国家和约 60 个控制变量。因此 $p \approx 60$、$n = 90$，$p/n$ 并不小。我们预期最小二乘法给出的 $\alpha$ 估计值质量较差、噪声较大，而基于 lasso 剔除协变量影响的方法能够给出高质量的 $\alpha$ 估计值。
+
+为明确记号，$Y_i$ 表示人均 GDP 已实现的年增长率，$D_i$ 表示人均 GDP 的初始水平，$W_i$ 汇集了所控制的其他国家特征。
+
+\begin{table}[htbp]
+  \centering
+  \caption{收敛系数的估计值。表中报告的是带有限样本校正的设定稳健标准误，即“HC1”。} % book: Table 4.1
+  \begin{tabular}{lrrc}
+    \toprule
+    & 估计值 & 标准误 & 95\% CI \\
+    \midrule
+    OLS & $-0.009$ & $0.032$ & $[-0.073,\, 0.054]$ \\
+    双重 lasso & $-0.045$ & $0.018$ & $[-0.080,\, -0.010]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+最小二乘法给出的收敛速度估计噪声相当大，无法就收敛假说得出有力结论。例如，95\% 置信区间很宽，同时包含正值与负值。由于本例中 $p/n$ 并不小，我们也应对 OLS 结果——尤其是标准误——持高度怀疑态度。例如，Cattaneo 等（2018）表明，当 $p/n$ 不小时，线性模型中的常规稳健标准误甚至不是相合的。形成鲜明对比的是，尽管 $p/n$ 并不接近 0，双重 lasso 仍能给出精确的估计值，并据此得到具有理论依据的推断结论。基于 lasso 的点估计值为 $-4.5\%$，（年）收敛率的 95\% 置信区间为 $-8\%$ 至 $-1\%$。这一实证证据与条件收敛假说相符。
+
+%%box:growthfig
+\begin{supfig}{经济增长数据剔除控制变量前后的散点图}
+\supgraphic[0.92]{M01-growth.pdf}
+每个点是一个国家。左图不考虑控制变量，初始财富与增长率几乎无关；右图是用 lasso 剔除 60 个控制变量的影响后的残差，斜率为 $-0.045$，即表 24.1 中双重 lasso 的估计值。
+\end{supfig}
+%%endbox
+
+%%box:growthR
+\begin{rcheck}[R 复现：表 24.1]
+\begin{RCode}[code/M01\_growth.R（节选）]
+library(hdm); library(sandwich); data(GrowthData)
+Y <- GrowthData$Outcome; D <- GrowthData$gdpsh465
+drop <- c("Outcome", "intercept", "gdpsh465")
+W <- as.matrix(GrowthData[, setdiff(names(GrowthData), drop)])
+ry <- rlasso(W, Y, post = FALSE)$residuals    # 第 1 步：两次 lasso
+rd <- rlasso(W, D, post = FALSE)$residuals
+f  <- lm(ry ~ rd)                             # 第 2 步：残差对残差
+c(coef(f)[2], sqrt(vcovHC(f, type = "HC1")[2, 2]))
+\end{RCode}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+方法 & 估计值 & 标准误 & 95\% CI \\
+\midrule
+OLS（全部 60 个控制变量） & $-0.009$ & 0.032 & $[-0.073,\,0.054]$ \\
+双重 lasso & $-0.045$ & 0.018 & $[-0.080,\,-0.009]$ \\
+双重 lasso（改用后 lasso） & $-0.050$ & 0.015 & $[-0.080,\,-0.020]$ \\
+双重选择（24.5 节） & $-0.050$ & 0.016 & $[-0.081,\,-0.019]$ \\
+单重选择（无效，见 24.3 节） & $-0.011$ & 0.005 & $[-0.021,\,-0.001]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+前两行与表 24.1 一致。表 24.1 注明使用 HC1 标准误，此时置信上限为 $-0.0094$；书中的 $-0.010$ 对应不作自由度校正的标准误。
+
+后三行采用后 lasso：预测 $Y$ 时只选中 1 个控制变量，预测 $D$ 时选中 6 个，二者没有重叠。单重选择只保留了前 1 个，遗漏了与 $D$ 密切相关的 6 个，估计值接近零，标准误也明显偏小。
+\end{rcheck}
+%%endbox
+
+在以上分析中，我们先用 lasso 估计残差 $\check{Y}$ 和 $\check{D}$，再作普通最小二乘回归，并如同这些残差已知一般直接套用现成的标准误。为何在构造 $\alpha$ 的置信区间时可以合理地忽略第一步的估计？下一节将回答这一问题；简短的答案是 Neyman 正交性。

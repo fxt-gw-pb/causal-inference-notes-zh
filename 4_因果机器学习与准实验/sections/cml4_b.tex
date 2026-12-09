@@ -1,0 +1,430 @@
+\subsection{剔除协变量影响为何有效：Neyman 正交性}
+
+\subsubsection{Neyman 正交性}
+
+在双重 lasso 方法中，$\alpha$ 为目标参数，$\eta$ 为投影\term{多余参数}{nuisance parameters}，其真值为
+\[
+  \eta^o = (\gamma'_{YW}, \gamma'_{DW})'.
+\]
+
+由于学得的 $\alpha$ 估计值 $\hat{\alpha}$ 依赖于多余参数的取值，明确写出 $\hat{\alpha}$ 对多余参数的依赖关系会很有帮助：
+\[
+  \hat{\alpha}(\eta).
+\]
+
+对于本书将介绍的大多数估计过程，我们都可以构造估计量 $\hat{\alpha}(\eta)$ 的总体对应量
+\[
+  \alpha(\eta)
+\]
+使得样本内估计过程在严格意义下收敛于它。
+
+例如，双重 lasso 过程先构造残差
+\[
+  \check{Y}_i(\eta) = Y_i - \eta_1' W_i, \qquad \check{D}_i(\eta) = D_i - \eta_2' W_i,
+\]
+再通过求解经验估计方程得到 $\hat{\alpha}(\eta)$：
+\[
+  \widehat{\mathsf{M}}(a, \eta) := \mathbb{E}_n\bigl[(\check{Y}(\eta) - a \check{D}(\eta)) \check{D}(\eta)\bigr] = 0.
+\]
+
+这一过程隐式定义了函数 $\hat{\alpha}(\eta)$。考虑该过程的总体对应形式：构造残差
+\[
+  \tilde{Y}(\eta) = Y - \eta_1' W, \qquad \tilde{D}(\eta) = D - \eta_2' W,
+\]
+并求解总体矩方程
+\[
+  \mathsf{M}(a, \eta) := \E\bigl[(\tilde{Y}(\eta) - a \tilde{D}(\eta)) \tilde{D}(\eta)\bigr] = 0,
+  \tag{CML 4.3.1}
+\]
+该方程同样隐式定义了函数 $\alpha(\eta)$。
+
+双重 lasso 方法的核心思想在于：在总体极限下，该学习目标参数 $\alpha$ 的过程对多余参数在其真值 $\eta^o$ 附近的局部扰动是一阶不敏感的，即
+\[
+  \partial_\eta \alpha(\eta^o) = 0.
+  \tag{CML 4.3.2}
+\]
+\mnote{严格来说，这里用 $\partial_\eta$ 表示关于 $\eta$ 的方向导数（Gateaux 导数）。}
+
+我们将式 (4.3.2) 所刻画的目标参数对多余参数的局部不敏感性，称为估计过程的 Neyman 正交性。
+
+%%box:gateaux
+\begin{supnote}[补充理解：记号 $\partial_\eta$ 与“一阶不敏感”]
+$\eta$ 是一组参数。让它从真值 $\eta^o$ 出发，沿某个方向 $h$ 移动一小段 $t$，观察 $\alpha(\eta^o+th)$ 在 $t=0$ 处对 $t$ 的导数，这就是沿方向 $h$ 的 Gateaux 导数。$\partial_\eta\alpha(\eta^o)=0$ 表示沿任何方向该导数都是零。
+
+由 Taylor 展开，$\alpha(\eta^o+th)-\alpha(\eta^o)=0\cdot t+O(t^2)$。若多余参数的误差为 $n^{-1/4}$，目标参数受到的影响约为 $n^{-1/2}$；误差再小一些，这一影响就小于抽样误差。
+\end{supnote}
+%%endbox
+
+Neyman 正交性对获得高质量的估计和统计推断至关重要，在高维情形下尤其如此。在高维情形下，我们通过正则化方法求解适当的预测问题来估计多余参数。正则化通常会带来偏倚；直观地看，代入多余参数的正则化估计值，相当于代入接近但不严格等于真值 $\eta^o$ 的参数值。由于 Neyman 正交性保证目标参数对多余参数在真值附近的扰动局部不敏感，这种偏倚至少在一阶上不会传递到目标参数的估计中。
+
+下面对双重 lasso 过程证明 $\partial_\eta \alpha(\eta^o) = 0$。由于函数 $\alpha(\eta)$ 由方程 $\mathsf{M}(a, \eta) = 0$ 隐式定义，令 $\alpha = \alpha(\eta^o)$，由隐函数定理可得
+\[
+  \partial_\eta \alpha(\eta^o) = -\partial_a \mathsf{M}(\alpha, \eta^o)^{-1} \partial_\eta \mathsf{M}(\alpha, \eta^o).
+\]
+
+其中
+\[
+  \partial_\eta \mathsf{M}(\alpha, \eta^o)
+\]
+包含两个分量：
+\[
+  \partial_{\eta_1} \mathsf{M}(\alpha, \eta^o) = -\E[W \tilde{D}(\eta^o)] = -\E[W(D - \gamma'_{DW} W)] = 0
+\]
+以及
+\begin{align*}
+  \partial_{\eta_2} \mathsf{M}(a, \eta)
+  &= \E\Bigl[a W \tilde{D}(\eta) - W(\tilde{Y}(\eta) - a \tilde{D}(\eta))\Bigr] \\
+  &= -\E[W \tilde{Y}(\eta)] + 2 a \E[W \tilde{D}(\eta)].
+\end{align*}
+
+在 $a = \alpha$ 且 $\eta = \eta^o$ 处求值，得
+\[
+  \partial_{\eta_2} \mathsf{M}(\alpha, \eta^o) = -\E[W(Y - \gamma'_{YW} W)] + 2\E[\alpha W(D - \gamma'_{DW} W)] = 0.
+\]
+
+上述讨论可概括如下：
+
+\begin{algobox}{Neyman 正交性}{}
+若所关注的参数 $\alpha$ 依赖于真值为 $\eta^o$ 的多余参数 $\eta$，且满足
+\[
+  \partial_\eta \alpha(\eta^o) = 0,
+\]
+则称 $\alpha$ 关于多余参数 $\eta$ 满足 Neyman 正交性。
+
+若参数 $\alpha$ 定义为方程 $\mathsf{M}(a, \eta) = 0$ 关于 $a$ 的根（该方程依赖于真值为 $\eta^o$ 的多余参数 $\eta$），且满足
+\[
+  \partial_\eta \mathsf{M}(\alpha, \eta^o) = 0,
+\]
+则称该方程满足 Neyman 正交性。
+
+这一原则也适用于本章所讨论的高维线性模型之外的问题。
+\end{algobox}
+
+%%box:orthfig
+\begin{supfig}{多余参数有误差时，正交与非正交矩条件的解}
+\supgraphic[0.66]{M01-orth.pdf}
+采用例 4.3.1 的系数（$\tilde D$ 的方差改为 1），令多余参数整体偏离真值的比例为 $t$，解出总体矩条件的根。真值为 $\alpha=1$。非正交的矩条件在 $t=0$ 处斜率不为零，多余参数的误差按比例传给 $\alpha$；正交的矩条件在 $t=0$ 处斜率为零，误差只以平方的量级传入。误差较大时，正交的矩条件也会有明显偏倚。
+\end{supfig}
+%%endbox
+
+\subsubsection{如果不具备 Neyman 正交性会怎样？}
+
+如果不具备 Neyman 正交性，就不能指望得到高质量的目标参数估计值。例如，在高维线性模型的统计推断中，人们可能会想到下面这种看似合理的方法：
+
+\begin{algobox}{（无效的）单重选择／朴素方法}{}
+在这种无效方法中，先将 $Y$ 对 $D$ 和 $W$ 作 lasso 回归，在所关注的协变量之外选出有关协变量 $W_Y$，再将 $Y$ 对 $D$ 和 $W_Y$ 用最小二乘法重新拟合，最后基于后一回归按常规方法对目标参数作统计推断。
+\end{algobox}
+
+尽管上述方法简单且看似符合直觉，但如果目的是对 $\alpha$ 作统计推断，它并非有效方法。若目的仅在于预测结局，这种方法尚可，但对所关注的参数 $\alpha$ 却可能得出极具误导性的结论，正如下文例 4.3.1 所示。
+
+上述朴素方法所依赖的矩条件为
+\[
+  \mathsf{M}(a, b) = \E[(Y - a D - b' W) D] = 0.
+\]
+
+当 $b = \beta$ 时，真值 $a = \alpha$ 满足这一矩条件。此时，它与低维普通最小二乘法背后关于 $\alpha$ 的经典矩条件一致，即令预测误差与每个预测变量正交。
+
+然而，该矩条件并不具备 Neyman 正交性，因为
+\[
+  \partial_b \mathsf{M}(\alpha, \beta) = -\E[DW] \neq 0,
+\]
+除非 $D$ 与 $W$ 正交\footnote{在“纯”随机对照试验（RCT）中，处理分配独立于所有其他变量；将 $D$ 去均值后，$D$ 与 $W$ 正交，因此在这一情形下 Neyman 正交性自动成立。}。由于 $\mathsf{M}(a, b)$ 不满足 Neyman 正交性，对 $\beta' W$ 的估计所带的偏倚以及慢于参数速率的收敛速度
+\[
+  \sqrt{s \log(p \vee n) / n}
+\]
+都会传递到求解 $\mathsf{M}(a, b)$ 经验对应方程所得的 $\alpha$ 估计值中，使其产生偏倚且收敛速度慢于 $\sqrt{n}$。上述“单重选择”过程求得的正是这一矩条件的解。因此，尽管这种朴素方法给出的 $\alpha$ 估计量在大样本下仍会趋近真值（以慢于 $\sqrt{n}$ 的速率），但其偏倚收敛过慢，导致常规推断方法无法提供可靠的统计推断。
+
+我们可以构造一个模拟实验，验证这种朴素方法得到的 $\alpha$ 估计值质量较差。
+
+\paragraph{例 4.3.1} 在关于正交与非正交学习实验的 R Notebook 和 Python Notebook 中，我们在如下计算实验中比较了朴素方法与正交方法的表现：取 $p = n = 100$，$\beta_j = 1/j^2$，$(\gamma_{DW})_j = 1/j^2$，且
+\begin{align*}
+  W &\sim N(0, I_p), \\
+  D &= \gamma'_{DW} W + \nu, \qquad \nu \sim N(0, 1)/4, \\
+  Y &= 1 \cdot D + \beta' W + \varepsilon_Y, \qquad \varepsilon_Y \sim N(0, 1).
+\end{align*}
+
+注意到在这一设计中 $\tilde{D} := D - \gamma'_{DW} W = \nu$。由图 24.1 所示直方图可见，朴素估计量存在严重偏倚，这与其估计策略缺乏 Neyman 正交性的预期相符；同时，双重 lasso 估计量通过规范的剔除协变量影响步骤满足了 Neyman 正交性，因而近似无偏且近似服从正态（Gaussian）分布。
+
+朴素估计量表现不佳的原因在于，它只选择对结局具有较强预测力的控制变量，从而遗漏了对结局预测力较弱的变量。然而，对结局预测力较弱的变量仍可能是 $D$ 的强预测变量，此时舍弃这些控制变量便会造成严重的遗漏变量偏倚。相比之下，正交方法求解两个预测问题——一个预测 $Y$，另一个预测 $D$——从而找出对二者中任一变量有关的控制变量。所得残差因而近似实现了“去混杂”。
+
+%%box:nbias
+\begin{supfig}{单重选择失效的原因}
+\supgraphic[0.95]{M01-nbias.pdf}
+沿用例 4.3.1 的设定，$p=n$，每个样本量重复 600 次（\texttt{code/M01\_sim\_n.R}）。
+
+左图：单重选择的偏倚是标准差的 2–4 倍，样本量从 100 增加到 800 时没有减轻，置信区间因此不可信；双重 lasso 的偏倚始终在标准差的 0.4 倍以内。
+
+右图：$W_2$ 对 $D$ 的影响很容易识别，用 $D$ 对 $W$ 的 lasso 每次都能选中；而在 $Y$ 对 $D$、$W$ 的 lasso 中，$D$ 已经代表了 $W_2$ 的大部分信息，$W_2$ 只有 1\% 的机会入选。遗漏 $W_2$ 造成的混杂就留在 $\hat\alpha$ 中。
+\end{supfig}
+%%endbox
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.42]{cml4-1.pdf} % book: Figure 4.1
+  \caption{上图：正交估计量以真值为中心的模拟分布。下图：朴素（单重选择）非正交估计量以真值为中心的模拟分布。}
+\end{figure}
+
+%%box:simR
+\begin{rcheck}[R 复现：例 4.3.1]
+按例 4.3.1 的设定重复 2000 次（\texttt{code/M01\_sim.R}），比较本章的几种方法。真值为 1，置信区间取估计值 $\pm1.96$ 个稳健标准误。
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+方法 & 偏倚 & 标准差 & 平均标准误 & 95\% CI 覆盖率 \\
+\midrule
+单重选择 & 0.585 & 0.293 & 0.225 & 40.8\% \\
+双重 lasso & 0.127 & 0.391 & 0.388 & 92.9\% \\
+双重选择 & 0.131 & 0.391 & 0.380 & 92.3\% \\
+去偏 lasso & 0.147 & 0.392 & 0.435 & 93.0\% \\
+已知总体残差 & 0.006 & 0.400 & 0.394 & 93.9\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+单重选择的偏倚是标准差的两倍，名义 95\% 的置信区间只有约四成覆盖真值。三种具有正交性的方法结果相近，覆盖率接近名义水平，标准差与已知总体残差时几乎相同。$n=100$ 时仍有约 0.13 的偏倚，图 24.1 上图的中心略偏右也反映了这一点。
+\end{rcheck}
+%%endbox
+
+\subsection{多个系数的统计推断}
+
+在许多实证问题中，我们同时关心一整族相关的系数——例如一个主效应连同一组交互作用——并希望在同时考察多个估计值之后，对不确定性的陈述仍然可靠。
+
+如果所关注的系数不止一个，我们可以对每个目标系数逐一重复双重 lasso 过程，在正则条件下获得各个分量的有效估计与统计推断。
+
+考虑模型
+\[
+  \underbracket{Y}_{\text{结局}} = \underbracket{\sum_{\ell=1}^{p_1} \alpha_\ell D_\ell}_{\text{目标预测变量}} + \underbracket{\sum_{j=1}^{p_2} \beta_j \bar{W}_j}_{\text{控制变量}} + \epsilon,
+\]
+其中 $D_\ell$（$\ell = 1, \dots, p_1$）表示所关注的预测变量，$\bar{W}_j$（$j = 1, \dots, p_2$）表示模型中的其他预测变量。这里，目标预测变量的个数 $p_1$ 与其余变量的个数 $p_2$ 都可以非常大。
+
+考察多个目标系数至少有三方面动机：
+\begin{itemize}
+  \item 可能存在多项政策，我们需要推断各自的预测效应；
+  \item 可能关注预先指定的各组之间的异质性预测效应；
+  \item 可能关注政策的非线性效应。
+\end{itemize}
+
+这一框架涵盖了关注\emph{异质性效应}的情形，此时 $D_\ell$ 的生成方式为
+\[
+  D_\ell = D_0 \bar{X}_\ell, \qquad \ell = 1, \dots, p_1,
+\]
+其中 $D_0$ 为所关注的基础变量（例如处理指示变量、价格或组别指示变量），$(\bar{X}_\ell)_{\ell=1}^{p_1}$ 为控制变量 $\bar{W}$ 的已知变换（例如各类亚组指示变量）。
+
+该框架同样涵盖关注\emph{非线性效应}的情形。例如，可将 $D_\ell$ 构造为某个多值基础变量（如价格）的多项式变换：
+\[
+  D_\ell = D_0^\ell, \qquad \ell = 1, \dots, p_1.
+\]
+还可以将这些变换与其他变量作交互，以研究非线性的异质性效应。
+
+\begin{algobox}{面向多个目标参数的逐一双重 lasso}{}
+对每个 $\ell = 1, \dots, p_1$，在模型
+\[
+  Y = \alpha_\ell D_\ell + \gamma_\ell' W_\ell + \epsilon, \qquad W_\ell = \bigl((D_k)'_{k \neq \ell}, \bar{W}'\bigr)'
+\]
+中应用逐一双重 lasso 过程，以估计和推断系数 $\alpha_\ell$。
+\end{algobox}
+
+在近似稀疏性条件下，双重 lasso 方法能给出 $\alpha = (\alpha_\ell)_{\ell=1}^{p_1}$ 的高质量估计值 $\hat{\alpha} = (\hat{\alpha}_\ell)_{\ell=1}^{p_1}$，且其分布近似服从正态（Gaussian）分布。因此，我们可以方便地构造单个置信区间，乃至同时置信带。在正则条件下，这些结果甚至允许对 $p_1 > n$ 个系数作同时推断。
+
+\paragraph{定理 4.4.1（面向多个系数的双重 lasso）} 在正则条件下（包括所有剔除协变量影响步骤均满足 CML 第 3 章定义 3.1.1 中参数为 $(A, a)$、$a > 1$ 的近似稀疏性），若 $(\log p_1)^5 / n$ 较小，则估计量具有自适应性：
+\[
+  \sqrt{\log p_1} \max_{\ell \le p_1} \Bigl| \sqrt{n}(\hat{\alpha}_\ell - \alpha_\ell) - (\mathbb{E}_n[\tilde{D}_\ell^2])^{-1} \sqrt{n} \mathbb{E}_n[\tilde{D}_\ell \epsilon] \Bigr| \approx 0,
+\]
+从而满足正态近似
+\[
+  \sqrt{n}(\hat{\alpha} - \alpha) \stackrel{\mathrm{a}}{\sim} N(0, \mathsf{V}),
+\]
+其中
+\[
+  \mathsf{V}_{\ell k} = (\E[\tilde{D}_\ell^2])^{-1} \E[\tilde{D}_\ell \tilde{D}_k \epsilon^2] (\E[\tilde{D}_k^2])^{-1}.
+\]
+
+回顾上述分布近似的严格含义是
+\[
+  \sup_{R \in \mathscr{R}} \Bigl| \Pr\bigl(\sqrt{n}(\hat{\alpha} - \alpha) \in R\bigr) - \Pr\bigl(N(0, \mathsf{V}) \in R\bigr) \Bigr| \to 0,
+\]
+其中 $\mathscr{R}$ 为所有（超）矩形的集合。后者使我们能够对所有目标参数 $\alpha_\ell$ 构造如下形式的\term{同时置信带}{simultaneous confidence bands}：
+\[
+  \widehat{CR} = \times_{\ell=1}^{p_1} \biggl[ \hat{\alpha}_\ell \pm c \sqrt{\hat{\mathsf{V}}_{\ell\ell} / n} \biggr].
+\]
+
+同时置信带中的临界值 $c$ 按如下条件选取：
+\begin{align*}
+  \Pr(\alpha \in \widehat{CR})
+  &= \Pr\Bigl(\sqrt{n}(\alpha - \hat{\alpha}) \in \sqrt{n}(\widehat{CR} - \hat{\alpha})\Bigr) \\
+  &= \Pr\Bigl(\sqrt{n}(\alpha_\ell - \hat{\alpha}_\ell) \in \bigl[\pm c \hat{\mathsf{V}}_{\ell\ell}^{1/2}\bigr]\ \forall \ell \in \{1, \dots, p_1\}\Bigr) \\
+  &\approx 1 - \mathsf{a},
+\end{align*}
+其中 $1 - \mathsf{a}$ 表示置信水平。
+
+\paragraph{注 4.4.1（临界值的细节）} 可以证明，$c$ 的“理想”选取为
+\[
+  c = \Bigl\| N\bigl(0, \mathsf{D}^{-1/2} \mathsf{V} \mathsf{D}^{-1/2}\bigr) \Bigr\|_\infty \text{ 的 } (1 - \mathsf{a}) \text{ 分位数},
+\]
+其中 $\mathsf{D} = \mathrm{diag}(\mathsf{V})$ 是对角线元素为方差 $(\mathsf{V}_{\ell\ell})_{\ell=1}^{p_1}$、非对角线元素均为零的矩阵。因此，可以将 $\mathsf{V} = \hat{\mathsf{V}}$ 代入并通过模拟近似求得临界值 $c$；详情可参见 Bach 等（2018）。注意到 $c$ 通常不小于 $N(0, 1)$ 分布的 $(1 - \mathsf{a}/2)$ 分位数，因此同时置信带总是不窄于逐分量置信带。
+
+\paragraph{注 4.4.2（同时置信区间与边际置信区间）} \emph{同时置信带}保证在重复试验中，整组系数同时落入各自对应区间的概率达到指定水平。例如，95\% 同时置信带意味着：若将试验重复多次，在其中 95\% 的重复中，每个系数都会落入各自的区间内。
+
+相比之下，\term{边际置信区间}{marginal confidence intervals}只保证单独考察每一个系数时，其覆盖概率为 95\%。然而，同时考察多个系数时，这些逐个保证并不能转化为 95\% 的整体覆盖率。若有 $p_1$ 个系数，全部系数均被正确覆盖的概率为
+\[
+  (0.95)^{p_1}.
+\]
+因此，至少有一个区间未覆盖真值的概率为
+\[
+  1 - (0.95)^{p_1},
+\]
+随着 $p_1$ 增大，该概率会显著大于 5\%。
+
+在依据区间不含 0 的系数报告\emph{发现}时，这一区别尤为重要。使用边际区间时，此类结果属于错误发现的概率为 $1 - (0.95)^{p_1}$，而非名义上的 5\%。例如，若 $p_1 = 12$，错误发现的概率为 $1 - (0.95)^{p_1} \approx 0.46$。相比之下，95\% 同时置信带能将整体错误概率控制在 5\% 及以下。
+
+尽管同时置信带能够稳健地控制族错误率，但以控制错误发现率（FDR）为目标的替代方法可能不那么保守。此类方法可以与本书讨论的边际置信区间和 P 值构造方法结合使用，例如参见 Benjamini 和 Yekutieli（2005）以及 Belloni、Chernozhukov、Chetverikov、Hansen 和 Kato（2018）。
+
+%%box:fdr
+\begin{supnote}[补充理解：$1-0.95^{p_1}$ 的含义]
+注 4.4.2 的算式以各区间相互独立为前提。若 12 个系数的真值都为零，逐个检验时至少有一个区间不含 0 的概率约为 $1-0.95^{12}\approx0.46$，这一概率称为族错误率（family-wise error rate）。各估计量相关时，数值会改变，但不会超过 $12\times0.05=0.60$（Bonferroni 不等式）。
+
+同时置信带利用估计出的相关结构确定临界值 $c$，通常比 Bonferroni 校正窄。错误发现率（FDR）控制的是另一个量：在所有报告为“有差异”的结果中，错误结果所占比例的期望，见 ESL 译注卷三 18.7 节（PDF 第 185 页）。
+\end{supnote}
+%%endbox
+
+\subsubsection{在工资差距分析中发现异质性}
+
+下面回到 CML 第 1 章的 CPS 工资数据，但改变所问的问题。我们不再只求单一的“平均”工资差距，而是考察该差距在不同受教育程度组别、地区和工作经验水平之间是否存在差异。用前文的语言来说，我们关注的是一\emph{族}目标系数：女性指示变量的主效应连同一组交互作用。
+
+记 \texttt{sex} 为女性指示变量（女性取 1，男性取 0），结局仍为对数小时工资。我们构造一组预先指定的效应修饰因素：4 个受教育程度指示变量——高中未毕业（\texttt{shs}）、高中毕业（\texttt{hsg}）、部分大学学历（\texttt{scl}）与大学本科毕业（\texttt{clg}），以研究生及以上学历作为被省略的参照组；3 个地区指示变量——中西部（\texttt{mw}）、南部（\texttt{so}）与西部（\texttt{we}），以东北部作为被省略的地区；以及潜在工作经验的四次多项式，其中 $\texttt{exp1} = \text{工作经验}$、$\texttt{exp2} = \text{工作经验}^2 / 100$、$\texttt{exp3} = \text{工作经验}^3 / 1000$、$\texttt{exp4} = \text{工作经验}^4 / 10000$。
+
+目标预测变量为 \texttt{sex} 本身以及交互项 \texttt{sex:shs}、\texttt{sex:hsg}、\texttt{sex:scl}、\texttt{sex:clg}、\texttt{sex:mw}、\texttt{sex:so}、\texttt{sex:we} 与 \texttt{sex:exp1}--\texttt{sex:exp4}，共计 12 个系数。构造交互项之前，先将每个效应修饰因素减去各自的样本均值做中心化，而 \texttt{sex} 保持不中心化。这一中心化处理使解释十分清晰：\texttt{sex} 的系数即各效应修饰因素取均值时的预测工资差距，而每个交互项系数反映相应效应修饰因素偏离其均值时该差距的变化。
+
+为吸收影响工资的大量混杂因素，我们加入一个高维控制变量集：各效应修饰因素之间（不含 \texttt{sex}）的全部两两交互项，以及职业与行业的独热编码，共计 990 个控制变量。随后，对每个目标系数应用前文的逐一双重 lasso 过程，并对这 12 个目标系数构造逐点 P 值与 95\% 同时置信带。
+
+\begin{table}[htbp]
+  \centering
+  \caption{CPS 2015 数据中异质性预测效应的估计值} % book: Table 4.2
+  \begin{tabular}{lrrr}
+    \toprule
+    & 估计值 & 标准误 & P 值 \\
+    \midrule
+    \texttt{sex}      & $-0.07$ & $0.01$ & $0.00$ \\
+    \texttt{sex:shs}  & $-0.32$ & $0.19$ & $0.08$ \\
+    \texttt{sex:hsg}  & $0.05$  & $0.05$ & $0.29$ \\
+    \texttt{sex:scl}  & $0.03$  & $0.05$ & $0.49$ \\
+    \texttt{sex:clg}  & $0.06$  & $0.05$ & $0.19$ \\
+    \texttt{sex:mw}   & $-0.12$ & $0.04$ & $0.01$ \\
+    \texttt{sex:so}   & $-0.08$ & $0.04$ & $0.06$ \\
+    \texttt{sex:we}   & $-0.03$ & $0.04$ & $0.50$ \\
+    \texttt{sex:exp1} & $0.02$  & $0.01$ & $0.12$ \\
+    \texttt{sex:exp2} & $-0.04$ & $0.07$ & $0.59$ \\
+    \texttt{sex:exp3} & $-0.05$ & $0.03$ & $0.18$ \\
+    \texttt{sex:exp4} & $-0.00$ & $0.00$ & $0.98$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表 24.2 报告了点估计值、标准误和逐点 P 值，表 24.3 报告了相应的 95\% 同时置信带。各行给出变量名称，其中“:”表示交互作用；例如，\texttt{sex:shs} 一行对应 \texttt{sex} 与 \texttt{shs} 的交互作用。
+
+\texttt{sex} 的主效应约为 $-0.07$ 且估计精确，表明在效应修饰因素取均值处存在可观的工资差距。交互项估计值呈现出一定模式——例如，受教育年限较短的劳动者及中西部地区的差距更大——但一旦用同时置信带考虑多重性，所有交互项系数的区间均包含零。因此，在本例中我们并未沿这些维度发现工资差距存在异质性的强统计证据。
+
+\begin{table}[htbp]
+  \centering
+  \caption{CPS 2015 数据中异质性预测效应估计值的 95\% 同时置信区间} % book: Table 4.3
+  \begin{tabular}{lrrr}
+    \toprule
+    & 估计值 & 置信下限 & 置信上限 \\
+    \midrule
+    \texttt{sex}      & $-0.07$ & $-0.11$ & $-0.03$ \\
+    \texttt{sex:shs}  & $-0.32$ & $-0.85$ & $0.20$  \\
+    \texttt{sex:hsg}  & $0.05$  & $-0.09$ & $0.20$  \\
+    \texttt{sex:scl}  & $0.03$  & $-0.11$ & $0.17$  \\
+    \texttt{sex:clg}  & $0.06$  & $-0.07$ & $0.19$  \\
+    \texttt{sex:mw}   & $-0.12$ & $-0.25$ & $0.00$  \\
+    \texttt{sex:so}   & $-0.08$ & $-0.20$ & $0.04$  \\
+    \texttt{sex:we}   & $-0.03$ & $-0.16$ & $0.10$  \\
+    \texttt{sex:exp1} & $0.02$  & $-0.01$ & $0.04$  \\
+    \texttt{sex:exp2} & $-0.04$ & $-0.23$ & $0.16$  \\
+    \texttt{sex:exp3} & $-0.05$ & $-0.14$ & $0.05$  \\
+    \texttt{sex:exp4} & $-0.00$ & $-0.01$ & $0.01$  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%%box:wagefig
+\begin{supfig}{逐点置信区间与同时置信带}
+\supgraphic[0.8]{M01-wage.pdf}
+用原书公开的数据重新计算（\texttt{code/M01\_wage.R}）。粗线是 1.96 倍标准误的逐点区间，细线是同时置信带，临界值由 12 个估计量的相关结构模拟得到，为 2.83（Bonferroni 校正为 2.87）。工作经验的四个多项式项单独没有直观含义，图中未列。
+
+逐点看，中西部、南部与性别的交互项区间不含 0；改用同时置信带后，图中的交互项都包含 0，只有主效应仍然明确。
+
+\textbf{与原书的差异。}主效应（$-0.07$）以及部分大学学历、大学本科、中西部、南部等交互项与表 24.2 一致。差别较大的有两处：高中未毕业的交互项为 $-0.16$（标准误 0.12），书中为 $-0.32$（0.19）；经验四次项为 $-0.006$，同时置信带为 $[-0.011,\,-0.001]$，不含 0，书中该项的 P 值为 0.98。官方笔记本的代码不作中心化；按它的设定，分别计算中心化和不中心化的结果，也都得不到书中的这两个数值，原因未能确定。因此，“各维度都没有发现异质性”这一结论对教育和地区成立，对工作经验则取决于具体的计算。
+\end{supfig}
+%%endbox
+
+\subsection{其他具有 Neyman 正交性的方法}
+
+\subsubsection{双重选择}
+
+修正 24.3 节所述朴素“单重选择”方法的一种途径是采用“双重选择”：
+
+\begin{algobox}{双重选择}{}
+\begin{itemize}
+  \item 用 lasso 找出预测 $Y$ 的控制变量 $W_Y$；
+  \item 用 lasso 找出预测 $D$ 的控制变量 $W_D$；
+  \item 将 $Y$ 对 $D$ 及控制变量并集 $W_Y \cup W_D$ 作回归，并按常规方法作统计推断。
+\end{itemize}
+\end{algobox}
+
+这一过程与剔除协变量影响方法近似等价，因而继承了正交性。与单重选择相比，该方法更为保守，因为它能避免遗漏作为 $D$ 强混杂因素的控制变量，从而防范严重的遗漏变量偏倚。
+
+\subsubsection{去偏 lasso}
+
+另一种具备正交性的方法是去偏 lasso（亦称去稀疏化 lasso），它在适当条件下与剔除协变量影响方法近似等价。
+
+该方法利用了如下事实：当 $\eta = (b', \gamma')' = \eta^o := (\beta', \gamma'_{DW})'$ 时，$a = \alpha$ 满足方程
+\[
+  \mathsf{M}(a, \eta) = \E\bigl[(Y - a D - b' W) \tilde{D}(\gamma)\bigr] = 0,
+\]
+其中 $\gamma_{DW}$ 是将 $D$ 对 $W$ 回归所得的最优线性预测子系数，且
+\[
+  \tilde{D}(\gamma) = D - \gamma' W.
+\]
+
+可以验证
+\[
+  \alpha(\eta) = \bigl(\E[D \tilde{D}(\gamma)]\bigr)^{-1} \E\bigl[(Y - b' W) \tilde{D}(\gamma)\bigr],
+\]
+且
+\[
+  \alpha = \alpha(\eta^o).
+\]
+
+此外，该矩条件满足 Neyman 正交性（验证留给读者），与双重 lasso 中的论证类似，由此可得
+\[
+  \partial_\eta \alpha(\eta^o) = 0.
+\]
+
+\begin{algobox}{去偏 lasso}{}
+\begin{itemize}
+  \item 按照 CML 第 3 章所述选取适当的 $\lambda$，将 $Y$ 对 $D$ 和 $W$ 作 lasso 估计，保存系数估计值 $\hat{\beta}$。
+  \item 按照 CML 第 3 章所述选取适当的 $\lambda$，将 $D$ 对 $W$ 作 lasso 估计，保存系数估计值 $\hat{\gamma}$。
+  \item 估计量 $\hat{\alpha}$ 即为上述矩条件经验对应方程的解：
+  \[
+    \mathbb{E}_n\bigl[(Y - \hat{\alpha} D - \hat{\beta}' W) \tilde{D}(\hat{\gamma})\bigr] = 0,
+  \]
+  其显式形式为
+  \[
+    \hat{\alpha} = \bigl(\mathbb{E}_n[D \tilde{D}(\hat{\gamma})]\bigr)^{-1} \mathbb{E}_n\bigl[(Y - \hat{\beta}' W) \tilde{D}(\hat{\gamma})\bigr],
+  \]
+  其中 $\hat{\beta}$ 和 $\hat{\gamma}$ 为 lasso 估计量。
+\end{itemize}
+\end{algobox}
+
+这一形式的估计量在计量经济学中称为“工具变量估计量”。纯从技术角度看，这里是用残差化后的 $\tilde{D}$ 作为 $D$ 的“工具”。
+
+\setcounter{subsection}{6}
+\subsection{文献注记}
+
+本章主要采用 Chernozhukov 等（2015）和 Belloni、Chernozhukov 和 Wang（2014）发展的双重 lasso 方法，因为它与经典的剔除协变量影响方法联系紧密。去稀疏化 lasso 由 Zhang 和 Zhang（2014）以及 Van de Geer 等（2014）提出；与之密切相关的是 Javanmard 和 Montanari（2014）提出的去偏 lasso。所有这些方法都可统称为“去偏”lasso，并将在后文推广为去偏机器学习方法。双重选择方法由 Belloni 等（2013）和 Belloni、Chernozhukov 和 Hansen（2014）提出。多系数推断理论由 Belloni 等（2015）、Belloni、Chernozhukov、Chetverikov 和 Wei（2018）以及 Dezeure 等（2017）发展。Belloni 等（2016）给出了聚集相依数据下双重 lasso 的理论结果。Chernozhukov 等（2021）还将双重 lasso 与去稀疏化 lasso 推广至时间序列和多时间序列情形。Belloni 等（2016）与 Chernozhukov 等（2021）在拟合 lasso 及推断目标系数时均考虑了数据中的时间相依性。
+
+Belloni、Chernozhukov 和 Hansen（2014）以浅显的方式讨论了即便 $p$ 很小时单重选择也会失效的问题，而这一问题最早由 Leeb 和 Pötscher（2005）系统研究。Yi 和 Neykov（2021）近期针对形状约束的高维线性回归模型发展了去偏方法。
+
+Bach 等（2018）对高维情形下的同时推断方法作了近期综述。
+
+关于基于 lasso 的工资差距异质性深入分析，可参见 Bach 等（2024）。

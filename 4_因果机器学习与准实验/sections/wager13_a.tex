@@ -1,0 +1,286 @@
+% Wager 第 13 章（13.1–13.2 节与文献注记）配套译读
+% 原书范围：PDF 第 173–186 页（印刷页 172–185 页）
+\compstart{Wager 第 13 章}{事件研究设计}{Event-Study Designs}
+
+本书迄今讨论的所有例子都处于同一类设定：观测一个个体，该个体接受某种处理暴露（或不接受），随后揭示一个结局。然而，在实际应用中，人们常常随时间推移随访个体，并从每个个体获得多次测量。例如，研究税收政策的效应时，我们往往能长期跟踪一个国家，并观察它在不同税收政策下的表现。又如，在医学中，我们常对患者持续随访，观察其经历可能相当复杂的治疗方案。
+
+本章以及接下来的两章（译注：Wager 第 14、15 章，未收入本讲义）将介绍个体随时间随访情形下的因果推断方法。在此类设定下收集的数据常称为面板数据或纵向数据。如何纳入完整的处理动态——即处理可以反复开启和关闭，且需要同时考量行动的长期效应与短期效应——将留待后续章节讨论。本章先聚焦于更简单的\term{事件研究}{event studies}情形：所有个体均从对照状态出发，一旦开始接受处理，便永不停止。聚焦于事件研究，有助于循序渐进地引入处理面板数据所需的技术工具，同时也便于介绍若干广为使用的计量经济学方法。
+
+\paragraph{例 17}
+1990 年，阿根廷的 477 个市镇中，除一个以外，其余市镇的供水服务均由政府部门或非营利合作社所有。到该十年末，其中 137 个市镇将供水系统私有化，把所有权转移给了私营营利性机构。Galiani、Gertler 和 Schargrodsky（2005）利用这一面板数据集——并利用能够观测到部分市镇从公有向私有过渡这一特点——研究了供水服务私有化对社区健康的潜在效应。
+
+假设我们观测到一个包含 $i = 1, \dots, n$ 个个体、跨越 $t = 1, \dots, T$ 个时期的面板数据。在每个时期 $t$，个体 $i$ 处于处理状态 $W_{it} \in \{0, 1\}$，观测结局为 $Y_{it} \in \mathbb{R}$。事件研究假定要求处理只能从关闭切换为开启，即对所有 $t \leq t'$ 均有 $W_{it} \leq W_{it'}$。事件研究框架下包含两种处理模式。
+
+\paragraph{定义 13.1}
+在\term{整块采用设计}{block-adoption design}中，存在一个共同的事件时间 $1 \leq H < T$，每个个体要么恰好在 $H$ 之后开始接受处理，要么从未接受处理。每个个体有一个采用指示变量 $D_i \in \{0, 1\}$，使得 $W_{it} = D_i 1(\{t > H\})$。
+
+\paragraph{定义 13.2}
+在\term{交错采用设计}{staggered-adoption design}中，每个个体要么有各自的事件时间 $1 \leq H_i \leq T - 1$ 并在该时刻之后开始接受处理，要么从未接受处理（此时记 $H_i = \infty$）。于是有 $W_{it} = 1(\{t > H_i\})$。
+
+与前文一样，我们用潜在结局定义因果估计目标。如 Wager 第 11 章（未收入本讲义）所讨论的，为一般因果推断问题定义\term{潜在结局}{potential outcomes}，需要考虑个体可能面临的各种不同处理暴露。如果不加任何限制，一个在 $T$ 个时期中每期接受二分类干预的个体可能经历 $2^T$ 条不同的处理轨迹，此时要么为每个个体定义 $2^T$ 个潜在结局，要么定义暴露映射以限制维度。然而，在事件研究设计中，处理分配只能从关闭转为开启的限制减少了可能的处理轨迹数量，从而简化了潜在结局的定义。
+
+在整块采用设计中，个体的处理轨迹完全由其采用指示变量决定，因此可将潜在结局写作
+\begin{equation}
+  Y_{it}(d), \qquad d = 0, 1, \tag{Wager 13.1}
+\end{equation}
+并伴随 SUTVA 假定 $Y_{it} = Y_{it}(D_i)$。在交错采用设计中，灵活性略高，因为此时共有 $T$ 个可能的处理开始时间；自然的潜在结局为
+\begin{equation}
+  Y_{it}(h), \qquad h = 1, 2, \dots, T - 1, \infty, \tag{Wager 13.2}
+\end{equation}
+并伴随 SUTVA 假定 $Y_{it} = Y_{it}(H_i)$。贯穿本章，我们假定行动满足\term{时间一致性}{temporal consistency}，即未来的行动不能影响过去的结局。
+
+\paragraph{假定 13.1}
+假定潜在结局不会提前预期处理。具体而言，在整块采用设计下，假定
+\begin{equation}
+  Y_{it}(0) = Y_{it}(1), \qquad t = 1, \dots, H, \tag{Wager 13.3}
+\end{equation}
+而在交错采用设计下，假定
+\begin{equation}
+  Y_{it}(h) = Y_{it}(h'), \qquad t = 1, \dots, \min\{h, h'\}. \tag{Wager 13.4}
+\end{equation}
+
+抽象地看，假定时间一致性似乎没有多少限制，但在某些实际应用中，这一假定其实很容易失效。例如，若要研究国家 $i$ 在时刻 $H_i$ 启动的一项政策的效应，而部分民众能够预见到这一政策变动并提前调整自身行为，那么无预期假定就不成立。因此，在使用本章介绍的任何方法之前，都应审慎评估无预期假定。
+
+\compsub{Wager 13.1}{双重差分}
+
+在整块采用设计下，一个自然的估计目标是事件时间 $H$ 之后的样本平均处理效应：
+\begin{equation}
+  \bar{\tau} = \frac{1}{n} \sum_{i=1}^{n} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} \bigl(Y_{it}(1) - Y_{it}(0)\bigr)\right). \tag{Wager 13.5}
+\end{equation}
+如何估计这一数量？首先可以尝试的估计量是事件后时期的\term{简单均值差}{simple difference-in-means}比较：
+\begin{equation}
+  \hat{\tau}_{\mathrm{DM}} = \frac{\sum_{\{i : D_i = 1\}} \sum_{t=H+1}^{T} Y_{it}}{|\{i : D_i = 1\}|\,(T - H)} - \frac{\sum_{\{i : D_i = 0\}} \sum_{t=H+1}^{T} Y_{it}}{|\{i : D_i = 0\}|\,(T - H)}. \tag{Wager 13.6}
+\end{equation}
+然而，这一估计量没有充分利用数据，因为它完全忽略了事件前时期的信息。利用面板中事件前数据的一种常用方法是\term{双重差分}{difference-in-differences，DiD}估计量：
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{DID}} &= \frac{1}{|\{i : D_i = 1\}|} \sum_{\{i : D_i = 1\}} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it} - \frac{1}{H} \sum_{t=1}^{H} Y_{it}\right) \\
+    &\quad - \frac{1}{|\{i : D_i = 0\}|} \sum_{\{i : D_i = 0\}} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it} - \frac{1}{H} \sum_{t=1}^{H} Y_{it}\right).
+  \end{aligned} \tag{Wager 13.7}
+\end{equation}
+用文字表述，DiD 估计量先利用事件前数据构造一个基线结局，再将其从事件后结局中减去，最后比较采用者与未采用者的“事后减事前”差值。
+
+作为初步检验，当处理采用随机化时，可以立刻验证简单均值差估计量与 DiD 估计量均为无偏。在随机处理下，DiD 估计量实现无偏需要更强的假定，因为它还依赖无预期假定；不过，当无预期假定成立时，DiD 的方差通常低于简单均值差。
+
+\paragraph{命题 13.1}
+若处理采用随机化，则 $\E_W[\hat{\tau}_{\mathrm{DM}}] = \bar{\tau}$，其中 $\E_W[\cdot]$ 在固定潜在结局的情况下对 $W$ 的随机性取平均。此外，若假定 13.1 成立，则 $\E_W[\hat{\tau}_{\mathrm{DID}}] = \bar{\tau}$。
+
+\begin{proof}
+第一个结论直接由 Wager 定理 1.1（未收入本讲义）得出。对于第二个结论，注意到在假定 13.1 与随机化采用下，将事件前数据纳入估计量所带来的影响期望为零。
+\end{proof}
+
+然而，在许多实际事件研究应用中，很难令人信服地将处理视为随机化的。例如，考虑个体对应于美国 $n = 50$ 个州的情形。部分州选择采用某项政策（如接受联邦补贴以扩大 Medicaid 覆盖范围），而另一些州没有采用。我们希望使用双重差分，但这里的处理显然并非随机化，因此命题 13.1 不适用——事实上，对样本 ATE（式 (13.5)）的识别也难以成立（我们很难推断那些选择不采用处理的州假如采用处理会有何表现）。
+
+幸运的是，双重差分估计量具有类似双重稳健性的性质，因而也可以通过一个函数形式假定——即平行趋势——来论证其合理性。\term{平行趋势}{parallel trends}假定由假定 13.2 形式化给出，它要求所有从未处理潜在结局必须平行演变（但起点水平可以不同）。当平行趋势成立时，可以验证 DiD 对如下样本处理组平均处理效应（SATT）平均而言是无偏的：
+\begin{equation}
+  \bar{\tau}_{\mathrm{ATT}} = \frac{\sum_{\{i : D_i = 1\}} \sum_{t=H+1}^{T} \bigl(Y_{it}(1) - Y_{it}(0)\bigr)}{|\{i : D_i = 1\}|\,(T - H)}, \tag{Wager 13.8}
+\end{equation}
+且无需借助任何总体抽样假定。
+
+\paragraph{假定 13.2}
+存在 $\beta_2, \dots, \beta_T \in \mathbb{R}$，使得对所有个体 $i = 1, \dots, n$，从未处理潜在结局满足
+\begin{equation}
+  \E\bigl[Y_{it}(0/\infty) - Y_{i1}(0/\infty)\bigr] = \beta_t, \qquad t = 2, \dots, T. \tag{Wager 13.9}
+\end{equation}
+回顾前文，我们在整块采用下将从未处理潜在结局记为 $Y_{it}(0)$，在交错采用下记为 $Y_{it}(\infty)$。
+
+\paragraph{定理 13.2}
+在整块采用设计中，假设有部分——但并非全部——个体暴露于处理（即满足 $D_i = 1$）。那么，在假定 13.1 与 13.2 下，$\E[\hat{\tau}_{\mathrm{DID}} - \bar{\tau}_{\mathrm{ATT}}] = 0$。
+
+\begin{proof}
+比较式 (13.7) 与式 (13.8) 可知，在假定 13.1 下，
+\begin{align*}
+  \hat{\tau}_{\mathrm{DID}} - \bar{\tau}_{\mathrm{ATT}}
+  &= \frac{1}{|\{i : D_i = 1\}|} \sum_{\{i : D_i = 1\}} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it}(0) - \frac{1}{H} \sum_{t=1}^{H} Y_{it}(0)\right) \\
+  &\quad - \frac{1}{|\{i : D_i = 0\}|} \sum_{\{i : D_i = 0\}} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it}(0) - \frac{1}{H} \sum_{t=1}^{H} Y_{it}(0)\right).
+\end{align*}
+进一步地，由假定 13.2，
+\[
+  \E\!\left[\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it}(0) - \frac{1}{H} \sum_{t=1}^{H} Y_{it}(0)\right] = \frac{1}{T - H} \sum_{t=H+1}^{T} \beta_t - \frac{1}{H} \sum_{t=2}^{H} \beta_t
+\]
+对每个 $i = 1, \dots, n$ 都相同。于是 $\beta_t$ 的贡献恰好完全抵消。
+\end{proof}
+
+平行趋势假定是一个相当强的函数形式假定，因此在该假定下获得的保证通常无法与随机对照试验中可用的因果推断保证相提并论。不过，这些保证在实践中仍然很有价值，DiD 类分析在应用研究中产生了巨大影响。例如，Card 和 Krueger（1994）在一项早期且颇具影响力的研究中考察了提高最低工资对就业的实证效应：他们开展了一项 DiD 研究，比较了在研究期间提高最低工资的新泽西州与最低工资保持不变的宾夕法尼亚州在各时期的就业结局。该研究通过假定平行趋势来识别处理效应——而且迄今为止，关于最低工资效应的实证文献大多仍以各类平行趋势型假定为依据。
+
+\paragraph{交错采用}
+上述结论是在整块采用下建立的；但在实践中，处理采用往往遵循更一般的交错采用设计。例如，在例 17 的设定中，各市镇实际上是在 20 世纪 90 年代的不同时间点陆续将供水系统私有化的：1990 年私有化率基本为 0\%，1995 年为 10\%，到 1999 年接近 30\%。
+
+在交错采用下，基本的 DiD 公式 (13.7) 不再适用。不过，用于论证其合理性的平行趋势假定（假定 13.2）依然是一个自然的假定；此外，式 (13.8) 中的 SATT 可推广为
+\begin{equation}
+  \bar{\tau}_{\mathrm{ATT}} = \sum_{\{i : H_i \neq \infty\}} \sum_{t=H_i+1}^{T} \bigl(Y_{it}(H_i) - Y_{it}(\infty)\bigr) \bigg/ \sum_{\{i : H_i \neq \infty\}} (T - H_i), \tag{Wager 13.10}
+\end{equation}
+它度量了受处理影响的 $(i, t)$ 上实现潜在结局与从未处理潜在结局之间的平均差异。于是自然会问：在交错采用设计的平行趋势假定下，应如何估计 $\bar{\tau}_{\mathrm{ATT}}$？在给出有效方法之前，我们先讨论一个看似合理、却会以反直觉的方式明显失效的做法。
+
+\paragraph{双向固定效应回归}
+容易验证，在整块采用下，式 (13.7) 中的 DiD 估计量 $\hat{\tau}_{\mathrm{DID}}$ 等价于运行双向固定效应线性回归所得到的系数 $\hat{\tau}$：
+\begin{equation}
+  Y_{it} \sim \alpha_i + \beta_t + W_{it}\tau. \tag{Wager 13.11}
+\end{equation}
+这一联系纯粹是算法层面的，并不依赖与式 (13.11) 相关的线性模型是否设定正确。从机制上看，个体固定效应 $\alpha_i$ 吸收了任何加性的个体层面基线效应，时间固定效应 $\beta_t$ 则吸收了任何加性的时间趋势。
+
+有趣的是，尽管原始 DiD 构造式 (13.7) 不能直接推广到交错采用设定，双向回归 (13.11) 却可以在任何处理采用设计下直接运行。然而，遗憾的是，这一简单想法在这里所考虑的潜在结局设定下并不奏效。在交错采用下，双向回归得到的系数 $\hat{\tau}$ 一般并非 $\bar{\tau}_{\mathrm{ATT}}$ 的相合估计量；事实上，甚至可以构造出这样的情形：对所有满足 $t > H_i$ 的 $(i, t)$ 均有 $Y_{it}(H_i) > Y_{it}(\infty)$（即开始接受处理总是严格提高结局），而双向模型的回归系数 $\hat{\tau}$ 却收敛到一个负极限。
+
+为了理解这里的问题，有必要回到 Wager 第 8 章（未收入本讲义）的讨论：任何线性回归估计量的输出都可以写成结局的加权线性组合 $\hat{\tau} = \sum_{i, t} \gamma_{it} Y_{it}$，其中权重 $\gamma_{it}$ 刻画了回归模型。Wager 图 13.1 的前两幅子图分别绘制了整块设计与交错采用设计下式 (13.11) 所导出的权重（在整块设计下，借助式 (13.7) 我们已经有了权重的显式表达式）。上一段看似矛盾的现象之所以出现，是因为某些已处理的 $(i, t)$ 对对应的 $\gamma_{it}$ 可能为负，从而这些 $(i, t)$ 上较大的正值 $Y_{it}(H_i) - Y_{it}(\infty)$ 可能把 $\hat{\tau}$ 拉向负值。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.88]{wager13-1.pdf} % book: Figure 13.1
+  \caption*{\textbf{Wager 图 13.1}\quad 整块采用下双重差分估计量、交错采用下带常处理效应参数的双向固定效应回归，以及交错采用下带饱和处理效应参数的双向固定效应回归各自隐含的权重。此处 $n = T = 10$。整块设计示例中 $W_{it} = 1(\{i \geq 5,\, t \geq 5\})$，而交错采用示例中 $W_{it} = 1(\{t \geq 13 - i\})$。两种情形下 100 个单元格中均有 36 个处于处理状态。}
+\end{figure}
+
+\paragraph{平均饱和回归}
+不过，这一问题有一个简单的修正方法：不再运行简单的双向回归 (13.11)，而是拟合一个饱和双向模型，使每个处于处理状态的 $(i, t)$ 单元格各自拥有一个系数 $\theta_{it}$，
+\begin{equation}
+  Y_{it} \sim \alpha_i + \beta_t + W_{it}\theta_{it}. \tag{Wager 13.12}
+\end{equation}
+随后在第二步中估计
+\begin{equation}
+  \hat{\tau}_{\mathrm{ASR}} = \sum_{W_{it}=1} \hat{\theta}_{it} \big/ \bigl|\{W_{it} = 1\}\bigr|. \tag{Wager 13.13}
+\end{equation}
+该回归中单个的 $\hat{\theta}_{it}$ 系数一般并不相合；但它们的汇总量 $\hat{\tau}_{\mathrm{ASR}}$ 能够将这些误差平均抵消，从而恢复相合性\footnote{这一现象在概念上与我们在 Wager 定理 2.1（未收入本讲义）中观察到的情形相关：在那里，ATE 的分层估计量的渐近方差并未随着层数增加而变差。}。下面的结论验证了，在交错采用下，$\hat{\tau}_{\mathrm{ASR}}$ 确实具有与前文整块采用下 $\hat{\tau}_{\mathrm{DID}}$ 类似的性质。
+
+%%box:twfe
+\begin{supfig}{所有效应为正，双向固定效应的系数为负}
+\supgraphic[0.98]{Q01-twfe.pdf}
+两个个体，10 个时期，没有随机误差，平行趋势严格成立。早组从第 2 期起接受处理，晚组从第 8 期起接受处理；效应在处理的第一期为 0.5，以后每期增加 0.5。已处理的 12 个单元格平均效应为 2.125，而式 (13.11) 的系数为 $-0.5$。
+
+右图为回归给每个单元格的权重，黑框表示已处理。早组在第 8 至 10 期的权重为 $-0.25$。这时晚组刚开始接受处理，回归把早组当作它的对照，而早组的结局仍因处理效应增大而上升，这部分上升被当作时间趋势减去。只有效应在各个体、各时期都相同时，同样的权重才不会造成偏倚；效应不随时间变化但两组不同，仍有偏倚，因为两组的权重合计为 0.25 和 0.75，而已处理单元格所占的比例为 0.75 和 0.25。本例没有从未处理的个体，$\bar\tau_{\mathrm{ATT}}$ 不能识别。加入一个从未处理的个体后，双向固定效应的系数为 0.58，仍然偏低；式 (13.13) 的估计量为 2.125，与真实值相同（\texttt{code/Q01\_panel.R}）。
+\end{supfig}
+%%endbox
+
+由于 $\hat{\tau}_{\mathrm{ASR}}$ 是回归系数的线性组合，它同样可以写成加权形式 $\hat{\tau}_{\mathrm{ASR}} = \sum_{i, t} \gamma_{it} Y_{it}$；考察这些权重可以进一步洞察该估计量的行为。如 Wager 图 13.1 第 3 幅子图所示，权重 $\gamma_{it}$ 表明 $\hat{\tau}_{\mathrm{ASR}}$ 确实以看似稳定的方式对整个面板中的信息取平均。此外，所有已处理时期的权重都相等（且为正）。
+
+\paragraph{定理 13.3}
+在交错采用设计中，假设有部分——但并非全部——个体从未接受处理（即满足 $H_i = \infty$）。那么，在假定 13.1 与 13.2 下，$\E[\hat{\tau}_{\mathrm{ASR}} - \bar{\tau}_{\mathrm{ATT}}] = 0$。
+
+\begin{proof}
+记 $\hat{\tau}_{\mathrm{ASR}} = \sum_{i, t} \gamma_{it} Y_{it}$，暂不显式写出权重 $\gamma_{it}$。证明的关键在于间接导出权重 $\gamma_{it}$ 的性质：考虑与式 (13.12) 对应、设定正确且误差同方差的线性回归模型，考察 $\hat{\tau}_{\mathrm{ASR}}$ 在其中的表现，
+\begin{equation}
+  Y_{it} = \alpha_i + \beta_t + W_{it}\theta_{it} + \varepsilon_{it}, \qquad \varepsilon_{it} \mid W \sim \mathcal{N}\bigl(0, \sigma^2\bigr). \tag{Wager 13.14}
+\end{equation}
+由 Gauss–Markov 定理，在此模型下 $\hat{\tau}_{\mathrm{ASR}}$ 是 $\theta = \sum_{i, t} W_{it}\theta_{it} \big/ \sum_{i, t} W_{it}$ 的最小方差线性无偏估计量。可以验证，此处任意加权估计量对 $\theta$ 无偏，当且仅当
+\begin{equation}
+  \begin{aligned}
+    &\sum_{t=1}^{T} \gamma_{it} = 0 \quad \text{对所有}\  i = 1, \dots, n && (\text{不受}\  \alpha_i \text{ 污染}), \\
+    &\sum_{i=1}^{n} \gamma_{it} = 0 \quad \text{对所有}\  t = 1, \dots, T && (\text{不受}\  \beta_t \text{ 污染}), \\
+    &\gamma_{it} = 1 \Big/ \sum_{i, t} W_{it} \quad \text{当}\ W_{it} = 1\ \text{时} && (\text{准确捕获目标}),
+  \end{aligned} \tag{Wager 13.15}
+\end{equation}
+因此，由于 $\hat{\tau}_{\mathrm{ASR}}$ 无偏，其底层权重必须满足这些等式约束（且无论人们是否真的相信数据按式 (13.14) 生成，这些等式约束都成立）。在交错采用下，“部分但非全部个体满足 $H_i = \infty$”是存在具备上述性质的权重（从而使 $\hat{\tau}_{\mathrm{ASR}}$ 可行）的充要条件。
+
+下面论证这些约束在我们实际采用的假定——即假定 13.1 与 13.2——下推出所需结论。只要 $W_{it} = 1$ 就有 $\gamma_{it} = 1 / \sum_{i, t} W_{it}$ 这一事实意味着，在假定 13.1 下，
+\[
+  \hat{\tau}_{\mathrm{ASR}} - \bar{\tau}_{\mathrm{ATT}} = \sum_{i=1}^{n} \sum_{t=1}^{T} \gamma_{it} Y_{it}(\infty).
+\]
+接下来，由于对所有 $i$ 均有 $\sum_{t=1}^{T} \gamma_{it} = 0$，我们可以从上式各项中减去个体基线效应而不改变最终结果：
+\[
+  \hat{\tau}_{\mathrm{ASR}} - \bar{\tau}_{\mathrm{ATT}} = \sum_{i=1}^{n} \sum_{t=2}^{T} \gamma_{it} \bigl(Y_{it}(\infty) - Y_{i1}(\infty)\bigr).
+\]
+再由假定 13.2，得到
+\[
+  \E\bigl[\hat{\tau}_{\mathrm{ASR}} - \bar{\tau}_{\mathrm{ATT}}\bigr] = \sum_{i=1}^{n} \sum_{t=2}^{T} \gamma_{it} \beta_t.
+\]
+最后，交换求和次序并利用对所有 $t$ 均有 $\sum_{i=1}^{n} \gamma_{it} = 0$，即证得所需结论。
+\end{proof}
+
+在定理 13.3 的基础上进一步证明相合性，需要个体数 $n$ 趋于增大，从而使上述证明中的随机误差项
+\begin{equation}
+  \sum_{i=1}^{n} \sum_{t=2}^{T} \gamma_{it} \bigl(Y_{it}(\infty) - Y_{i1}(\infty) - \beta_t\bigr) \tag{Wager 13.16}
+\end{equation}
+集中趋零；详情参见 Borusyak、Jaravel 和 Spiess（2024）。最后，在统计推断方面——与所有 DiD 类方法一样——建议采用将同一个体全部观测视为相依的算法，例如个体聚类刀切法；讨论与示例参见 Bertrand、Duflo 和 Mullainathan（2004）。
+
+\paragraph{注 13.1}
+定理 13.3 证明的一个副产品是：在如式 (13.14) 的球形误差下，$\hat{\tau}_{\mathrm{ASR}}$ 是 $\bar{\tau}_{\mathrm{ATT}}$ 的最佳线性无偏估计量。然而，在某些应用中，人们可能怀疑特质误差跨时间存在相关，因而自然会问：在此类设定下，能否构造方差更小的 $\bar{\tau}_{\mathrm{ATT}}$ 替代估计量？答案通常是肯定的。例如，如果我们认为从未处理潜在结局可写作 $Y_{it}(\infty) = \alpha_i + \beta_t + \varepsilon_{it}$，其中 $\E[\varepsilon_{i\cdot}] = 0$ 且 $\Var[\varepsilon_{i\cdot}] = \Sigma$，那么最佳线性无偏估计量变为
+\begin{equation}
+  \hat{\tau}_{\mathrm{ATT}}^{\Sigma} = \sum_{it} \gamma_{it} Y_{it}, \qquad \gamma = \operatorname{argmin}_{\gamma} \left\{\sum_{i=1}^{n} \gamma_{i\cdot}' \Sigma \gamma_{i\cdot} : \gamma \text{ 满足式 (13.15)}\right\}. \tag{Wager 13.17}
+\end{equation}
+这一估计量的最优性同样源于以下观察：在 $Y_{it}(\infty)$ 的加性双向模型下，形如 $\sum_{it} \gamma_{it} Y_{it}$ 的估计量对 $\bar{\tau}_{\mathrm{ATT}}$ 无偏，当且仅当约束 (13.15) 成立，于是任务转化为寻找满足这些约束且使方差最小的估计量。该估计量无法再直接用标准普通最小二乘法软件实现；不过，式 (13.17) 中的权重 $\gamma_{it}$ 可直接通过二次规划求得。关于平行趋势下有效估计（efficient estimation）的深入讨论，参见 Chen、Sant'Anna 和 Xie（2025）。
+
+\compsub{Wager 13.2}{合成控制方法}
+
+在整块采用设定下，只要无预期与平行趋势成立，双重差分就为 SATT 提供了一个简单的估计量。然而，平行趋势假定是一个相当强的函数形式假定，在实际应用中经常不成立。本节简要讨论合成控制方法（Abadie、Diamond 和 Hainmueller，2010），它能够将双重差分型方法推广到某些平行趋势未必成立的情形。
+
+平行趋势假定与假定 13.1 相结合的一个可观测推论是：直到事件时间 $H$ 为止，采用（或暴露）个体与未采用（或对照）个体在平均意义下应当平行演变；在允许一个潜在偏移参数 $\alpha \in \mathbb{R}$ 的前提下，应有
+\begin{equation}
+  \frac{1}{|\{D_i = 0\}|} \sum_{\{D_i = 0\}} Y_{it} \approx \alpha + \frac{1}{|\{D_i = 1\}|} \sum_{\{D_i = 1\}} Y_{it}, \qquad t = 1, \dots, H. \tag{Wager 13.18}
+\end{equation}
+合成控制方法关注的是如下情形：我们观测到平行趋势在事件前实际上并不成立，但仍希望开展事件研究分析。一般而言，合成控制方法力图通过对对照个体审慎地重新加权，来缓解平行趋势失效带来的偏倚。
+
+\term{合成双重差分}{synthetic difference in differences，SDID}（Arkhangelsky 等，2021）是一种显式体现与 DiD 联系的合成控制方法——这里我们讨论一种简单的 SDID 型合成控制变体。SDID 的核心思想是寻找满足 $\sum_{D_i=0} \gamma_i = 1$ 的非负权重 $\gamma_i$，以在式 (13.18) 的意义下恢复平均平行趋势，
+\begin{equation}
+  \sum_{\{D_i = 0\}} \gamma_i Y_{it} \approx \alpha + \frac{1}{|\{D_i = 1\}|} \sum_{\{D_i = 1\}} Y_{it}, \qquad t = 1, \dots, H, \tag{Wager 13.19}
+\end{equation}
+然后通过加权双重差分回归估计 SATT：
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{SDID}} &= \frac{1}{|\{i : D_i = 1\}|} \sum_{\{i : D_i = 1\}} \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it} - \frac{1}{H} \sum_{t=1}^{H} Y_{it}\right) \\
+    &\quad - \sum_{\{i : D_i = 0\}} \gamma_i \left(\frac{1}{T - H} \sum_{t=H+1}^{T} Y_{it} - \frac{1}{H} \sum_{t=1}^{H} Y_{it}\right).
+  \end{aligned} \tag{Wager 13.20}
+\end{equation}
+有多种方式可以寻找实现式 (13.19) 中平衡的权重。一种简单的方法是通过极小化平方误差损失来选取 $\gamma_i$：
+\begin{equation}
+  \begin{aligned}
+    \gamma = \operatorname{argmin}_{\gamma',\, \alpha} \Bigg\{
+      &\left\|\sum_{\{D_i = 0\}} \gamma_i' Y_{i(1:H)} - \frac{1}{|\{D_i = 1\}|} \sum_{\{D_i = 1\}} Y_{i(1:H)} - \alpha\right\|_2^2 : \\
+      &\sum_{\{D_i = 0\}} \gamma_i' = 1,\ \gamma_i' \geq 0
+    \Bigg\}.
+  \end{aligned} \tag{Wager 13.21}
+\end{equation}
+Arkhangelsky 等（2021）还考虑对事件前时期重新加权以增强稳健性；为简便起见，此处略去这一步，完整讨论请参阅其论文。
+
+为了理解 SDID 背后的动机，注意到与定理 13.2 的证明完全类似，在无预期假定下，
+\begin{equation}
+  \begin{aligned}
+    &\hat{\tau}_{\mathrm{SDID}} - \bar{\tau}_{\mathrm{ATT}} \\
+    &\quad = \frac{1}{T - H} \sum_{t=H+1}^{T} \left(\frac{1}{|\{i : D_i = 1\}|} \sum_{\{i : D_i = 1\}} Y_{it}(0) - \sum_{\{i : D_i = 0\}} \gamma_i Y_{it}(0)\right) \\
+    &\qquad - \frac{1}{H} \sum_{t=1}^{H} \left(\frac{1}{|\{i : D_i = 1\}|} \sum_{\{i : D_i = 1\}} Y_{it}(0) - \sum_{\{i : D_i = 0\}} \gamma_i Y_{it}(0)\right).
+  \end{aligned} \tag{Wager 13.22}
+\end{equation}
+现在，由重新加权式 (13.19) 可知，右端表达式的事件前一项中各加数都大约等于 $-\alpha$。若类似的平衡在事件后也能延续到未暴露潜在结局上，则上式第一项中的各加数也应大约等于 $-\alpha$，从而使 $\hat{\tau}_{\mathrm{SDID}}$ 的误差很小。（译注：原书两处均作 $\alpha$，按式 (13.19) 应为 $-\alpha$，结论不变。）
+当然，核心问题在于理解通过式 (13.21) 得到的权重何时以及在什么条件下也能平衡事件后的未暴露潜在结局。解决这一问题所需的技术工具超出了本节的讨论范围。我们请读者参阅 Abadie 等（2010）与 Arkhangelsky 等（2021）以了解此类结果\footnote{例如，Arkhangelsky 等（2021，定理 1）在交互固定效应模型 (13.25) 下考察了某 SDID 估计量的大样本性质，并在包括以下条件的假定下建立了相合性与推断结论：(1) 潜因子结构在事件时间 $H$ 前后保持不变；(2) 该模型可用 $k = \sqrt{\min\{H, n_0\}}$ 个因子良好近似，其中 $n_0 = |\{i : D_i = 0\}|$。}；另见 Arkhangelsky 和 Hirshberg（2023）的近期进展。
+
+\paragraph{数值示例}
+下面通过一个简单的数值示例说明基本双重差分与合成控制方法之间的关系。我们在整块采用设定下模拟 $n = 50$ 个个体、$T = 20$ 个时期的数据，取 $H = 10$。每个个体拥有独立同分布的潜参数 $\alpha_i$ 与 $\beta_i$，按如下方式支配轨迹演变：
+\begin{equation}
+  \begin{aligned}
+    &\alpha_i, \beta_i \sim \mathcal{N}(0, 1), \qquad D_i \sim \mathrm{Bernoulli}\bigl(1 \big/ (1 + e^{1 - \beta_i})\bigr), \\
+    &Y_{it}(d) = \alpha_i + \frac{\beta_i\, t}{10} - d\,\frac{(t - H)_+}{10} + \varepsilon_{it}, \qquad \varepsilon_{it} \sim \mathcal{N}\!\left(0, \frac{1}{10^2}\right).
+  \end{aligned} \tag{Wager 13.23}
+\end{equation}
+这一设计满足假定 13.1 中的无预期条件，但既不满足随机处理分配，也不满足假定 13.2 中的平行趋势：$\beta_i$ 较大的个体不仅基线趋势更偏正，而且更有可能接受处理。因此，在此例中不能指望 DiD 估计量保持相合。
+
+Wager 图 13.2 展示了在按式 (13.23) 抽取的一组数据上，同时应用 DiD 估计量 (13.7) 与式 (13.20) 中合成控制方法的 SDID 实现所得到的结果。由于暴露 $D_i$ 与同样影响趋势的潜因子 $\beta_i$ 相关，DiD 估计量受到混杂；事实上，我们可以观察到暴露个体与未暴露个体的平均结局甚至在处理前就未平行演变。相比之下，SDID 对未暴露个体重新加权，以期恢复平行趋势。在本设定中，处理效应为负；SDID 在此正确还原了处理效应的符号，而 DiD 没有做到。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.80]{wager13-2.pdf} % book: Figure 13.2
+  \caption*{\textbf{Wager 图 13.2}\quad 将 DiD 与 SDID 应用于按式 (13.23) 模拟的数据所得到的结果。在两种情形下，处理效应均通过度量暴露个体平均结局（蓝色）相对于对照曲线（红色，由未暴露结局的可能经过加权的平均给出）的偏离来估计。弯曲箭头表示由此得到的处理效应估计值。}
+\end{figure}
+
+%%box:sdid
+\begin{supfig}{DiD 与合成双重差分的重复模拟}
+\supgraphic[0.80]{Q01-sdid.pdf}
+按式 (13.23) 生成 2000 份数据，用式 (13.7) 和式 (13.20)、(13.21) 估计（\texttt{code/Q01\_panel.R}；求权重时加了很小的岭惩罚，使解唯一）。真实的 $\bar\tau_{\mathrm{ATT}}$ 为 $-(0.1+0.2+\cdots+1.0)/10=-0.55$。DiD 的均值为 0.29，84\% 的估计为正，方向错误；合成双重差分的均值为 $-0.53$，标准差为 0.06，没有一次为正。处理组的斜率较大，加权后的对照组中斜率较大的个体权重较大，两组的趋势接近平行。这一结果依赖于模拟的条件：处理前有 10 期数据，误差很小，斜率在处理前后不变。处理前时期少或误差大时，处理前拟合良好不能保证处理后仍然平行。
+\end{supfig}
+%%endbox
+
+\subsubsection*{文献注记}
+
+我们对事件研究设计的介绍属于计量经济学面板数据方法这一庞大文献的一部分，此处只涉及其中很少的内容。Arellano（2003）与 Wooldridge（2010）提供了该领域的全面教材综述；Arkhangelsky 和 Imbens（2024）对该领域的近期进展作了详尽回顾。本章定义潜在结局与因果估计目标的方式改编自 Athey 和 Imbens（2022）。平均饱和回归估计量 $\hat{\tau}_{\mathrm{ASR}}$ 由 Borusyak、Jaravel 和 Spiess（2024）提出，但他们是通过插补算法来表述该估计量的；本章使用的（数值等价的）饱和回归形式出自 Wooldridge（2025）。
+
+双向模型背景下的处理效应异质性近年来一直是大量讨论的焦点；较早提请学界关注这一现象的论文见 de Chaisemartin 和 d'Haultfoeuille（2020），近期讨论与综述见 Chiu 等（2026）。本章仅限于估计式 (13.10) 中的 $\bar{\tau}_{\mathrm{ATT}}$。不过，在交错采用下，平行趋势允许识别更广泛的一族在实际应用中可能颇具意义的分队列处理效应（Borusyak、Jaravel 和 Spiess，2024；Callaway 和 Sant'Anna，2021；Sun 和 Abraham，2021）：
+\begin{equation}
+  \bar{\tau}_{\mathrm{ATT}}^{h, t} = \sum_{\{i : H_i = h\}} \bigl(Y_{it}(h) - Y_{it}(\infty)\bigr) \big/ \bigl|\{i : H_i = h\}\bigr|. \tag{Wager 13.24}
+\end{equation}
+特别地，当不存在定理 13.3 所要求的从未接受处理的个体时，$\bar{\tau}_{\mathrm{ATT}}$ 在平行趋势下无法识别，但只要处理开始时间存在一定变异，部分分队列效应仍将是可识别的。
+
+合成控制方法由 Abadie 和 Gardeazabal（2003）引入，并由 Abadie、Diamond 和 Hainmueller（2010）形式化。结合双重差分结构的合成控制扩展——包括本章介绍的 SDID 方法——在 Arkhangelsky 等（2021）、Ben-Michael、Feller 和 Rothstein（2021）以及 Shen 等（2023）中有所讨论。Arkhangelsky 和 Hirshberg（2023）研究了暴露非随机且依赖不可观测变量时合成控制估计量的大样本性质。
+
+从形式上看，合成控制方法常在交互固定效应模型下加以研究，即假定
+\begin{equation}
+  Y_{it} = A_{i\cdot} \cdot B_{t\cdot} + W_{it}\tau + \varepsilon_{it}, \qquad A \in \mathbb{R}^{n \times k}, \qquad B \in \mathbb{R}^{T \times k}, \qquad \E[\varepsilon_{it} \mid W] = 0. \tag{Wager 13.25}
+\end{equation}
+此处与标准双向设定 (13.11) 不同，第 $i$ 个个体具有一个 $k$ 维“类型”$A_{i\cdot}$，它在第 $t$ 期与 $B_{t\cdot}$ 发生交互作用。在这一模型框架下，证明合成控制有效，涉及证明 $\gamma$-加权能够有效消除未观测类型 $A_{i\cdot}$ 不平衡所导致的偏倚；该范式下的形式化结果参见 Arkhangelsky 等（2021）。
+
+在交互固定效应模型下估计 $\tau$ 的另一种途径，是利用低秩矩阵估计方法拟合完整模型 (13.25)——包括未观测基线项 $AB'$。此类方法的例子包括采用最小二乘估计的 Bai（2009），以及采用核范数惩罚的 Athey 等（2021）。Agarwal 等（2021）、Lei 和 Ross（2023）以及 Xu（2017）考虑了另一种设定：对从未处理潜在结局假定低秩结构，但不像式 (13.25) 那样假定加性处理效应。他们随后用低秩矩阵估计方法恢复该结构，并插补事件后时期的从未处理潜在结局；最后通过比较这些时期中的实现结局与插补结局来估计 SATT。

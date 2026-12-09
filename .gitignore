@@ -1,0 +1,21 @@
+# 只上传译注笔记（私有仓库 fxt-gw-pb/causal-inference-notes-zh，2026-12-09 建）
+/src/
+/board/
+/STATUS.md
+/规划.md
+/common/prompts/
+/common/scripts/
+/common/code_official/
+/common/逐章设计.md
+build/
+generated/
+_preview/
+__pycache__/
+.DS_Store
+*.aux
+*.log
+*.xdv
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

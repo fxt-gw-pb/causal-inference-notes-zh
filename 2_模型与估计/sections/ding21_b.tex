@@ -1,0 +1,209 @@
+% Ding 第 21 章（21.4–21.6 节）配套译读
+% 原书范围：PDF 第 314–322 页（印刷页 288–296 页，从 21.4 Weak IV 至 21.7 Homework problems 之前）
+
+\compsub{Ding 21.4}{弱 IV}
+
+\paragraph{21.4.1\quad 若干模拟}
+
+即使 $\tau_D > 0$，$\hat{\tau}_D$ 仍有正概率取值为 $0$，因此 $\hat{\tau}_{\mathrm{c}}$ 的方差为无穷大（见 Ding 习题 21.1）。前文基于正态近似给出的方差并非 $\hat{\tau}_{\mathrm{c}}$ 本身的方差，而是其渐近分布的方差。这是一个微妙的技术细节。当 $\tau_D$ 接近 $0$ 时（称为弱工具变量情形，简称弱 IV 情形），比值估计量 $\hat{\tau}_{\mathrm{c}} = \hat{\tau}_Y / \hat{\tau}_D$ 的有限样本性质很差。在此情形下，$\hat{\tau}_{\mathrm{c}}$ 存在有限样本偏倚，其渐近分布非正态，相应的 Wald 型置信区间覆盖性质也不佳\footnote{相关理论通常假定 $\tau_D$ 的阶为 $n^{-1/2}$。在这一渐近设定下，当 $n$ 趋于无穷时，依从者比例趋于 $0$，IV 方法只能识别一个比例不断缩小至 $0$ 的亚组平均因果效应。这是为便于理论分析而人为构造的设定，在实践中难以论证其合理性。下文讨论不采用这一假定。}。在二分类结局 $Y$ 的简单情形下，$\tau_Y$ 必然介于 $-1$ 与 $1$ 之间，但并不能保证 $\hat{\tau}_{\mathrm{c}}$ 落在 $-1$ 与 $1$ 之间。
+
+Ding 图 21.1(a) 与 21.1(b) 展示了不同 $\pi_{\mathrm{c}}$ 下模拟得到的 $\hat{\tau}_{\mathrm{c}}$ 与 $\hat{\tau}_{\mathrm{c,L}}$ 直方图。我将具体的数据生成过程放在 R 代码中。由图可知，当 $\pi_{\mathrm{c}}$ 等于 0.2 和 0.1 时，估计量 $\hat{\tau}_{\mathrm{c}}$ 与 $\hat{\tau}_{\mathrm{c,L}}$ 的分布远非正态。基于渐近正态性的统计推断不太可能可靠。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding21-1.pdf} % book: Figure 21.1
+  \caption*{\textbf{Ding 图 21.1}\quad 强弱 IV 下的模拟结果：(a) 未作协变量调整；(b) 作协变量调整}
+\end{figure}
+
+\paragraph{21.4.2\quad 对弱 IV 稳健的方法}
+
+如何处理弱 IV？从假设检验的角度看，有一种简便的办法。由于 $\tau_{\mathrm{c}} = \tau_Y / \tau_D$，若 $\tau_D > 0$，则以下两个原假设等价：
+\[
+  H_0 : \tau_{\mathrm{c}} = 0 \Longleftrightarrow H_0' : \tau_Y = 0.
+\]
+因此，只需检验 $H_0'$，即 $Z$ 对 $Y$ 的平均因果效应为零。这与 21.2.2 节中关于 ITT 分析与 IV 分析之间关系的讨论相呼应。
+
+从估计的角度看，尽管点估计量的有限样本性质较差，我们仍可以关注置信区间。由于 $\tau_{\mathrm{c}} = \tau_Y / \tau_D$，这一问题类似于统计学中经典的 Fieller--Creasy 问题。下面讨论一种受 Fieller（1954）启发的策略，用以构造 $\tau_{\mathrm{c}}$ 的置信区间（见 Ding 附录 A.4.2 节）。利用置信区间与假设检验之间的对偶性（见 Ding 附录 A.2.5 节），可以通过反演一系列原假设
+\[
+  H_0(b) : \tau_{\mathrm{c}} = b
+\]
+来构造 $\tau_{\mathrm{c}}$ 的置信集。给定真值 $\tau_{\mathrm{c}} = b$，有
+\[
+  \tau_Y - b\tau_D = 0.
+\]
+原假设 $H_0(b)$ 等价于结局 $A_i(b) = Y_i - bD_i$ 上的平均因果效应为零的原假设：
+\[
+  H_0(b) : \tau_{A(b)} = 0.
+\]
+
+设 $\hat{\tau}_A(b)$ 为 $\tau_{A(b)}$ 的一般点估计量，相应的方差估计量为 $\hat{V}_A(b)$。点估计量与方差估计量的具体形式取决于研究设定。在不含协变量的 CRE 中，$\hat{\tau}_A(b)$ 是结局 $A_i(b)$ 的均值差，$\hat{V}_A(b)$ 是 Neyman 型方差估计量。在含协变量的 CRE 中，$\hat{\tau}_A(b)$ 是针对结局 $A_i(b)$ 的 Lin（2013）估计量，$\hat{V}_A(b)$ 是在 $Y_i - bD_i$ 对 $(Z_i, X_i, Z_i X_i)$ 的相应 OLS 拟合中得到的 EHW 方差估计量，并加上 Ding 9.1 节讨论的校正项\footnote{若采用有限总体视角，则不需要这一校正项。}。在无混杂观察性研究中，可以基于 Ding 第三部分介绍的多种现有策略，求得 $A_i(b)$ 上平均因果效应的估计量及其方差估计量。
+
+基于 $\hat{\tau}_A(b)$ 与 $\hat{V}_A(b)$，可以为 $H_0(b)$ 构造 Wald 型检验。通过反演检验，可构造如下 $\tau_{\mathrm{c}}$ 的置信集：
+\[
+  \left\{ b : \frac{\hat{\tau}_A^2(b)}{\hat{V}_A(b)} \le z_{1-\alpha/2}^2 \right\},
+\]
+其中 $z_{1-\alpha/2}$ 为标准正态随机变量的 $1 - \alpha/2$ 分位数。这与计量经济学中的 Anderson--Rubin 型置信区间（Anderson 和 Rubin，1950）相近。鉴于其与 Fieller（1954）的联系，我将其称为 Fieller--Anderson--Rubin（FAR）置信区间。当 IV 较强时，这类弱 IV 置信区间退化为渐近置信区间；而当 IV 较弱时，它们还具有额外的保证。我建议在实践中使用这类置信区间。
+
+\paragraph{例 21.1}
+为了直观理解 FAR 置信区间，考察不含协变量的 CRE 这一简单情形。该置信区间中的二次不等式化简为
+\begin{align*}
+  &(\hat{\tau}_Y - b\hat{\tau}_D)^2 \\
+  &\le z_{1-\alpha/2}^2 \Big[ n_1^{-1}\{\hat{S}_Y^2(1) + b^2\hat{S}_D^2(1) - 2b\hat{S}_{YD}(1)\} \\
+  &\quad + n_0^{-1}\{\hat{S}_Y^2(0) + b^2\hat{S}_D^2(0) - 2b\hat{S}_{YD}(0)\} \Big],
+\end{align*}
+其中 $\{\hat{S}_Y^2(1), \hat{S}_D^2(1), \hat{S}_{YD}(1)\}$ 与 $\{\hat{S}_Y^2(0), \hat{S}_D^2(0), \hat{S}_{YD}(0)\}$ 分别为处理组与对照组中 $Y$ 和 $D$ 的样本方差与样本协方差。该置信集可能是闭区间、两个不相连的区间、空集或整条实直线。我将详细讨论留作 Ding 习题 21.4。
+
+\paragraph{21.4.3\quad 实现与模拟}
+
+下面的函数可以计算 P 值关于 $b$ 的取值序列。函数 \texttt{FARci} 不使用协变量；函数 \texttt{FARciX} 使用协变量，它依赖于 Ding 9.2 节定义的函数 \texttt{linestimator}。
+\begin{RCode}[FARci 与 FARciX：计算 FAR 置信集对应的 P 值序列]
+FARci = function(Z, D, Y, Lower, Upper, grid)
+{
+  CIrange = seq(Lower, Upper, grid)
+  Pvalue  = sapply(CIrange, function(t){
+    Y_t       = Y - t*D
+    Tauadj    = mean(Y_t[Z==1]) - mean(Y_t[Z==0])
+    VarAdj    = var(Y_t[Z==1])/sum(Z) +
+      var(Y_t[Z==0])/sum(1 - Z)
+    Tstat     = Tauadj/sqrt(VarAdj)
+    (1 - pnorm(abs(Tstat)))*2
+  })
+
+  return(list(CIrange = CIrange, Pvalue  = Pvalue))
+}
+
+FARciX = function(Z, D, Y, X, Lower, Upper, grid)
+{
+  CIrange = seq(Lower, Upper, grid)
+  X       = scale(X)
+  Pvalue  = sapply(CIrange, function(t){
+    Y_t       = Y - t*D
+    linest    = linestimator(Z, Y_t, X)
+    Tstat     = linest[1]/linest[3]
+    (1 - pnorm(abs(Tstat)))*2
+  })
+
+  return(list(CIrange = CIrange, Pvalue  = Pvalue))
+}
+\end{RCode}
+
+Ding 图 21.2 展示了在不同 $\pi_{\mathrm{c}}$ 模拟数据中 P 值关于 $b$ 的函数。Ding 图 21.2(a) 与 21.2(b) 基于同一数据生成过程的两次实现，具体细节见 R 代码。在 Ding 图 21.2(a) 中，FAR 置信集全部为闭区间；而在 Ding 图 21.2(b) 中，当 $\pi_{\mathrm{c}} = 0.2$ 和 $\pi_{\mathrm{c}} = 0.1$ 时，置信集并非闭区间。当 $\pi_{\mathrm{c}} = 0.5$ 时，置信集的形状在两次实现之间保持稳定。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding21-2.pdf} % book: Figure 21.2
+  \caption*{\textbf{Ding 图 21.2}\quad 基于不同 $\pi_{\mathrm{c}}$ 模拟数据的 FAR 置信区间：两次实现。(a) 实现 1；(b) 实现 2}
+\end{figure}
+
+\begin{supfig}{FAR 置信集的三种形状}
+\supgraphic[0.97]{C08-far.pdf}
+三份模拟数据，各 200 人，真实的 $\tau_c$ 为 2。曲线是检验 $H_0(b)$ 的 $P$ 值，蓝色区域是不被拒绝的 $b$，即 95\% 置信集。工具变量强时，置信集是一个区间；较弱时，可能是两段，中间的一段被排除；极弱时是整条数轴，表示数据没有提供信息。出现后两种形状，说明不应报告普通的 Wald 置信区间。
+\end{supfig}
+
+\compsub{Ding 21.5}{应用}
+
+\texttt{mediation} 包中包含数据集 \texttt{jobs}，来自求职干预研究（Job Search Intervention Study, JOBS II）。这是一项随机现场试验，考察一项职业培训干预对失业工人的效力。变量 \texttt{treat} 为指示变量，表示参与者是否随机获选参加 JOBS II 培训项目；变量 \texttt{comply} 同样为指示变量，表示参与者是否实际参加了 JOBS II 项目。所关注的一个结局为 \texttt{job\_seek}，用于衡量求职自我效能感水平，取值范围为 1 到 5。协变量包括 \texttt{sex}、\texttt{age}、\texttt{marital}、\texttt{nonwhite}、\texttt{educ} 和 \texttt{income}。
+\begin{RCode}[JOBS II 数据读入与变量构造]
+> jobsdata = read.csv("jobsdata.csv")
+> Z = jobsdata$treat
+> D = jobsdata$comply
+> Y = jobsdata$job_seek
+> getX     = lm(treat ~ sex + age + marital
++               + nonwhite + educ + income,
++               data = jobsdata)
+> X = model.matrix(getX)[, -1]
+\end{RCode}
+
+可以用 $\hat{\tau}_{\mathrm{c}}$ 估计 $\tau_{\mathrm{c}}$，并分别基于 $\hat{V}_{\hat{A}}$ 与自助法求得标准误。还可以进一步作协变量调整得到 $\hat{\tau}_{\mathrm{c,L}}$，并用自助法求得标准误。结果如下。点估计量与标准误在不同方法间保持稳定。
+\begin{RCode}[JOBS II 数据：Wald 估计量与协变量调整估计量]
+> ## without covariates
+> res = rbind(IV_Wald_delta(Z, D, Y),
++             IV_Wald_bootstrap(Z, D, Y, n.boot = 10^3))
+> ## with covariates
+> res = rbind(res,
++             IV_Lin_bootstrap(Z, D, Y, X, n.boot = 10^3))
+> res = cbind(res, res[, 1] - 1.96*res[, 2],
++             res[, 1] + 1.96*res[, 2])
+> row.names(res) = c("delta", "bootstrap", "with covariates")
+> colnames(res)  = c("est", "se", "lower CI", "upper CI")
+> round(res, 3)
+\end{RCode}
+\begin{verbatim}
+                  est    se lower CI upper CI
+delta           0.109 0.081   -0.050    0.268
+bootstrap       0.109 0.083   -0.054    0.271
+with covariates 0.118 0.082   -0.042    0.278
+\end{verbatim}
+
+也可以通过反演检验构造 FAR 置信集。所得结果与上述置信区间相近。
+\begin{verbatim}
+                   lower CI upper CI
+without covariates   -0.050    0.267
+with covariates      -0.047    0.282
+\end{verbatim}
+
+Ding 图 21.3 绘制了这一系列检验的 P 值。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding21-3.pdf} % book: Figure 21.3
+  \caption*{\textbf{Ding 图 21.3}\quad 通过反演检验得到的 $\tau_{\mathrm{c}}$ 置信区间：上图未作协变量调整，下图作协变量调整}
+\end{figure}
+
+\begin{rcheck}[R 复现：JOBS II 数据]
+\begin{RCode}[code/C08\_iv.R（节选）]
+library(mediation); data(jobs)
+Z <- jobs$treat; Y <- jobs$job_seek
+D <- as.numeric(as.character(jobs$comply))
+table(Z, D)        # Z=0 组没有人参加培训；Z=1 组 600 人中 372 人参加
+IV_Wald(Z, D, Y)                  # 0.620, 0.067, 0.109
+\end{RCode}
+本机复现的各项结果与正文一致（\texttt{jobsdata.csv} 即 mediation 包中的 \texttt{jobs}）。对照组没有机会参加培训，属于单侧不依从：没有始终接受者和违抗者，单调性自动成立，依从者中的效应就是实际参加者中的效应。意向性治疗分析的效应为 0.067（95\% 置信区间 $-0.031$，0.166），除以 0.62 得到 0.109。两个区间都包含 0，结论相同，正如 21.2.2 节末尾所说。
+\end{rcheck}
+
+\compsub{Ding 21.6}{CACE 的解释}
+
+潜在结局记号 $\{D(1), D(0), Y(1), Y(0)\}$ 针对分配的处理 $Z$ 的假想干预而定义。因此，$\tau_{\mathrm{c}}$ 是分配的处理对依从者结局的平均因果效应。幸运的是，依从者满足 $D = Z$，因此也可以将 $\tau_{\mathrm{c}}$ 解释为接受的处理对依从者结局的平均因果效应。这部分回答了科学问题。
+
+有些论文采用不同的记号。例如，Angrist 等（1996）用 $Y_i(z, d)$ 表示个体 $i$ 在分配的处理为 $z$、接受的处理为 $d$ 的 $2 \times 2$ 析因试验\footnote{“析因试验”这一名称来自试验设计文献（Dasgupta 等，2015）。试验者对每个个体随机分配多个因子。析因试验中的处理具有多个水平。}下的潜在结局。Angrist（2022，3.1 节）评述了这一记号选择的学术思想史。借助这一记号，排他性限制假定具有如下形式。
+
+\paragraph{假定 21.4（排他性限制）}
+对所有 $i$ 均有 $Y_i(z, d) = Y_i(d)$，即潜在结局只是 $d$ 的函数。
+
+基于下面的因果图，假定 21.4 排除了从 $Z$ 指向 $Y$ 的直接箭头。在这种情形下，$Z$ 是 $D$ 的 IV。
+\begin{center}
+  \begin{causaldag}
+    \node (Z) at (0, 0) {$Z$};
+    \node (D) at (2, 0) {$D$};
+    \node (Y) at (4, 0) {$Y$};
+    \node (U) at (3, 1) {$U$};
+    \draw (Z) -- (D);
+    \draw (D) -- (Y);
+    \draw (U) -- (D);
+    \draw (U) -- (Y);
+  \end{causaldag}
+\end{center}
+在假定 21.4 下，增广记号 $Y_i(z, d)$ 简化为 $Y_i(d)$，这正是“排他性限制”这一名称的由来。因此，对 $d = 0, 1$ 有 $Y_i(1, d) = Y_i(0, d)$；结合假定 21.2，可得
+\begin{align*}
+  Y_i(z = 1) - Y_i(z = 0) &= Y_i(1, D_i(1)) - Y_i(0, D_i(0)) \\
+  &= \begin{cases}
+    0, & \text{若}\ U_i = \mathrm{a}, \\
+    0, & \text{若}\ U_i = \mathrm{n}, \\
+    Y_i(d = 1) - Y_i(d = 0), & \text{若}\ U_i = \mathrm{c}.
+  \end{cases}
+\end{align*}
+上式中，我特意标明潜在结局对应于 $z$、$d$ 还是两者，以免混淆。前文关于 $\tau_Y$ 的分解仍然成立，由此得到 Imbens 和 Angrist（1994）以及 Angrist 等（1996）的如下结果。
+
+回顾 $D$ 上的平均因果效应 $\tau_D = \E\{D(1) - D(0)\}$，将 $Y$ 上的平均因果效应定义为 $\tau_Y = \E\{Y(D(1)) - Y(D(0))\}$，并将依从者平均因果效应定义为
+\[
+  \tau_{\mathrm{c}} = \E\{Y(d = 1) - Y(d = 0) \mid U = \mathrm{c}\}.
+\]
+
+\paragraph{定理 21.2}
+在假定 21.2--21.4 下，有
+\[
+  Y(D(1)) - Y(D(0)) = \{D(1) - D(0)\} \times \{Y(d = 1) - Y(d = 0)\}
+\]
+且 $\tau_{\mathrm{c}} = \tau_Y / \tau_D$。
+
+该定理的证明只需修改记号，与定理 21.1 的证明几乎完全相同，我将其留作 Ding 习题 21.3。借助记号 $Y_i(d)$，更便于将 $\tau_{\mathrm{c}}$ 解释为接受的处理对依从者结局的平均因果效应。

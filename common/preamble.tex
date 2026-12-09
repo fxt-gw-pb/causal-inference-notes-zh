@@ -1,0 +1,101 @@
+% 因果推断译注：四卷共用的导言区。各卷入口在 \usepackage{pku-notes} 之后写 \input{../common/preamble}。
+% 冻结：各会话不改本文件；要加宏，写进任务日志的“建议”，由用户或主会话统一加。
+\usepackage{enumitem}
+\usepackage{environ}
+\usepackage{multirow}
+\usepackage{needspace}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,calc,positioning,shapes.geometric,trees}
+
+% ---- 章节：\section 显示“第 N 章”，\subsection 显示 N.1 ----
+\titleformat{\section}
+  {\centering\sffamily\bfseries\LARGE\color{black}}
+  {第\,\thesection\,章}{1em}{#1}
+\titlespacing*{\section}{0pt}{0.5\baselineskip}{1.2\baselineskip}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\titlecontents{section}[0em]
+  {\addvspace{0.5\baselineskip}\PKUTOCFont}
+  {第\,\thecontentslabel\,章\quad}{}
+  {\titlerule*[0.7em]{.}\contentspage}
+\makeatletter\renewcommand{\@pnumwidth}{2.2em}\makeatother
+% 节号最长为“33.10”，比模板默认的 2.5em 宽
+\titlecontents{subsection}[4.8em]
+  {\PKUTOCFont}{\contentslabel{2.8em}}{\hspace*{-2.8em}}
+  {\titlerule*[0.7em]{.}\contentspage}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\setlength{\emergencystretch}{2em}
+\tolerance=1000
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+
+% ---- 正文命令 ----
+\newcommand{\term}[2]{\textbf{#1}（#2）}                         % 术语首次出现：中文（English）
+\newcommand{\origfig}[2][0.62]{\includegraphics[width=#1\linewidth]{figures/orig/#2}}
+\newcommand{\indep}{\mathrel{\perp\mkern-9mu\perp}}               % 独立：A \indep B \mid L
+\newcommand{\nindep}{\mathrel{\ooalign{$\perp\mkern-9mu\perp$\cr\hidewidth$/$\hidewidth\cr}}}        % 不独立
+\renewcommand{\E}{\mathrm{E}}                                     % pku-notes 里已有 \E，这里统一成正体 E
+\newcommand{\hardmark}{\texorpdfstring{\,{\color{black!55}\textsf{\small［难］}}}{［难］}}
+\newcommand{\recmark}{\ifshowsup{\color{black!55}\textsf{\small［推荐］}}\,\fi}
+\newtcolorbox{algobox}[2]{pkubase,colbacktitle=white,title={#1\quad #2}}
+
+% 原书的 Fine Point / Technical Point（属于原书正文，纯译本也有）。
+% \begin{finepoint}{1.1}{干扰} … \end{finepoint}；\begin{techpoint}{1.1}{总体中的因果效应} … \end{techpoint}
+\newtcolorbox{finepoint}[2]{pkubase,before upper={\parskip=4pt\relax},colframe=black!45!white,colbacktitle=black!6!white,
+  title={细节要点 #1\quad #2}}
+\newtcolorbox{techpoint}[2]{pkubase,before upper={\parskip=4pt\relax},colframe=black!45!white,colbacktitle=black!14!white,
+  title={技术要点 #1\quad #2}}
+
+% 原书页边的小字注（属于原书正文）：放在它所对应的段落之后。
+\newcommand{\mnote}[1]{\par\smallskip{\leftskip=2.4em\rightskip=1em\parindent=0pt
+  \footnotesize\color{black!70}\textsf{\bfseries 边注}\quad #1\par}\smallskip}
+
+% ---- 因果图（DAG、SWIG）：一律用 TikZ 重绘，不裁图 ----
+% \begin{causaldag} \node (L) at (0,0) {$L$}; \node (A) at (1.6,0) {$A$}; \draw (L) -- (A); \draw (L) to[bend left=35] (Y); \end{causaldag}
+% 条件于（原书加方框）：\node[cond] (C) …；未测变量：照原书写 $U$，不另加样式；确定性粗箭头：\draw[det]；
+% 不同路径要着色时用 \draw[hi]（橙）、\draw[hi2]（蓝）；双向或虚线：\draw[<->,dashed]。SWIG 分裂节点：\node[swig] {$A \mid a$}。
+\tikzset{
+  dagpic/.style={->,>={Stealth[length=2.1mm,width=1.6mm]},semithick,shorten >=0.5pt,shorten <=0.5pt,
+    every node/.append style={inner sep=2.6pt,font=\normalsize}},
+  cond/.style={draw,rectangle,-,inner sep=3.6pt},
+  swig/.style={draw,rounded rectangle,-,inner sep=3.6pt},
+  det/.style={line width=1.4pt},
+  hi/.style={draw={rgb,255:red,213;green,94;blue,0}},
+  hi2/.style={draw={rgb,255:red,0;green,114;blue,178}},
+}
+\usetikzlibrary{shapes.misc}
+\newenvironment{causaldag}[1][]{\begin{tikzpicture}[dagpic,#1]}{\end{tikzpicture}}
+
+% ---- 补充框：原书之外另加，可整体隐藏（纯译本） ----
+\newif\ifshowsup
+\showsuptrue
+\makeatletter\@ifundefined{PUREBOOK}{}{\showsupfalse}\makeatother
+\ifshowsup
+  \newtcolorbox{supnote}[1][补充理解]{pkunote,before upper={\parskip=4pt\relax},title={#1}}
+  \newtcolorbox{supderiv}[1][补充推导]{pkubase,colbacktitle=white,title={#1}}
+  \newtcolorbox{rcheck}[1][R 复现]{pkubase,frame hidden,colback=black!3!white,
+    borderline west={1.2pt}{0pt}{black!60!white},title={#1}}
+  \newtcolorbox{supfig}[1]{pkunote,title={补充图：#1}}
+  \newtcolorbox{extbox}[1][延伸]{pkubase,before upper={\parskip=4pt\relax},frame hidden,colback=black!3!white,
+    borderline west={1.2pt}{0pt}{PKURed!70!black},title={#1}}
+  \newtcolorbox{selftest}[1][自测与动手]{pkubase,colbacktitle=white,title={#1}}
+\else
+  \NewEnviron{supnote}[1][]{}
+  \NewEnviron{supderiv}[1][]{}
+  \NewEnviron{rcheck}[1][]{}
+  \NewEnviron{supfig}[1]{}
+  \NewEnviron{extbox}[1][]{}
+  \NewEnviron{selftest}[1][]{}
+\fi
+\newcommand{\supgraphic}[2][0.8]{\begin{center}\includegraphics[width=#1\linewidth]{figures/sup/#2}\end{center}}
+
+% ---- 配套译读：其他书的对应章节，放在主线各章章末（卷四整卷都是） ----
+\newif\ifshowcomp
+\showcomptrue
+\ifshowsup\else\showcompfalse\fi
+\newcommand{\compstart}[3]{%
+  \clearpage
+  \subsection*{配套译读：#1\quad #2}%
+  \phantomsection\addcontentsline{toc}{subsection}{配套译读：#1\texorpdfstring{\quad}{ }#2}%
+  {\small\color{black!60}原章名：\emph{#3}\par}\medskip}
+\newcommand{\compsub}[2]{\subsubsection*{#1\quad #2}}
+\newcommand{\compfig}[2][0.62]{\includegraphics[width=#1\linewidth]{figures/comp/#2}}

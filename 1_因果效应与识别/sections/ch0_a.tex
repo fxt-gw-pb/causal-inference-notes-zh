@@ -1,0 +1,24 @@
+\section*{前言：走向不那么随意的因果推断}
+\phantomsection\addcontentsline{toc}{section}{前言}
+
+《因果推断》这个书名，确实有些自负。因果推断是一项复杂的科学任务，既要交叉印证来自多方的证据，又要运用多种方法学途径。没有一本书能够全面介绍各门科学中的所有因果推断方法。任何一本《因果推断》的作者，都必须选择要重点介绍因果推断方法学的哪些方面。
+
+本篇前言的标题体现了我们的选择：写一本书，帮助科学家（尤其是健康科学和社会科学领域的科学家）生成并分析数据，在作因果推断时明确说明因果问题和数据分析所依据的假定。遗憾的是，科学文献中有大量研究没有明确说明因果问题，也没有说明研究者所作的不可验证的假定。这种对待因果推断的随意态度造成了很大的混乱。例如，常有一些研究的效应估计值难以解释，因为在研究者的假定（如果说明了的话）之下，所用的数据分析方法不能恰当地回答因果问题（如果明确说明了的话）。
+\begin{supnote}[译注：标题]
+原题为 \emph{Introduction: Towards less casual causal inferences}，利用了 casual（随意）与 causal（因果）拼写相近。
+\end{supnote}
+
+在本书中，我们强调必须足够重视因果问题、把问题清晰表述出来，并划清数据与假定在因果推断中各自的作用。有了这些基础，因果推断必然不再那么随意，这有助于避免混乱。本书介绍多种数据分析方法，用于在收集了总体中每个个体的数据时，在一组特定的假定之下估计所关心的因果效应。本书的一个核心观点是，因果推断不能简化为一组数据分析的固定步骤。
+
+这不是一本哲学书。对因果性、原因这类形而上学概念，我们基本持不可知论态度。我们关注总体中因果效应的识别与估计；这里的因果效应是数值，衡量结局的分布在不同干预之下的变化。例如，书中讨论如何估计严重心力衰竭患者若接受心脏移植与若未接受移植时的死亡风险。通过可操作的因果推断，我们希望帮助决策者做出更好的决策。
+\begin{supnote}[补充理解：识别与估计]
+这两个概念贯穿全书。\textbf{识别}的问题是：假如有无穷多的数据，能否用可观测的数据表示因果效应？这取决于所作的假定。\textbf{估计}的问题是：只有有限的样本时，怎样计算因果效应并给出不确定性？这是统计问题。卷一（原书第一部分）讲识别，卷二（原书第二部分）讲估计。
+\end{supnote}
+
+全书按难度递增分为三个部分：第一部分为无模型因果推断（即因果效应的非参数识别），第二部分为有模型因果推断（即用参数模型估计因果效应），第三部分为基于复杂纵向数据的因果推断（即估计时变治疗的因果效应）。书中穿插了“细节要点”和“技术要点”，对正文提及的若干专题作进一步阐释。细节要点面向所有读者，技术要点面向受过中等程度统计学训练的读者。目前因果推断的概念与方法散见于多个学科的期刊，本书将它们系统、连贯地呈现出来。我们期望所有从事因果推断的专业人士都会对本书感兴趣，包括流行病学家、统计学家、心理学家、经济学家、社会学家、政治学家、计算机科学家……
+
+本书源于我们的教学与研究工作。几代好问的哈佛学生帮助我们打磨了书中内容。数十年在健康领域应用中量化因果效应的方法学工作，使我们认识到什么在实践中重要，并在研究中区分本质与枝节。因此，本书应看作我们教学与研究经验的综合（希望对读者有所帮助），而不是对以往所有工作的系统综述。本书包含数百条引文——其中约三分之一引自我们自己的工作——但我们当然未能引用因果推断方法学领域的每一项重要贡献。此外，由于这一领域范围广阔且仍在不断发展，任何教材都无法始终保持最新。如有同行的工作未被引用，我们在此提前致歉，并欢迎与我们联系。（在正式出版前，本书曾在线公开约二十年，期间便有许多同行联系我们，本书也因此更加完善。）对某项方法学发展史感兴趣的读者，建议查阅全书所引用的学术论文。
+
+我们感谢许多促成本书问世的人。Stephen Cole、Issa Dahabreh、Sander Greenland、Jay Kaufman、Eleanor Murray、Thomas Richardson、Sonja Swanson、Tyler VanderWeele 和 Jan Vandenbroucke 提供了详尽的意见。Goodarz Danaei、Kosuke Kawai、Martin Lajous 和 Kathleen Wirth 协助构建了 NHEFS 数据集。第二部分的示例代码由 Roger Logan（SAS）、Eleanor Murray 和 Roger Logan（Stata）、Joy Shi 和 Sean McGrath（R）以及 James Fiedler（Python）编写。Roger Logan 还是我们的 \LaTeX{} 高手。Randall Chaput 协助绘制了第 1 章和第 2 章的图。Josh McKible 设计了本书封面。我们耐心的出版人 Rob Calver 鼓励我们撰写本书，并支持我们将全书免费在线公开的决定。
+
+此外，还有多位同行发现印刷错误、指出表述不清之处，帮助我们完善了本书。我们特别感谢 Kafui Adjaye-Gbewonyo、Álvaro Alonso、Katherine Almendinger、Ingelise Andersen、Juan José Beunza、Karen Biala、Joanne Brady、Alex Breskin、Shan Cai、Yu-Han Chiu、Alexis Dinno、John Ferguson、James Fiedler、Birgitte Frederiksen、Tadayoshi Fushiki、Leticia Grize、Dominik Hangartner、Niels Hagenbuch、Michael Hudgens、John Jackson、Marshall Joffe、Luke Keele、Laura Khan、Dae Hyun Kim、Lauren Kunz、Martín Lajous、Angeliki Lambrou、Wen Wei Loh、Haidong Lu、Mohammad Ali Mansournia、Giovanni Marchetti、Lauren McCarl、Shira Mitchell、Louis Mittel、Hannah Oh、Ibironke Olofin、Robert Paige、Jeremy Pertman、Melinda Power、Bruce Psaty、Brian Sauer、Tomohiro Shinozaki、Ian Shrier、Yan Song、Øystein Sørensen、Etsuji Suzuki、Denis Talbot、Mohammad Tavakkoli、Sarah Taubman、Evan Thacker、Kun-Hsing Yu、Vera Zietemann、Helmut Wasserbacher、Jessica Young 以及 Dorith Zimmermann。

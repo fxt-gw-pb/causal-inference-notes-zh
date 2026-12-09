@@ -1,0 +1,234 @@
+% Ding 第 24 章（24.1–24.4 节）配套译读
+% 原书范围：PDF 第 355–363 页（印刷页 329–337 页，至 24.5 Homework Problems 之前）
+\compstart{Ding 第 24 章}{工具变量法的应用：模糊断点回归}{Application of the Instrumental Variable Method: Fuzzy Regression Discontinuity}
+
+本章正文（Ding 第 20 章）介绍的断点回归方法与 Ding 第 21–23 章介绍的工具变量（IV）方法（译注：第 21 章见卷二配套译读，第 22、23 章未收入本讲义），是两类重要的\term{自然实验}{natural experiments}。这些研究设计不如 Ding 第二部分的随机试验理想，但具有与随机试验相似的特征，这正是它们称为自然实验的原因。
+
+将断点回归方法与 IV 方法结合起来，便得到\term{模糊断点回归}{fuzzy regression discontinuity}方法，这是另一种重要的自然实验。本章先给出若干例子，再给出数学表述。
+
+\compsub{Ding 24.1}{引例}
+
+Ding 第 20 章介绍了断点回归方法。下面三个例子略有不同，因为实际接受的处理并非驱动变量的确定性函数；相反，驱动变量在截断点处不连续地改变了实际接受处理的概率。
+
+\paragraph{例 24.1}
+2000 年，印度政府启动了“总理乡村道路计划”（Prime Minister's Village Road Program）；截至 2015 年，该计划已资助为近 200,000 个村庄修建了全天候道路。基于村级数据，Asher 和 Novosad（2020）采用断点回归方法估计新建支线道路对多项经济变量的效应。国家计划指南以 2001 年人口普查为基础，按任意设定的阈值优先支持人口较多的村庄。若某村庄在结局测量年份之前获建新路，则处理变量取值为 1。村庄人口规模与阈值之差并未决定处理变量，但在截断点 0 处不连续地影响了该变量的概率。
+
+\paragraph{例 24.2}
+Li 等（2015）利用两所意大利大学 2004 至 2006 年入学的一年级学生数据，评估某项大学助学金对辍学率的因果效应。若学生的标准化家庭收入低于 15,000 欧元，则具备获助资格。为简便起见，我们将驱动变量定义为 15,000 减去标准化家庭收入。学生必须先提出申请才能获得该助学金。因此，获助资格与申请状态共同决定了最终的处理状态。尽管驱动变量在截断点 0 处改变了处理概率，仅凭驱动变量并不能决定处理状态。
+
+\paragraph{例 24.3}
+Amarante 等（2016）估计了宫内暴露于某项社会救助计划对儿童出生结局的影响。他们利用了乌拉圭国家社会紧急救助计划（Plan de Atención Nacional a la Emergencia Social）所产生的断点回归。这是一项于 2005 年 4 月至 2007 年 12 月实施的临时性社会救助计划，面向最贫困的 10\% 家庭。预测低收入评分低于预先设定阈值的家庭被分配进入该计划。预测收入评分并未决定母亲在孕期是否至少领取过一次计划转移支付，但改变了最终实际接受处理的概率。出生结局包括出生体重、妊娠周数等。
+
+与 Ding 第 20 章的（精确）断点回归相对，上述例子称为模糊断点回归。下文 Ding 24.3 节将分析例 24.1 与例 24.2 中的数据。
+
+\compsub{Ding 24.2}{数学表述}
+
+设 $X_i$ 为驱动变量，它在截断点 $x_0$ 处决定
+\[
+  Z_i = I(X_i \geq x_0).
+\]
+实际接受的处理 $D_i$ 未必等于 $Z_i$，但 $\Pr(D_i = 1 \mid X_i = x)$ 在 $x_0$ 处存在跳跃。Ding 图 24.1 比较了精确断点回归与模糊断点回归中实际接受处理的概率。图中展示的是满足 $\Pr(D = 1 \mid X < x_0) = 0$ 的模糊断点回归特例，与例 24.2 一致。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding24-1.pdf} % book: Figure 24.1
+  \caption*{\textbf{Ding 图 24.1}\quad 精确断点回归（左）与模糊断点回归（右）的处理分配}
+\end{figure}
+
+设 $Y_i$ 为所关注的结局变量。将 $Z_i$ 视为分配的处理，可定义潜在结局 $\{D_i(1), D_i(0),$ $Y_i(1), Y_i(0)\}$。根据 Ding 第 20 章定理 20.2，$Z$ 的精确断点回归可以识别
+\begin{align*}
+  \tau_D(x_0) &= \E\{D(1) - D(0) \mid X = x_0\} \\
+              &= \lim_{\varepsilon \to 0+} \E(D \mid Z = 1, X = x_0 + \varepsilon) - \lim_{\varepsilon \to 0+} \E(D \mid Z = 0, X = x_0 - \varepsilon)
+\end{align*}
+与
+\begin{align*}
+  \tau_Y(x_0) &= \E\{Y(1) - Y(0) \mid X = x_0\} \\
+              &= \lim_{\varepsilon \to 0+} \E(Y \mid Z = 1, X = x_0 + \varepsilon) - \lim_{\varepsilon \to 0+} \E(Y \mid Z = 0, X = x_0 - \varepsilon).
+\end{align*}
+将 $Z$ 用作 $D$ 的工具变量，并在 $X = x_0$ 处施加工具变量假定，应用 Ding 第 21 章定理 21.1 即可识别局部依从者平均因果效应。
+
+\paragraph{定理 24.1}
+假定处理由 $Z = I(X \geq x_0)$ 决定（译注：这里指分配的处理，不是实际接受的处理 $D$），其中 $x_0$ 为预先设定的阈值。假定在 $x_0$ 的无穷小邻域内满足单调性
+\[
+  D_i(1) \geq D_i(0)
+\]
+与排他性限制
+\[
+  D_i(1) = D_i(0) \Longrightarrow Y_i(1) = Y_i(0).
+\]
+局部依从者平均因果效应定义为
+\[
+  \tau_{\mathrm{c}}(x_0) = \E\{Y(1) - Y(0) \mid D(1) > D(0), X = x_0\},
+\]
+它可由下式识别：
+\[
+  \tau_{\mathrm{c}}(x_0) = \frac{\E\{Y(1) - Y(0) \mid X = x_0\}}{\E\{D(1) - D(0) \mid X = x_0\}}.
+\]
+
+进一步假定 $\E\{D(1) \mid X = x\}$ 与 $\E\{Y(1) \mid X = x\}$ 在 $x = x_0$ 处右连续，且 $\E\{D(0) \mid X = x\}$ 与 $\E\{Y(0) \mid X = x\}$ 在 $x = x_0$ 处左连续。若 $\E(D \mid X = x)$ 在 $x = x_0$ 处存在非零跳跃，则局部依从者平均因果效应可由下式识别：
+\[
+  \tau_{\mathrm{c}}(x_0) = \frac{\lim_{\varepsilon \to 0+} \E(Y \mid Z = 1, X = x_0 + \varepsilon) - \lim_{\varepsilon \to 0+} \E(Y \mid Z = 0, X = x_0 - \varepsilon)}{\lim_{\varepsilon \to 0+} \E(D \mid Z = 1, X = x_0 + \varepsilon) - \lim_{\varepsilon \to 0+} \E(D \mid Z = 0, X = x_0 - \varepsilon)}.
+\]
+
+定理 24.1 是 Ding 第 20 章定理 20.2 与 Ding 第 21 章定理 21.1 的叠加。证明留作 Ding 习题 24.1。（译注：见下面的补充推导。）
+
+%%box:iv
+\begin{supderiv}[定理 24.1 的推导]
+以下都以 $X=x_0$ 为条件，$D$ 为二分类变量，并设依从者的比例大于 0。按 $\{D(1),D(0)\}$ 把人群分为四类。始终接受者和从不接受者满足 $D(1)=D(0)$，由排他性限制，他们的 $Y(1)-Y(0)=0$；单调性排除了 $D(1)<D(0)$ 的违抗者。因此只有依从者对分子有贡献：
+\[
+\E\{Y(1)-Y(0)\mid X=x_0\}=\tau_{\mathrm c}(x_0)\Pr\{D(1)>D(0)\mid X=x_0\}.
+\]
+同理，$D(1)-D(0)$ 在依从者中为 1，在其他人中为 0，所以分母 $\E\{D(1)-D(0)\mid X=x_0\}=\Pr\{D(1)>D(0)\mid X=x_0\}$。两式相除，得定理的第一个公式。第二个公式是对 $Y$ 和 $D$ 分别应用定理 20.2 的结果。
+\end{supderiv}
+%%endbox
+
+在精确断点回归与模糊断点回归中，关键都在于确定截断点附近的邻域。实际应用中，较小的邻域带来较小的偏倚但较大的方差，而较大的邻域带来较大的偏倚但较小的方差，即我们面临偏倚-方差权衡。虽然存在一些基于统计准则的自动选择程序，但它们依赖较强的条件。对一系列不同邻域选择开展敏感性分析似乎更为合理。
+
+假定已指定由带宽 $h$ 确定的 $x_0$ 的邻域。对满足 $X_i \in [x_0 - h, x_0 + h]$ 的数据，可以用下式估计 $\tau_D(x_0)$：
+\[
+  \hat{\tau}_D(x_0) = \text{将}\ D_i\ \text{对}\ \{1, Z_i, R_i, L_i\} \ \text{作 OLS 拟合所得}\ Z_i\ \text{的系数},
+\]
+并用下式估计 $\tau_Y(x_0)$：
+\[
+  \hat{\tau}_Y(x_0) = \text{将}\ Y_i\ \text{对}\ \{1, Z_i, R_i, L_i\} \ \text{作 OLS 拟合所得}\ Z_i\ \text{的系数},
+\]
+回顾定义 $R_i = \max(X_i - x_0, 0)$ 与 $L_i = \min(X_i - x_0, 0)$。随后，可以通过下式估计局部依从者平均因果效应：
+\[
+  \hat{\tau}_{\mathrm{c}}(x_0) = \hat{\tau}_Y(x_0)/\hat{\tau}_D(x_0).
+\]
+这是一个间接最小二乘估计量。由 Ding 第 23 章定理 23.1（未收入本讲义），它在数值上等同于
+\[
+  \text{将}\ Y_i\ \text{对}\ \{1, D_i, R_i, L_i\} \ \text{作两阶段最小二乘（TSLS）拟合所得}\ D_i\ \text{的系数},
+\]
+其中 $D_i$ 以 $Z_i$ 为工具变量。总之，指定 $h$ 后，$\tau_{\mathrm{c}}(x_0)$ 的估计归结为基于截断点附近局部数据的 TSLS 过程。
+
+\compsub{Ding 24.3}{应用}
+
+\paragraph{24.3.1\quad 重新分析 Asher 和 Novosad（2020）的数据}
+回到例 24.1。基于结局变量 \texttt{occupation\_\allowbreak index\_\allowbreak andrsn}，可以对一系列 $h$ 计算点估计值与标准误。
+
+\begin{RCode}[Asher 和 Novosad（2020）数据的 TSLS 敏感性分析]
+library("car")
+road_dat = read.csv("indianroad.csv")
+table(road_dat$t, road_dat$r2012)
+road_dat$runv = road_dat$left + road_dat$right
+## sensitivity analysis
+seq.h = seq(10, 80, 1)
+frd_sa = lapply(seq.h, function(h){
+  road_sub = subset(road_dat, abs(runv)<=h)
+  road_sub$r2012hat = lm(r2012 ~ t + left + right,
+                         data = road_sub)$fitted.values
+  tslsreg = lm(occupation_index_andrsn ~ r2012hat + left + right,
+               data = road_sub)
+  res = with(road_sub,
+             {
+               occupation_index_andrsn -
+                 cbind(1, r2012, left, right)%*%coef(tslsreg)
+             })
+  tslsreg$residuals = as.vector(res)
+
+  c(coef(tslsreg)[2],
+    sqrt(hccm(tslsreg, type = "hc2")[2, 2]),
+    length(res))
+})
+frd_sa = do.call(rbind, frd_sa)
+\end{RCode}
+
+Ding 图 24.2 展示了上述结果。除非 $h$ 较大，否则处理效应不显著。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding24-2.pdf} % book: Figure 24.2
+  \caption*{\textbf{Ding 图 24.2}\quad 重新分析 Asher 和 Novosad（2020）的数据，点估计值与 95\% 置信区间来自 TSLS（译注：原书作“标准误”，图中所画为 95\% 置信区间）}
+\end{figure}
+
+R 包 \texttt{rdrobust} 会自动选择带宽。结果表明，获建新路对结局没有显著影响。
+
+\begin{RCode}[使用 rdrobust 分析 Asher 和 Novosad（2020）的数据]
+> library("rdrobust")
+> frd_road = with(road_dat,
++                 {
++                   rdrobust(y = occupation_index_andrsn,
++                            x = runv,
++                            c = 0,
++                            fuzzy = r2012)
++                 })
+> res = cbind(frd_road$coef, frd_road$se)
+> round(res, 3)
+                Coeff Std. Err.
+Conventional   -0.253     0.301
+Bias-Corrected -0.283     0.301
+Robust         -0.283     0.359
+\end{RCode}
+
+\paragraph{24.3.2\quad 重新分析 Li 等（2015）的数据}
+回到例 24.2。回顾驱动变量为 15,000 减去标准化收入。分析时，将数据限定在该驱动变量介于 $[-5{,}000, 5{,}000]$ 之间的子集，再将驱动变量除以 $5{,}000$，使其取值限定在 $[-1, 1]$ 之间，截断点为零。我们可以对一系列 $h$ 计算点估计值与标准误。
+
+\begin{RCode}[Li 等（2015）数据的 TSLS 敏感性分析]
+library("car")
+italy = read.csv("italy.csv")
+italy$left  = pmin(italy$rv0, 0)
+italy$right = pmax(italy$rv0, 0)
+## sensitivity analysis
+seq.h  = seq(0.1, 1, 0.01)
+frd_sa = lapply(seq.h, function(h){
+  italy_sub = subset(italy, abs(rv0)<=h)
+  italy_sub$Dhat = lm(D ~ Z + left + right,
+                      data = italy_sub)$fitted.values
+  tslsreg = lm(outcome ~ Dhat + left + right,
+               data = italy_sub)
+  res = with(italy_sub,
+             {
+               outcome -
+                 cbind(1, D, left, right)%*%coef(tslsreg)
+             })
+  tslsreg$residuals = as.vector(res)
+
+  c(coef(tslsreg)[2],
+    sqrt(hccm(tslsreg, type = "hc2")[2, 2]),
+    length(res))
+})
+frd_sa = do.call(rbind, frd_sa)
+\end{RCode}
+
+Ding 图 24.3 展示了上述结果，表明该大学助学金对辍学率没有显著影响。（译注：各带宽的估计都为负，在 $-0.230$ 至 $-0.026$ 之间。91 个带宽中有 36 个的 95\% 置信区间不含 0，即 $h$ 为 0.28 至 0.34、0.68 至 0.93 和 0.96 至 0.98 时，所以结论与带宽的选择有关。）
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding24-3.pdf} % book: Figure 24.3
+  \caption*{\textbf{Ding 图 24.3}\quad 重新分析 Li 等（2015）的数据，点估计值与 95\% 置信区间来自 TSLS（译注：同上图）}
+\end{figure}
+
+基于 \texttt{rdrobust} 包的结果得出了相同的结论。
+
+\begin{RCode}[使用 rdrobust 分析 Li 等（2015）的数据]
+> library("rdrobust")
+> frd_italy = with(italy,
++                  {
++                    rdrobust(y = outcome,
++                             x = rv0,
++                             c = 0,
++                             fuzzy = D)
++                  })
+> res = cbind(frd_italy$coef, frd_italy$se)
+> round(res, 3)
+                Coeff Std. Err.
+Conventional   -0.149     0.101
+Bias-Corrected -0.155     0.101
+Robust         -0.155     0.121
+\end{RCode}
+
+%%box:italy
+\begin{supfig}{意大利助学金：模糊断点的两个跳跃}
+\supgraphic[0.92]{Q02-italy.pdf}
+每点为驱动变量宽 0.05 的一组，面积与人数成正比。左图：收入低于 15\,000 欧元（截断点右侧）才有资格，但须申请才能得到，所以得到助学金的比例由 0 跳到 0.385，而不是 1。右图：辍学比例在截断点处下降 0.035。用全部数据（$h=1$）计算，两者之比为 $-0.035/0.385=-0.09$。这个比值是依从者，即收入在截断点附近、有资格就会得到助学金的学生中的平均效应。对有资格也不会得到助学金的学生，数据没有提供信息。分母小于 1，所以模糊断点的标准误比右图跳跃的标准误大得多。
+\end{supfig}
+%%endbox
+
+\compsub{Ding 24.4}{讨论}
+
+Ding 第 20 章与本章均基于给定驱动变量时潜在结局条件期望的连续性来表述断点回归。这一视角在数学上更为简便，但只能识别恰好位于驱动变量截断点处的局部效应。Hahn 等（2001）开创了这一研究脉络。
+
+另一种相对不占主导的视角基于\term{局部随机化}{local randomization}（Cattaneo 等，2015；Li 等，2015）。若将驱动变量视为某个潜在真值的含噪测量，且截断点的选取带有一定任意性，则截断点附近的个体不存在系统性差异。这表明在截断点的一个小邻域内，个体像在随机试验中一样随机接受处理与对照。与第一种视角中选择 $h$ 的问题类似，关键在于确定断点回归下的随机试验应当限定在多局部的范围内。这一直觉难以从数学上量化；同样，在一系列 $h$ 取值上开展敏感性分析，在第二种视角下也似乎是一种合理做法。
+
+关于断点回归更具概念性的讨论，参见 Sekhon 和 Titiunik（2017）。

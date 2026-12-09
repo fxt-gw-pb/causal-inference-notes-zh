@@ -1,0 +1,281 @@
+% Ding 第 25 章（25.1–25.4 节）配套译读
+% 原书范围：PDF 第 365–372 页（印刷页 339–346 页，至 25.5 Homework Problems 之前）
+\compstart{Ding 第 25 章}{工具变量法的应用：孟德尔随机化}{Application of the Instrumental Variable Method: Mendelian Randomization}
+
+\begin{supnote}[导读]
+\textbf{为什么读这一章。} 孟德尔随机化（MR）是医学文献中最常见的工具变量分析。What If 第 16 章只在表 16.2 附近把遗传因素列为一类候选工具变量，没有展开。Ding 第 25 章用几页篇幅给出了汇总数据 MR 的统计原理；紧接其后的“MR 指南”说明实际研究怎样设计、分析和报告。
+
+\textbf{与主线的对应。} 遗传变异 $G_j$ 相当于第 16 章的工具变量 $Z$，$D$ 相当于治疗 $A$（MR 文献称“暴露”），$\gamma_j$ 是工具变量估计量的分母，$\Gamma_j$ 是分子，$\Gamma_j/\gamma_j$ 就是 16.2 节的常规工具变量估计量。不同之处在于：工具变量有许多个，且只能看到每个 SNP 的回归系数和标准误。$\alpha_j$ 是工具变量绕过暴露对结局的直接效应，即排他性限制（第 16 章的条件 (ii)）被破坏的程度。
+
+\textbf{怎样读。} 重点是 25.2 节：固定效应估计量（文献中称逆方差加权，IVW）和 Egger 回归各自在什么情况下相合。25.4 节的批评与 16.5 节对工具变量方法的批评一致。
+\end{supnote}
+
+Katan（1986）关注到一些观察性研究提示，低血清胆固醇水平与癌症风险存在关联。然而如前所述，观察性研究存在未测量混杂，因此难以将观测到的关联解释为因果关系。在 Katan（1986）研究的具体问题中，甚至可能是早期癌症反向导致低血清胆固醇水平。采用标准流行病学研究，似乎难以厘清血清胆固醇水平对癌症的因果效应。Katan（1986）提出，载脂蛋白 E（Apolipoprotein E）基因与血清胆固醇水平相关，但不直接影响患癌状态。因此，如果低血清胆固醇水平导致癌症，那么对于会引起血清胆固醇水平差异的基因型，携带者与非携带者之间应当存在癌症风险差异。用因果推断的语言来说，Katan（1986）提出将载脂蛋白 E 基因用作工具变量（IV）。
+
+Katan（1986）并未开展任何数据分析，只是提出了一种概念性设计，既能应对\emph{未测量混杂}，也能应对\emph{反向因果}。此后，得益于现代全基因组关联研究，更为复杂精细的研究相继开展。这些研究将遗传信息用作流行病学暴露的 IV，以估计暴露对结局的因果效应。它们的动机均源于\term{孟德尔第二定律}{Mendel's second law}，即\term{自由组合定律}{law of random assortment}，该定律表明一种性状的遗传独立于其他性状的遗传。因此，将遗传信息用作 IV 的方法称为\term{孟德尔随机化}{Mendelian Randomization}（MR）。
+
+\compsub{Ding 25.1}{背景与动机}
+
+从图形上看，图 25.1 展示了处理 $D$、结局 $Y$、未测量混杂因素 $U$ 以及遗传 IV $G_1, \dots, G_p$ 的因果图。在许多 MR 研究中，遗传 IV 为单核苷酸多态性（SNP）。由于多效性\footnote{当单个基因影响两个或多个看似不相关的表型性状时，即发生多效性。}，遗传 IV 可能对所关注的结局具有直接效应，因此图 25.1 也允许违背排他性限制假定。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (G1) at (0, 1.8) {$G_1$};
+    \node (G2) at (0, 0.9) {$G_2$};
+    \node at (0, -0.15) {$\vdots$};
+    \node (Gp) at (0, -1.3) {$G_p$};
+    \node (D) at (2.8, 0) {$D$};
+    \node (Y) at (6.2, 0) {$Y$};
+    \node (U) at (4.5, 1.8) {$U$};
+    % 遗传 IV 指向处理的实线箭头
+    \draw (G1) -- (D) node[pos=0.36, fill=white, inner sep=1pt] {$\gamma_1$};
+    \draw (G2) -- (D) node[pos=0.40, below, inner sep=1.5pt] {$\gamma_2$};
+    \draw (Gp) -- (D) node[pos=0.40, above left, inner sep=1pt] {$\gamma_p$};
+    % 遗传 IV 指向结局的点线箭头（允许违背排他性限制）
+    \draw[dotted, thick] (G1) -- (Y) node[pos=0.34, above, inner sep=1.5pt] {$\alpha_1$};
+    \draw[dotted, thick] (G2) -- (Y) node[pos=0.38, above, inner sep=1.5pt] {$\alpha_2$};
+    \draw[dotted, thick] (Gp) -- (Y) node[pos=0.36, below, inner sep=1.5pt] {$\alpha_p$};
+    % 处理指向结局及未测量混杂因素指向处理与结局的实线箭头
+    \draw (D) -- (Y) node[pos=0.48, above, inner sep=1.5pt] {$\beta$};
+    \draw (U) -- (D);
+    \draw (U) -- (Y);
+  \end{causaldag} % book: Figure 25.1
+  \caption*{\textbf{Ding 图 25.1}\quad MR 的因果图}
+\end{figure}
+
+标准线性 IV 模型假定 IV 对结局没有直接效应。下面的定义 25.1 同时给出了结构式与简化式。
+
+\paragraph{定义 25.1（线性 IV 模型）}
+标准线性 IV 模型
+\begin{align}
+  Y &= \beta_0 + \beta D + \beta_u U + \varepsilon_Y, \tag{Ding 25.1} \\
+  D &= \gamma_0 + \gamma_1 G_1 + \cdots + \gamma_p G_p + \gamma_u U + \varepsilon_D, \tag{Ding 25.2}
+\end{align}
+的简化式为
+\begin{align}
+  Y &= \beta_0 + \beta\gamma_0 + \beta\gamma_1 G_1 + \cdots + \beta\gamma_p G_p \nonumber \\
+    &\quad + (\beta_u + \beta\gamma_u)U + \varepsilon_Y + \beta\varepsilon_D, \tag{Ding 25.3} \\
+  D &= \gamma_0 + \gamma_1 G_1 + \cdots + \gamma_p G_p + \gamma_u U + \varepsilon_D, \tag{Ding 25.4}
+\end{align}
+
+下面的定义 25.2 允许违背排他性限制。此时，$G_1, \dots, G_p$ 不是有效的 IV。
+
+\paragraph{定义 25.2（可能含无效 IV 的线性模型）}
+线性模型
+\begin{align}
+  Y &= \beta_0 + \beta D + \alpha_1 G_1 + \cdots + \alpha_p G_p + \beta_u U + \varepsilon_Y, \tag{Ding 25.5} \\
+  D &= \gamma_0 + \gamma_1 G_1 + \cdots + \gamma_p G_p + \gamma_u U + \varepsilon_D, \tag{Ding 25.6}
+\end{align}
+的简化式为
+\begin{align}
+  Y &= (\beta_0 + \beta\gamma_0) + (\alpha_1 + \beta\gamma_1)G_1 + \cdots + (\alpha_p + \beta\gamma_p)G_p \nonumber \\
+    &\quad + (\beta_u + \beta\gamma_u)U + \varepsilon_Y + \beta\varepsilon_D, \tag{Ding 25.7} \\
+  D &= \gamma_0 + \gamma_1 G_1 + \cdots + \gamma_p G_p + \gamma_u U + \varepsilon_D. \tag{Ding 25.8}
+\end{align}
+
+定义 25.1 和定义 25.2 与 Ding 第 23 章中的线性 IV 模型略有不同，它们显式纳入了混杂因素 $U$。不过，这一细微差别并不从根本上改变讨论。
+
+在满足排他性限制的定义 25.1 中，有
+\[
+  \Gamma_j = \beta\gamma_j, \quad (j = 1, \dots, p).
+\]
+在不假定排他性限制的定义 25.2 中，有
+\[
+  \Gamma_j = \alpha_j + \beta\gamma_j, \quad (j = 1, \dots, p).
+\]
+
+若拥有个体数据，可在定义 25.1 的线性 IV 模型下应用经典的两阶段最小二乘（TSLS）估计量来估计 $\beta$。然而，大多数 MR 研究并没有个体数据，而是只有来自多项全基因组关联研究的汇总统计量。典型的基于汇总统计量的 MR 研究具有如下数据结构。
+
+\paragraph{假定 25.1（基于汇总统计量的 MR 研究）}
+\begin{enumerate}[label=(\alph*)]
+  \item 已知处理对遗传 IV 的回归系数 $\hat{\gamma}_1, \dots, \hat{\gamma}_p$ 以及标准误 $\mathrm{se}_{D1}, \dots, \mathrm{se}_{Dp}$。假定
+  \begin{equation}
+    \hat{\gamma}_1 \to \gamma_1, \dots, \hat{\gamma}_p \to \gamma_p \tag{Ding 25.9}
+  \end{equation}
+  依概率收敛，并忽略标准误中的不确定性。
+  \item 已知结局对遗传 IV 的回归系数 $\hat{\Gamma}_1, \dots, \hat{\Gamma}_p$ 以及标准误 $\mathrm{se}_{Y1}, \dots, \mathrm{se}_{Yp}$。假定
+  \begin{equation}
+    \hat{\Gamma}_1 \to \Gamma_1, \dots, \hat{\Gamma}_p \to \Gamma_p \tag{Ding 25.10}
+  \end{equation}
+  依概率收敛，并忽略标准误中的不确定性。
+  \item 假定 $\hat{\gamma}_1, \dots, \hat{\gamma}_p, \hat{\Gamma}_1, \dots, \hat{\Gamma}_p$ 联合服从正态分布且相互独立。
+\end{enumerate}
+
+回归系数的渐近正态性可由中心极限定理（CLT）保证。在大样本下，这些标准误是真实标准误的准确估计值。因此，唯一较为微妙的假定是回归系数的联合独立性。$\hat{\gamma}_j$ 与 $\hat{\Gamma}_j$ 之间的独立性是合理的，因为它们通常基于不同的样本计算得到。
+
+若各 $G_j$ 相互独立，且关于 $D$ 的真实线性模型具有同方差误差项，则各 $\hat{\gamma}_j$ 之间的独立性是合理的。见 Ding 附录 B.4 节。然而，若线性模型的误差项存在异方差，这一假定就会变得颇为棘手。若各 $G_j$ 不独立，则很难为该独立性提供依据。若回归系数来自非线性模型，则更难为该独立性提供依据。各 $\hat{\Gamma}_j$ 之间独立性的论证与之类似。
+
+本章重点讨论基于假定 25.1 中上述汇总统计量对 $\beta$ 的统计推断。
+
+\compsub{Ding 25.2}{基于汇总统计量的 MR}
+
+\paragraph{25.2.1\quad 固定效应估计量}
+在定义 25.1 下，$\alpha_j = 0$，这意味着对所有 $j$ 均有 $\beta = \Gamma_j / \gamma_j$。一种简单的方法基于所谓的 \term{meta 分析}{meta-analysis}（Bowden 等，2018），即合并针对共同参数 $\beta$（也称为固定效应）的多个估计值 $\hat{\beta}_j = \hat{\Gamma}_j / \hat{\gamma}_j$。利用 delta 方法（见 Ding 附录 A 例 A.3），比值估计量 $\hat{\beta}_j$ 的近似标准误平方为
+\[
+  \mathrm{se}_j^2 = (\mathrm{se}_{Yj}^2 + \hat{\beta}_j^2 \mathrm{se}_{Dj}^2) / \hat{\gamma}_j^2.
+\]
+因此，估计 $\beta$ 的最优线性组合是基于方差倒数的 Fisher 加权（见 Ding 附录 A 习题 A.6）：
+\[
+  \hat{\beta}_{\mathrm{fisher0}} = \frac{\sum_{j=1}^p \hat{\beta}_j / \mathrm{se}_j^2}{\sum_{j=1}^p 1 / \mathrm{se}_j^2}
+\]
+其方差为 $(\sum_{j=1}^p 1 / \mathrm{se}_j^2)^{-1}$。若忽略 $\hat{\gamma}_j$ 带来的不确定性（由 $\mathrm{se}_{Dj}$ 量化），该估计量退化为
+\[
+  \hat{\beta}_{\mathrm{fisher1}} = \frac{\sum_{j=1}^p \hat{\beta}_j \hat{\gamma}_j^2 / \mathrm{se}_{Yj}^2}{\sum_{j=1}^p \hat{\gamma}_j^2 / \mathrm{se}_{Yj}^2} = \frac{\sum_{j=1}^p \hat{\Gamma}_j \hat{\gamma}_j / \mathrm{se}_{Yj}^2}{\sum_{j=1}^p \hat{\gamma}_j^2 / \mathrm{se}_{Yj}^2},
+\]
+其方差为 $(\sum_{j=1}^p \hat{\gamma}_j^2 / \mathrm{se}_{Yj}^2)^{-1}$。尽管 $\hat{\beta}_{\mathrm{fisher1}}$ 在实践中的应用更为广泛，但基于它的推断是次优的（Bowden 等，2018）。$\hat{\beta}_{\mathrm{fisher0}}$ 与 $\hat{\beta}_{\mathrm{fisher1}}$ 均称为\term{固定效应估计量}{fixed-effect estimators}。
+
+下面聚焦于次优但更简单的估计量 $\hat{\beta}_{\mathrm{fisher1}}$。在定义 25.2 下，可以证明
+\[
+  \hat{\beta}_{\mathrm{fisher1}} \to \frac{\sum_{j=1}^p \Gamma_j \gamma_j / \mathrm{se}_{Yj}^2}{\sum_{j=1}^p \gamma_j^2 / \mathrm{se}_{Yj}^2} = \beta + \frac{\sum_{j=1}^p \alpha_j \gamma_j / \mathrm{se}_{Yj}^2}{\sum_{j=1}^p \gamma_j^2 / \mathrm{se}_{Yj}^2}
+\]
+依概率收敛。若对所有 $j$ 均有 $\alpha_j = 0$，则 $\hat{\beta}_{\mathrm{fisher1}}$ 是相合的。即便该条件不成立，只要 $\alpha_j$ 与 $\gamma_j$ 以 $1/\mathrm{se}_{Yj}^2$ 加权的内积为零，$\hat{\beta}_{\mathrm{fisher1}}$ 仍然可能是相合的。若存在大量遗传工具变量，且刻画排他性限制违背程度的 $\alpha_j$ 独立随机抽取自均值为零的分布，则该条件成立。
+
+\paragraph{25.2.2\quad Egger 回归}
+从定义 25.1 出发。对于真实参数，有
+\[
+  \Gamma_j = \beta\gamma_j \quad (j = 1, \dots, p);
+\]
+对于估计值，上述恒等式仅近似成立：
+\[
+  \hat{\Gamma}_j \approx \beta\hat{\gamma}_j \quad (j = 1, \dots, p).
+\]
+这看起来是一个经典的 $\{\hat{\Gamma}_j\}_{j=1}^p$ 对 $\{\hat{\gamma}_j\}_{j=1}^p$ 的最小二乘问题。我们可以拟合 $\hat{\Gamma}_j$ 对 $\hat{\gamma}_j$ 的加权最小二乘（WLS）回归（含截距或不含截距，权重可取为 $w_j$）来估计 $\beta$。根据 Ding 附录 B.5 节回顾的 WLS 代数性质，可得如下结果。
+
+不含截距时，$\hat{\gamma}_j$ 的系数为
+\[
+  \hat{\beta}_{\mathrm{egger1}} = \frac{\sum_{j=1}^p \hat{\gamma}_j \hat{\Gamma}_j w_j}{\sum_{j=1}^p \hat{\gamma}_j^2 w_j},
+\]
+当 $w_j = 1/\mathrm{se}_{Yj}^2$ 时，该式退化为 $\hat{\beta}_{\mathrm{fisher1}}$。这一 WLS 回归称为 \term{Egger 回归}{Egger regression}，它比 25.2.1 节中的固定效应估计量更为一般。含截距时，$\hat{\gamma}_j$ 的系数为
+\[
+  \hat{\beta}_{\mathrm{egger0}} = \frac{\sum_{j=1}^p (\hat{\gamma}_j - \hat{\gamma}_w)(\hat{\Gamma}_j - \hat{\Gamma}_w)w_j}{\sum_{j=1}^p (\hat{\gamma}_j - \hat{\gamma}_w)^2 w_j}
+\]
+其中 $\hat{\gamma}_w = \sum_{j=1}^p \hat{\gamma}_j w_j / \sum_{j=1}^p w_j$ 与 $\hat{\Gamma}_w = \sum_{j=1}^p \hat{\Gamma}_j w_j / \sum_{j=1}^p w_j$ 分别是 $\hat{\gamma}_j$ 与 $\hat{\Gamma}_j$ 的加权平均。
+
+即使在定义 25.2 下不假定所有 $\alpha_j$ 均为零，也有
+\[
+  \hat{\beta}_{\mathrm{egger0}} \to \frac{\sum_{j=1}^p (\gamma_j - \gamma_w)(\Gamma_j - \Gamma_w)w_j}{\sum_{j=1}^p (\gamma_j - \gamma_w)^2 w_j} = \beta + \frac{\sum_{j=1}^p (\gamma_j - \gamma_w)(\alpha_j - \alpha_w)w_j}{\sum_{j=1}^p (\gamma_j - \gamma_w)^2 w_j}
+\]
+依概率收敛，其中 $\gamma_w$、$\Gamma_w$ 与 $\alpha_w$ 为真实参数的相应加权平均。因此，只要 $\alpha_j$ 对 $\gamma_j$ 的 WLS 系数为零，$\hat{\beta}_{\mathrm{egger0}}$ 就是 $\beta$ 的相合估计量。这一条件弱于对所有 $j$ 均有 $\alpha_j = 0$。若 $\gamma_j$ 与 $\alpha_j$ 是相互独立随机变量的实现值，则该较弱假定成立，这称为工具强度独立于直接效应（Instrument Strength Independent of Direct Effect, InSIDE）假定（Bowden 等，2015）。更有意思的是，Egger 回归的截距为
+\[
+  \hat{\alpha}_{\mathrm{egger0}} = \hat{\Gamma}_w - \hat{\beta}_{\mathrm{egger0}} \hat{\gamma}_w,
+\]
+在 InSIDE 假定下，它依概率收敛到
+\[
+  \Gamma_w - \beta\gamma_w = \alpha_w.
+\]
+因此，该截距估计的是直接效应的加权平均。
+
+
+\begin{supfig}{多效性的三种情形与三种估计方法}
+\supgraphic[0.99]{C09-pleio.pdf}
+模拟 40 个 SNP，真实效应为 0.3（虚线）；第二至四列约有 30\% 的 SNP 存在多效性（三角形）。上排是一份数据，下排是 500 份数据中估计值的均值和波动范围（$\pm1.96$ 倍标准差）。多效性时正时负、平均为零时，三种方法都没有偏倚，IVW 的精度高于 Egger 回归。多效性偏向一侧时，IVW 有偏倚，Egger 回归没有，但波动很大。多效性经由混杂因素产生时（SNP 先影响混杂因素，混杂因素再影响暴露和结局），$\alpha_j$ 与 $\gamma_j$ 相关，InSIDE 假定不成立，Egger 回归的偏倚反而最大。没有一种方法在所有情形下都可靠，所以要同时报告几种假定不同的方法。
+\end{supfig}
+
+\compsub{Ding 25.3}{示例}
+
+首先，下面的函数可实现 Fisher 加权。
+\begin{RCode}[fisher.weight：Fisher 加权函数]
+fisher.weight = function(est, se)
+{
+  n = sum(est/se^2)
+  d = sum(1/se^2)
+  res = c(n/d, sqrt(1/d))
+  names(res) = c("est", "se")
+  res
+}
+\end{RCode}
+
+下面使用 \texttt{mr.raps} 包（Zhao 等，2020）中的 \texttt{bmi.sbp} 数据，演示基于不同方差估计值的 Fisher 加权。基于 $\hat{\beta}_{\mathrm{fisher0}}$ 与 $\hat{\beta}_{\mathrm{fisher1}}$ 的结果相近。
+\begin{RCode}[bmi.sbp 数据：Fisher 加权估计（忽略暴露系数标准误）]
+> bmisbp = read.csv("mr_bmisbp.csv")
+> bmisbp$iv     = with(bmisbp, beta.outcome/beta.exposure)
+> bmisbp$se.iv  = with(bmisbp, se.outcome/beta.exposure)
+> bmisbp$se.iv1 = with(bmisbp,
++                      sqrt(se.outcome^2 + iv^2*se.exposure^2)/beta.exposure)
+> fisher.weight(bmisbp$iv, bmisbp$se.iv)
+\end{RCode}
+\begin{verbatim}
+       est         se
+0.31727680 0.05388827
+\end{verbatim}
+\begin{RCode}[bmi.sbp 数据：Fisher 加权估计（计入暴露系数标准误）]
+> fisher.weight(bmisbp$iv, bmisbp$se.iv1)
+\end{RCode}
+\begin{verbatim}
+       est         se
+0.31576007 0.05893783
+\end{verbatim}
+
+含截距与不含截距的 Egger 回归也给出了非常相近的结果，但标准误与基于 Fisher 加权的标准误相差很大。
+\begin{RCode}[bmi.sbp 数据：不含截距的 Egger 回归]
+> mr.egger = lm(beta.outcome ~ 0 + beta.exposure,
++               data = bmisbp,
++               weights = 1/se.outcome^2)
+> summary(mr.egger)$coef
+\end{RCode}
+\begin{verbatim}
+               Estimate Std. Error  t value    Pr(>|t|)
+beta.exposure 0.3172768  0.1105994 2.868704 0.004681659
+\end{verbatim}
+\begin{RCode}[bmi.sbp 数据：含截距的 Egger 回归]
+> mr.egger.w = lm(beta.outcome ~ beta.exposure,
++                 data = bmisbp,
++                 weights = 1/se.outcome^2)
+> summary(mr.egger.w)$coef
+\end{RCode}
+\begin{verbatim}
+                  Estimate  Std. Error    t value    Pr(>|t|)
+(Intercept)   0.0001133328 0.002079418 0.05450217 0.956603931
+beta.exposure 0.3172989306 0.110948506 2.85987564 0.004811017
+\end{verbatim}
+
+
+\begin{supnote}[补充理解：标准误为什么相差一倍]
+两种做法的点估计都是 0.317，标准误分别为 0.054 和 0.111。\texttt{lm} 的标准误等于 Fisher 加权的标准误乘以残差标准误，这里是 $0.0539\times2.05=0.111$。如果各 SNP 的 $\hat\Gamma_j/\hat\gamma_j$ 只因抽样误差而不同，残差标准误应接近 1；2.05 说明各 SNP 的结果差异远大于抽样误差（Cochran $Q=670$，自由度 159，$I^2=76\%$）。MR 文献把 \texttt{lm} 的做法称为“乘法随机效应”模型，并推荐作为默认方法；固定效应的标准误在这里明显偏小。
+\end{supnote}
+
+图 25.2 展示了原始数据以及拟合得到的含截距 Egger 回归线。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding25-2.pdf} % book: Figure 25.2
+  \caption*{\textbf{Ding 图 25.2}\quad 按方差倒数成比例绘制的散点图及 Egger 回归线}
+\end{figure}
+
+\begin{supnote}[补充理解：带截距的 Egger 回归依赖等位基因的方向]
+一个 SNP 有两个等位基因，以哪一个计数是任意的；换一个，$\hat\gamma_j$ 和 $\hat\Gamma_j$ 同时变号。没有截距的回归不受影响，带截距的回归却会改变。因此 MR-Egger 的惯例是先统一方向，使所有 $\hat\gamma_j\geq 0$，截距才表示“平均的多效性”。正文没有这样做（图 25.2 的横轴有正有负），得到斜率 0.317、截距 0.0001；统一方向后，斜率为 0.452（标准误 0.173），截距为 $-0.003$（$P=0.31$）。截距检验仍没有发现定向的多效性，但“两种回归结果几乎相同”这一说法不再成立。
+\end{supnote}
+
+
+\begin{supfig}{BMI 与收缩压：几种方法的结果}
+\supgraphic[0.97]{C09-bmisbp.pdf}
+左图的每个点是一个 SNP（已统一方向），细线是标准误。各方法的结果都支持 BMI 升高使血压升高，但点估计从 0.32 到 0.52 不等。左下方的离群点是 rs11191593，它与血压的关联很强，与 BMI 的关联却弱，很可能另有影响血压的途径；剔除后 IVW 的估计值为 0.35。这些 SNP 按 $P<10^{-4}$ 在另一份数据中选出，160 个中有 126 个的 $F<10$，属于弱工具变量，在两样本设计中会使 IVW 的估计值偏向 0。
+\end{supfig}
+
+
+\begin{rcheck}[R 复现：25.3 节的结果与 MR 软件包]
+\begin{RCode}[code/C09\_mr.R（节选）]
+library(MendelianRandomization)
+o <- within(d, {s <- sign(beta.exposure)                   # 统一方向
+  beta.exposure <- s*beta.exposure; beta.outcome <- s*beta.outcome})
+x <- mr_input(bx = o$beta.exposure, bxse = o$se.exposure,
+              by = o$beta.outcome,  byse = o$se.outcome)
+mr_ivw(x, model = "random")      # 0.317（95% 置信区间 0.101，0.534）
+mr_egger(x)            # 0.452（0.112，0.792）；截距 -0.003，P = 0.31
+mr_median(x, weighting = "weighted") # 0.522（0.319，0.725）
+\end{RCode}
+本机重跑 25.3 节的四段代码，结果与正文一致。\texttt{mr\_bmisbp.csv} 就是 mr.raps 包中的 \texttt{bmi.sbp}（公开的汇总数据）。
+\end{rcheck}
+
+\compsub{Ding 25.4}{对基于 MR 分析的批评}
+
+MR 是 IV 思想的一种应用，依赖于较强的假定。下面从概念、生物学与技术三个角度提出三组批评。
+
+从概念上看，在潜在结局视角下，大多数基于 MR 的研究中处理没有明确定义。例如，处理常定义为胆固醇水平或体质指数（BMI）。它们是复合变量，可能对应复杂且不唯一的假想试验定义。个体处理稳定性假定（SUTVA）对这类处理往往不成立。回顾 Ding 第 2 章的讨论。
+
+从生物学上看，IV 分析的基本假定未必成立。孟德尔第二定律保证了不同性状的遗传相互独立，但并不能保证候选工具变量独立于处理与结局之间的隐藏混杂因素。这些工具变量可能对混杂因素有直接效应，也可能存在某些未测量的基因同时影响工具变量与混杂因素。孟德尔第二定律同样不能保证排他性限制假定成立。除经由所关注处理的路径外，工具变量可能还存在通向结局的其他因果路径。
+
+从技术上看，MR 的统计假定相当强。显然，线性 IV 模型是一个很强的建模假定；$\hat{\gamma}_j$ 与 $\hat{\Gamma}_j$ 的独立性也相当强。数据收集过程中的其他问题还会进一步使 IV 假定的解释复杂化。例如，处理与结局常存在测量误差，而且全基因组关联研究常采用病例对照设计，样本以结局为条件（见 Ding 附录 B.6.3 节）。
+
+VanderWeele 等（2014）是一篇优秀的综述论文，讨论了 MR 中的方法学挑战。

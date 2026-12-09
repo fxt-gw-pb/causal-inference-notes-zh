@@ -1,0 +1,90 @@
+% 由 board.py build 生成 errata.tex 的模板：各任务的行写在 errata.d/<任务>.tex，不要直接改 errata.tex。
+\section*{附录\quad 与原书的差异说明}
+\phantomsection\addcontentsline{toc}{section}{附录\quad 与原书的差异说明}
+
+下列各处原书有误或可疑，已用推导、代码或上下文核对。“本讲义”一栏是正文的写法；写“照译”的保留原文，未作改动。
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{2.8cm} p{4.0cm} p{3.0cm} p{4.4cm}@{}}
+\toprule
+位置 & 原书 & 本讲义 & 说明\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+% ---- errata.d/S01.tex ----
+1.5 节，表 1.2 & 原书页脚截断，只印出前两行 & 补全 20 行 & 其余各行在 PDF 页面边界之外，与表 2.1、旧版一致\\
+1.5 节，三个独立性公式之后 & inequalities (i), (ii), and (iii) & 等式 & 原书笔误，三式都是等式（1.3 节写作 equalities）\\
+% ---- errata.d/C01.tex ----
+\ifshowcomp
+Ding 1.2.2 节命题 1.1 之后（原书第 6 页） & $\mathrm{pr}(Y = 1 \mid X = 1)$ 与 $\mathrm{pr}(Y = 1 \mid X = 0)$ 较小 & $\Pr(Y = 1 \mid Z = 1)$ 与 $\Pr(Y = 1 \mid Z = 0)$ & 罕见病近似针对的是处理两组的结局概率，此处还没有引入 $X$\\
+\fi
+% ---- errata.d/S02.tex ----
+2.4 节，图 2.2 前后 & exchangeability given $L=0$；exchangeability given $L=1$ & 照译，另加译注 & 计算每个反事实风险都需要 $L$ 的两层内可交换，即 $Y^a\indep A\mid L$\\
+% ---- errata.d/C02.tex ----
+\ifshowcomp
+Ding 例 3.3 式 (3.8) 之前（原书第 32 页） & 有限总体 CLT 保证 $\hat{\tau}$ 的随机化分布近似正态 & $W$ 的随机化分布 & 式 (3.8) 是 $W$ 的标准化，$\hat{\tau}$ 是从例 3.1 照搬的笔误\\
+Ding 例 3.4（原书第 32 页） & $\Pr\bigl(\frac{n_1 n_0}{n} D \leq x\bigr)$ & $\Pr\bigl(\sqrt{\frac{n_1 n_0}{n}}\, D \leq x\bigr)$ & Kolmogorov 极限分布的缩放因子是 $\sqrt{n_1 n_0 / n}$，漏了根号\\
+Ding 图 4.1（原书第 46 页） & $\mathrm{var}(\hat{\tau}) = M^{-1} \sum_{m} (\hat{\tau}^m - \hat{\tau})^2$ & $(\hat{\tau}^m - \tau)^2$ & 方差应以均值 $\E(\hat{\tau}) = \tau$ 为中心；图未重绘，译注写在图题里\\
+\fi
+% ---- errata.d/C03.tex ----
+\ifshowcomp
+Ding 6.3 节（原书第 92 页） & Arrows 3 and 4 illustrate the benefits of the combination of ReM and the CRE & 箭头 3 和箭头 4 说明了结合 ReM 与回归调整的好处 & 对照表 6.2，箭头 3、4 指向 ReM 下的 $\hat{\tau}_{\mathrm{L}}$，结合的是再随机化与回归调整\\
+Ding 6.4 节 R 代码（原书第 93 页） & \texttt{subset(angrist, control == 1||sfsp == 1)}，输出 Neyman 0.054（0.076）、Lin 0.075（0.072） & 代码与输出照录，加译注；按正文本意只取对照组与 sfsp 组，Neyman 0.052（0.078）、Lin 0.068（0.074） & \texttt{||} 只看第一个元素，原书实际用了全部 1656 名学生，另两个干预组 500 人被当作对照；结论不变\\
+Ding 6.2.2.1 节命题 6.2 之后（原书第 88 页） & the EHW standard error \ldots{} is almost identical to $\hat{V}(\hat{\beta}_1, \hat{\beta}_0)$, which is a conservative estimator of the true standard error & EHW 方差估计量与 $\hat{V}(\hat{\beta}_1, \hat{\beta}_0)$ 几乎相同，后者是真实方差的保守估计量 & $\hat{V}$ 是方差而不是标准误\\
+Ding 6.5 节（原书第 95 页） & the coefficient estimates the conditional odds ratio & 该系数估计的是条件比值比的对数 & logistic 回归的系数是对数比值比\\
+\fi
+% ---- errata.d/S03.tex ----
+3.2 节，细节要点 3.2 & assumption 1) & 假定 i) & 原书笔误，三个条件的编号为 i)、ii)、iii)\\
+3.6 节，目标试验的模拟 & diet and exercise affect both weight $A$ and the risk of stroke $Y$ & 血压 $A$ & 原书笔误，该例的 $A$ 是血压\\
+3.6 节，技术要点 3.2 & the distribution of $Y^{a_0=1,a_1,a_2,a_3}$ will generally differ & $Y^{a=1}$ & 原书笔误，随总体改变的是第二个试验的结局\\
+% ---- errata.d/S04.tex ----
+4.3 节，第二个例子 & treatment reduces the risk of the outcome by 10\% & 照译，另加译注 & 按 4.1 节的数字，治疗使风险升高 10 个百分点\\
+4.4 节，条件效应度量边注 & $\Pr[Y=1\mid A=a,L=0]=\Pr[Y^a=1\mid L=0]$ & 两处 $L=0$ 改为 $L=l$ & 该句讨论的是任意子集 $L=l$\\
+% ---- errata.d/S06.tex ----
+细节要点 6.4 第 2 段 & as shown in Fine Point 6.2 & 改为细节要点 6.3 & 讨论 $Z$、$A$、$Y$ 与图 6.11 的是细节要点 6.3（因果结构的发现）\\
+细节要点 6.4 第 6 段 & $Y$ is independent of $D$ given $A$, i.e., $\E[Y\mid D=2,A]=\E[Y\mid D=1,A]=\E[Y\mid A]$；$Y^{d,a}$；$D$ has no direct effect on $Y$ & 各处 $D$ 改为 $Z$，$Y^{d,a}$ 改为 $Y^{z,a}$ & 取值 1、2 的是药物 $Z$；按图 6.18，$D\leftarrow U\to Y$ 使 $D$ 与 $Y$ 在给定 $A$ 时一般不独立，下一段也写作“$Z$ is independent of $Y$ given $A$”\\
+细节要点 6.4 第 7 段 & a direct effect of $Z$ on $Y$ only through $A$ & $Z$ 对 $Y$ 仅通过 $A$ 的效应 & 与前一短语 direct effect not through $A$ 对照，仅通过 $A$ 的效应不是直接效应\\
+% ---- errata.d/S07.tex ----
+7.5 节（单世界干预图）第 3 段 & all nodes that were into $A$ & 所有指向 $A$ 的箭头 & 与前句 all the arrows that were out of $A$ 对应，原书误印\\
+7.1 节，混杂的例子“生活方式”末句 & when $L$ is unknown & 当 $U$ 未知时 & 前一句把亚临床疾病记作 $U$\\
+技术要点 7.1 & under an FFRCISTG model (see Technical Point 6.2) & 见技术要点 6.3 & FFRCISTG 在技术要点 6.3 引入，6.2 讲的是 FCISTG\\
+7.6 节第 1 条列表项 & nested structural models & 结构嵌套模型 & 词序颠倒，全书称 structural nested models\\
+技术要点 7.4 第 2 段 & a path from $A$ and $Y$ & 从 $A$ 到 $Y$ 的路径 & 排印错误\\
+% ---- errata.d/C04.tex ----
+\ifshowcomp
+CML 11.1 节（原书第 310 页） & in the previous chapter dedicated to the DAGs & 上一章（译注指出是 CML 第 7 章） & 原书第 10 章讲特征工程，讲 DAG 的是第 7 章\\
+CML 推论 11.2.1 第二条及其后一句（原书第 311 页） & 对 $Y$ 的父节点中非 $D$ 后代者取条件即为有效调整集，且 $\mathsf{p}(y \mid a, z, d) = \mathsf{p}(y \mid z, d)$ & 照译，加译注给出所需条件与两个反例 & 中介变量有 $D$、$Z$ 和其他中介变量之外的父节点时不成立，例如 $D$ 与中介变量有未观测共同原因\\
+CML 推论 11.2.3（原书第 313 页） & the union of the ancestors of $D$ and $Y$ that excludes descendants of $D$ other than $Y$ & $D$ 与 $Y$ 的严格祖先节点的并集，再去掉 $D$ 的后代节点 & 按其后的公式 $\underline{An}_D \cup \underline{An}_Y \setminus Ds_D$ 改；调整集不能含 $Y$\\
+CML 11.3 节（原书第 316 页） & as explained in Chapter ?? & CML 2.2 节 & 交叉引用未解析；处理前协变量在 RCT 中的作用在 2.2 节\\
+CML 11.3 节 M 偏倚（原书第 317、318 页） & adjusting for $Z$ closes the path $D \leftarrow U_1 \to Z \leftarrow U_2 \to Y(d)$；by closing the path & 打开该路径 & $Z$ 是该路径上的对撞节点，调整它打开而不是关闭路径\\
+CML 11.3 节（原书第 320 页） & does not impede us from learning the full direct effect of $D$ on $Y$ & $D$ 对 $Y$ 的完整效应 & 上下文（图 11.9、11.10）讨论的是总效应\\
+Ding 16.3.1 节（原书第 224 页） & $= -abcd$, the product of the coefficients on the path from $Z$ to $Y$ & 路径上各系数乘积的相反数 & 与前式的负号一致\\
+Ding 16.3.2 节（原书第 226 页） & the stronger the association between $X$ and $Z$ is (measured by $a$), the larger the bias of the adjusted estimator is & 照译，加译注 & 调整后的偏倚 $bc/(b^2+1)$ 与 $a$ 无关；随 $a$ 增大的是它相对于未调整估计量的倍数 $1 + a^2/(b^2+1)$\\
+Ding 16.3.3 节（原书第 228 页） & amplifies the bias as shown in Section 16.3.1 & 16.3.2 节 & Z-偏倚在 16.3.2 节\\
+\fi
+% ---- errata.d/S08.tex ----
+技术要点 8.2 第 1 段 & the survival ratio \ldots\ is equal to $h(a)$ & 改为 $h(a)/h(0)$ & 由 $g(e)h(a)/\{g(e)h(0)\}$ 得到；下文取 $h(a)=\Pr[Y_O=0]\Pr[Y_A=0\mid A=a]$，一般 $h(0)\neq 1$\\
+8.5 节（如何调整选择偏倚），第一条可识别性条件 & probability of selection $\Pr[C=0\mid L=1,A=1]$ & $\Pr[C=0\mid L,A]$ & 条件讨论的是一般的 $L$、$A$，不是某一层\\
+% ---- errata.d/S09.tex ----
+9.5 节第 1 段 & in the absence of treatment, to be hospitalized & 更可能死亡 & 同段把 $Y$ 定义为死亡，后文也说专家知道肥胖患者更可能死亡；“住院”是修订残留\\
+9.5 节第 6 段 & the effect of $L$ and $Y$ & $L$ 对 $Y$ 的效应 & and 应为 on\\
+9.6 节第 2 段 & the DAG in Figure 9.13, which lacks the node $U$ & 改为节点 $H$ & 9.5 节和图 9.14 把隐藏因素记作 $H$\\
+细节要点 9.6 第 3 段 & the effect of $U$ and $A$ & $U$ 对 $A$ 的效应 & and 应为 on\\
+% ---- errata.d/S10.tex ----
+10.1 节第 4 段 & estimate $\widehat{\Pr}[Y=1\mid A=a]=7/13$ & $\widehat{\Pr}[Y=1\mid A=1]=7/13$ & 7/13 是接受治疗组（$a=1$）的死亡比例\\
+10.1 节第 7 段 & the upper 97.5\% quantile & 97.5\% 分位数 & 按“上 $\alpha$ 分位数”的惯例，上 97.5\% 分位数是 $-1.96$；1.96 是 97.5\% 分位数，即上 2.5\% 分位数\\
+技术要点 10.1，UANU 的定义 & 行内 $z$ 统计量 $(\hat\theta_n-\theta(P))/\sigma_n(P)$，下方公式为 $n^{1/2}(\hat\theta_n-\theta(P))/\sigma_n(P)$ & 照译 & 两处差一个 $n^{1/2}$；$\sigma_n(P)$ 取标准误时用前者，取 $n^{1/2}$ 倍标准误时用后者\\
+10.3 节第 2 段 & super-population risk $\Pr[Y=1\mid A=a]=p$ & $\Pr[Y=1\mid A=1]=p$ & 与同句的估计值 $\widehat{\Pr}[Y=1\mid A=1]$ 对应\\
+10.3 节情景 1、情景 2 及其后一段 & the previous section & 10.1 节 & 该 Wald 区间在 10.1 节计算，“上一节”是 10.2 节\\
+技术要点 10.3，第 2 段末句 & quantifies the $A$-$L$ association $\dots - 1$, can be used in place of $\widetilde{S}$ & 补“（例如 ……）” & 原句漏 such as；减 1 只对应 $\mathit{OR}_{AL}=1$ 的情形，是一个例子\\
+% ---- errata.d/C05.tex ----
+\ifshowcomp
+Ding 18.3.2 节 R 代码与表 18.2（原书第 253--254 页） & \texttt{ace.dr = ace.ipw0 + mean((z - pscore) * aug)}；表 18.2 中 $\varepsilon_1 = \varepsilon_0 = 1$ 处为 $-3.01$ & 代码与表照录，加译注与补充图；按公式改正后 $\varepsilon_1 = \varepsilon_0 = 1$ 处为 $-0.02$ & 18.3.1 节的双重稳健公式中增广项前是减号，代码写成了加号；改正后与 Ding 12.3.3 节的 $-0.019$ 一致；表中各数偏低 1.5--6.0，81 格中 14 格符号相反，“参数大于 1 时为负”的结论不变\\
+Ding 18.3.1 节 $\hat{\tau}^{\mathrm{haj}}$（原书第 252 页） & 第二项前有 $n^{-1}$ & 删去 $n^{-1}$ & 两项都是加权和之比，与第一项及 R 代码 \texttt{ace.ipw} 一致\\
+Ding 18.3.1 节双重稳健估计量（原书第 252 页） & $\hat{\tau}^{\mathrm{ht}} = \hat{\tau}^{\mathrm{ht}} - n^{-1}\sum \cdots$ & $\hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{ht}} - n^{-1}\sum \cdots$ & 左端应为 $\hat{\tau}^{\mathrm{dr}}$，下文即如此称呼\\
+Ding 18.3.2.2 节（原书第 253 页） & $\varepsilon_1(X) = \varepsilon_0(X) \in \{1/2, \ldots, 2\}$ & $\varepsilon_1(X),\ \varepsilon_0(X) \in \{1/2, \ldots, 2\}$ & 代码与表 18.2 让两个参数各自取值，构成 $9 \times 9$ 网格\\
+\fi
+\end{longtable}
+}

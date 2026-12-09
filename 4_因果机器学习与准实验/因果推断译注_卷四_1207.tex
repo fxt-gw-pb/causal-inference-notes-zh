@@ -1,0 +1,32 @@
+% !TeX program = xelatex
+% 因果推断（中文译注版）卷四：因果机器学习与准实验
+% 编译只用 python3 common/scripts/board.py build 4（见 ../AGENTS.md）；正文顺序由 board.py 按任务表生成 sections/_body.tex，不用改本文件。
+\AddToHook{package/projlib-language/before}{\RequirePackage{fvextra}}
+\documentclass[11pt,a4paper,plain,CN,colored-proof=false,
+  load-custom-latin-font-file=pku-font-latin.tex,
+  load-custom-math-font-file=pku-font-math.tex,
+  load-custom-cjk-font-file=pku-font-cjk.tex]{einfart}
+\input{settings}
+\renewcommand{\PKUDocumentType}{notes}
+\renewcommand{\PKUShortTitle}{因果推断（中文译注版）卷四}
+\renewcommand{\PKUSubtitle}{编译自 Chernozhukov 等、Wager、Ding 等教材的相关章节}
+\usepackage{pku-notes}
+\input{../common/preamble}
+
+\title{因果推断（中文译注版）\\[0.3em]\large 卷四：因果机器学习与准实验}
+\author{}
+\date{\number\year 年 \number\month 月}
+
+\begin{document}
+\MakeNotesTitle
+\input{sections/guide}
+\clearpage
+\tableofcontents
+\clearpage
+\input{sections/_body}
+\clearpage
+\input{sections/glossary}
+\clearpage
+\input{sections/errata}
+\ifshowsup\clearpage\input{sections/_hints}\fi
+\end{document}

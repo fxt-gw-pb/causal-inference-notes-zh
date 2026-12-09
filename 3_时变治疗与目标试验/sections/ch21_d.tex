@@ -1,0 +1,269 @@
+\subsection{时变治疗的 g 估计}
+
+如果只关心表 21.1 中固定治疗 $A_1$ 的效应，我们可以借助第 14 章介绍的结构嵌套均值模型，对协变量各水平内固定治疗的条件因果效应建模。由于当时只有一个时点 $k = 0$，那些模型仅包含单个方程。推广到时变治疗时，数据中有多少个时点，模型就需要设定多少个方程。对于表 21.1 中两个时点上的时变治疗 $\bar{A} = (A_0, A_1)$，我们设定一个含两个方程的（饱和）\term{加性结构嵌套均值模型}{additive structural nested mean model}：
+\begin{align*}
+  \text{时点 } k = 0\text{：}&\quad \E\bigl[Y^{a_0, a_1 = 0} - Y^{a_0 = 0, a_1 = 0} \mid A_0 = a_0\bigr] = \beta_0 a_0 \\
+  \text{时点 } k = 1\text{：}&\quad \E\bigl[Y^{a_0, a_1} - Y^{a_0, a_1 = 0} \mid L_1^{a_0} = l_1, A_0 = a_0, A_1^{a_0} = a_1\bigr] \\
+  &\qquad = a_1 (\beta_{11} + \beta_{12} l_1 + \beta_{13} a_0 + \beta_{14} a_0 l_1)
+\end{align*}
+
+由一致性，时点 $k = 1$ 的条件期望可写作 $\E\bigl[Y^{a_0, a_1} - Y^{a_0, a_1 = 0} \mid L_1 = l_1, A_0 = a_0, A_1 = a_1\bigr]$。由于假定了关于 $Y$ 的序贯可交换性，我们可以（并将在下文中）：（i）把 $k = 0$ 时的条件期望替换为 $\E\bigl[Y^{a_0, a_1 = 0} - Y^{a_0 = 0, a_1 = 0}\bigr]$，因为条件事件中的 $A_0 = a_0$ 可以去掉；（ii）把 $k = 1$ 时的条件期望替换为 $\E\bigl[Y^{a_0, a_1} - Y^{a_0, a_1 = 0} \mid L_1^{a_0} = l_1, A_0 = a_0\bigr]$，因为条件事件中的 $A_1^{a_0} = a_1$ 可以去掉。
+
+因此，时点 $k = 1$ 的方程在 $(A_0, L_1)$ 定义的 4 种治疗与协变量历史内，分别对时点 $k = 1$ 治疗的效应建模。模型的这一部分是饱和的，因为第二个方程中的 4 个参数 $\beta_1$ 将 $a_1$ 对 $Y$ 的效应在既往治疗与协变量历史的 4 种可能水平内分别加以参数化。第一个方程对时点 $k = 1$ 的治疗设为零时、时点 $k = 0$ 治疗的效应建模。模型的这一部分同样是饱和的，因为它用单个参数 $\beta_0$ 估计唯一可能历史内的效应（此前没有治疗和协变量，因而每个人的历史都相同）。结构嵌套模型包含这两个方程，正是该模型称为\emph{嵌套}的原因。第一个方程对时点 0 接受治疗且此后不再治疗的效应建模，第二个方程对时点 1 接受治疗且此后不再治疗的效应建模；如果有更多时点，则依此类推。
+\begin{supnote}[补充理解：“嵌套”指什么]
+两个方程一层套一层地把治疗效应剥掉。第二个方程把时点 1 的治疗效应从 $Y^{a_0, a_1}$ 中去掉，得到 $Y^{a_0, 0}$；第一个方程再把时点 0 的效应去掉，得到 $Y^{0, 0}$。剥的顺序是从后往前，与 ICE 估计从最后一个时点往回做回归的顺序相同。每一层只描述“在此前的历史下，这一个时点的治疗加上去、此后不再治疗”带来的平均变化，所以第二个方程可以按 $L_1$ 分层设定效应修饰：$L_1$ 是条件，不是被比较的结局。这正是边际结构模型做不到、而结构嵌套模型能做到的地方（见 21.2 节末）。
+\end{supnote}
+\mnote{$a_1$ 的效应为：\\
+$\bullet$ 在 $A_0 = 0, L_1^{a_0 = 0} = 0$ 的个体中为 $\beta_{11}$；\\
+$\bullet$ 在 $A_0 = 0, L_1^{a_0 = 0} = 1$ 的个体中为 $\beta_{11} + \beta_{12}$；\\
+$\bullet$ 在 $A_0 = 1, L_1^{a_0 = 1} = 0$ 的个体中为 $\beta_{11} + \beta_{13}$；\\
+$\bullet$ 在 $A_0 = 1, L_1^{a_0 = 1} = 1$ 的个体中为 $\beta_{11} + \beta_{12} + \beta_{13} + \beta_{14}$。}
+
+\begin{techpoint}{21.6}{多重稳健估计量}
+设 $f^g(a_m \mid \bar{a}_{m-1}, \bar{l}_m)$ 表示策略 $g$ 下时点 $m$ 的治疗密度。对于静态策略 $\bar{a}^*$，有 $f^g(a_m \mid \bar{a}_{m-1}, \bar{l}_m) = \mathrm{I}(a_m = a_m^*)$；对于确定性动态策略 $g$，有 $f^g(a_m \mid \bar{a}_{m-1}, \bar{l}_m) = \mathrm{I}\bigl(a_m = g_m(\bar{a}_{m-1}, \bar{l}_m)\bigr)$；对于随机动态策略 $f^{int}$，有 $f^g(a_m \mid \bar{a}_{m-1}, \bar{l}_m) = f^{int}(a_m \mid \bar{a}_{m-1}, \bar{l}_m)$。设 $C_k^g = \mathrm{I}\!\left(\prod_{m=0}^k f^g(A_m \mid \bar{A}_{m-1}, \bar{L}_m) = 0\right)$：若个体的观测治疗历史 $\bar{A}_k$ 与策略 $g$ 相容，则其取值为 0，否则取 1。下面算法基于 Rotnitzky 等（2017）提出的算法计算 $\psi = \E[Y^g]$ 的多重稳健代入估计量 $\widehat{\psi}_{dr,plug}$，该估计量与 Robins（2000）、Bang 与 Robins（2005）、van der Laan 与 Gruber（2012）以及 Petersen 等（2014）提出的估计量密切相关。
+
+\begin{enumerate}
+  \item 对 $m = 0, 1, \dots, K$，为 $f(a_m \mid \bar{a}_{m-1}, \bar{l}_m)$ 拟合模型 $f_m(a_m \mid \bar{a}_{m-1}, \bar{l}_m; \alpha_m)$，求得向量参数 $\alpha_m$ 的极大似然估计 $\hat{\alpha}_m$。对每个时点 $m$，计算权重 $\hat{W}^{g,m} = \prod_{k=0}^m \frac{f^g(A_k \mid \bar{A}_{k-1}, \bar{L}_k)}{f_k(A_k \mid \bar{A}_{k-1}, \bar{L}_k; \hat{\alpha}_k)}$。
+  \item 令 $\hat{T}_{K+1} = Y$。
+  \item 按 $m = K, K - 1, \dots, 0$ 递归执行：
+  \begin{enumerate}[label=(\alph*)]
+    \item 在满足 $C_m^g = 0$ 的个体中，通过迭代加权最小二乘法（IRLS），对条件期望 $\E\bigl[\hat{T}_{m+1} \mid \bar{A}_m, \bar{L}_m, C_m^g = 0\bigr]$ 拟合广义线性模型 $b_m(\bar{A}_m, \bar{L}_m; \gamma_m, \varsigma_m) = \phi\bigl[\gamma_m d_m(\bar{A}_m, \bar{L}_m) + \varsigma_m \hat{W}^{g,m}\bigr]$，其中 $\phi$ 为典则连接的逆函数；于是 $(\widehat{\gamma}_m, \widehat{\varsigma}_m)$ 满足
+    \[
+      \widehat{\E}\!\left\{\mathrm{I}(C_m^g = 0) \begin{pmatrix} d_m(\bar{A}_m, \bar{L}_m) \\ \hat{W}^{g,m} \end{pmatrix} \bigl(\hat{T}_{m+1} - b_m(\bar{A}_m, \bar{L}_m; \widehat{\gamma}_m, \widehat{\varsigma}_m)\bigr)\right\} = 0
+    \]
+    \item 令 $\hat{T}_m = \sum_{a_m} b_m(a_m, \bar{A}_{m-1}, \bar{L}_m; \widehat{\gamma}_m, \widehat{\varsigma}_m)\, f^g(a_m \mid \bar{A}_{m-1}, \bar{L}_m)$。
+  \end{enumerate}
+  \item $\widehat{\psi}_{dr,plug} = \widehat{\E}\bigl[\hat{T}_0\bigr]$。
+\end{enumerate}
+
+正如 Molina 等（2017）所指出的，$\widehat{\psi}_{dr,plug}$ 是 $K + 2$ 重稳健的，因为除了具备双重稳健性外，只要对任意 $p \in \{1, \dots, K\}$，模型 $b_m(\bar{A}_m, \bar{L}_m; \gamma_m, \varsigma_m)$ 在 $m \in \{K, \dots, p\}$ 上设定正确，且模型 $f_m(a_m \mid \bar{a}_{m-1}, \bar{l}_m; \alpha_m)$ 在 $m \in \{p - 1, \dots, 0\}$ 上设定正确，$\widehat{\psi}_{dr,plug}$ 对 $\psi$ 也是（渐近）无偏的。
+
+当不将 $\hat{W}^{g,m}$ 作为协变量纳入时，上述算法计算的是 $\E[Y^g]$ 的 g 公式的迭代条件期望（ICE）估计量（细节要点 21.2），它是 g 公式的单重稳健估计量。
+\end{techpoint}
+
+\begin{finepoint}{21.2}{g 公式的表示形式}
+g 公式有多种数学表示形式。这些不同表示在非参数意义下等价，但在实践中会导出不同的估计量。本书一直着重采用作为（流行病学术语中）标准化推广形式的 g 公式表示。也就是说，平均结局的 g 公式在固定治疗下为 $\sum_l \E[Y \mid A = a, L = l] f(l)$，而在时变治疗下则如本章所述为 $\sum_{\bar{l}} \E[Y \mid \bar{A} = \bar{a}, \bar{L} = \bar{l}] \prod_{k=0}^K f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$。由于基于这一 g 公式表示的代入估计量需要估计混杂因素随时间的联合密度 $\prod_{k=0}^K f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$，我们称之为 g 公式的\term{联合密度建模估计量}{joint density modeling estimator}。
+
+g 公式的另一种表示形式是迭代条件期望。对于固定治疗，我们在 13.3 节隐含地使用了这一 g 公式表示 $\E\bigl[\E[Y \mid A = a, L]\bigr]$。对于时变治疗，该表示是一种可递归定义的\term{迭代条件期望}{iterated conditional expectation}（ICE）（Robins，1986）。基于 g 公式的 ICE 表示构造代入估计量需要拟合序贯预测算法（例如回归模型）。ICE 估计量已在 21.3 节和技术要点 21.4 中介绍，我们在那里将其与 IP 权重估计结合，构造了双重（实际上是 $K + 2$ 重）稳健估计量。
+
+g 公式的再一种表示形式是 IP 加权。事实上，如技术要点 2.3 对固定治疗所证，在正性条件下，标准化均值与 IP 加权均值相等。对于时变治疗同样如此（Robins 与 Rotnitzky，1992；Robins，1993；Young 等，2014）。如本章所述，基于 g 公式的 IP 加权表示构造估计量，需要估计给定既往治疗与协变量历史时治疗随时间的条件密度。我们将这类估计量称为 IP 加权估计量，而不称为 g 公式估计量。
+\end{finepoint}
+
+下面使用 g 估计来估计 $K = 1$ 时上述结构嵌套模型的参数，做法与第 14 章相同。我们先考虑针对每名个体 $i$ 的加性秩保持结构嵌套模型：
+\begin{align*}
+  Y_i^{a_0, 0} &= Y_i^{0, 0} + \psi_0 a_0 \\
+  Y_i^{a_0, a_1} &= Y_i^{a_0, 0} + \psi_{11} a_1 + \psi_{12} a_1 L_{1,i}^{a_0} + \psi_{13} a_1 a_0 + \psi_{14} a_1 a_0 L_{1,i}^{a_0},
+\end{align*}
+其中第二个方程仅限定于 $A_0 = a_0$ 的个体。也就是说，第二个方程实际上包含两个方程：一个针对 $A_0 = 1$ 的个体，另一个针对 $A_0 = 0$ 的个体。由此可根据一致性将 $L_{1,i}^{a_0}$ 替换为 $L_{1,i}$；当如图 19.6 那样不存在关于 $L_1$ 的序贯可交换性时，由观测数据识别模型参数就需要这一替换。为简化记号，我们用 $Y_i^{0, 0}$ 表示 $Y_i^{a_0 = 0, a_1 = 0}$。
+\mnote{由一致性，当 $A_0 = a_0$ 时，有 $L_1^{a_0} = L_1$。}
+
+第一个方程是秩保持模型，因为效应 $\psi_0$ 对每名个体完全相同。因此，如果研究对象 $i$ 的 $Y_i^{0, 0}$ 大于研究对象 $j$ 的 $Y_j^{0, 0}$，那么 $i$ 与 $j$ 的这一排序在 $Y^{1, 0}$ 下仍保持不变——模型在不同策略间保持了秩次。同样，在第二个方程下，如果研究对象 $i$ 的 $Y_i^{1, 0}$ 大于研究对象 $j$ 的 $Y_j^{1, 0}$，只有当两者具有相同的 $A_{0,i}$ 取值 $a_0$ 与 $L_{1,i} = L_{1,i}^{a_0}$ 取值 $l_1$ 时，才能确信个体 $i$ 的 $Y_i^{1, 1}$ 也大于个体 $j$ 的 $Y_j^{1, 1}$。由于排序的保持以局部因素（即 $L_1^{a_0 = 1}$ 的取值）为条件，我们将第二个方程称为条件（或局部）秩保持模型。
+
+如第 14 章所讨论的，由于个体在未测量的遗传和环境风险上存在异质性，秩保持在生物学上并不合理。因此，我们的主要兴趣在于结构嵌套均值模型，它对个体间是否还存在由未测量因素引起的额外效应异质性完全不作假定。不过，只要关于 $Y$ 的序贯可交换性成立，针对秩保持模型中 $\psi$ 的一类 g 估计量（下文将介绍）即使在秩保持模型误设时，对均值模型的参数 $\beta$ 仍是相合的。
+\mnote{证明见 Robins（1994）。注意，用 g 估计拟合非饱和结构嵌套均值模型并不需要正性。}
+
+与第 14 章固定治疗的情形相同，g 估计的第一步是将模型与观测数据联系起来。为此，注意到由一致性，对于恰好接受治疗取值 $a_0$ 和 $a_1$ 的个体，反事实结局 $Y^{a_0, a_1}$ 等于观测结局 $Y$。形式化地讲，对 $(A_0 = a_0, A_1 = a_1)$ 的个体有 $Y^{a_0, a_1} = Y^{A_0, A_1} = Y$。类似地，对 $(A_0 = a_0, A_1 = 0)$ 的个体有 $Y^{a_0, 0} = Y^{A_0, 0}$，对 $A_0 = a_0$ 的个体有 $L_1^{a_0} = L_1$。现在可以用观测数据将结构嵌套模型改写为
+\begin{align*}
+  Y^{A_0, 0} &= Y - (\psi_{11} A_1 + \psi_{12} A_1 L_1 + \psi_{13} A_1 A_0 + \psi_{14} A_1 A_0 L_1) \\
+  Y^{0, 0} &= Y^{A_0, 0} - \psi_0 A_0
+\end{align*}
+（为简化记号，此处省去个体下标 $i$）。
+
+g 估计的第二步是利用观测数据计算候选反事实 $H_1(\psi^\dagger)$ 和 $H_0(\psi^\dagger)$。为此，将结构嵌套模型中参数的真值 $\psi$ 替换为某个取值 $\psi^\dagger$：
+\begin{align*}
+  H_1(\psi^\dagger) &= Y - (\psi_{11}^\dagger A_1 + \psi_{12}^\dagger A_1 L_1 + \psi_{13}^\dagger A_1 A_0 + \psi_{14}^\dagger A_1 A_0 L_1) \\
+  H_0(\psi^\dagger) &= H_1(\psi^\dagger) - \psi_0^\dagger A_0
+\end{align*}
+与第 14 章一样，目标是找到等于真值 $\psi$ 的参数值 $\psi^\dagger$。当 $\psi^\dagger = \psi$ 且 $\bar{A}_{k-1} = \bar{a}_{k-1}$ 时，候选反事实 $H_k(\psi^\dagger)$ 等于真实反事实 $Y^{\bar{a}_{k-1}, \underline{0}_k}$，即截至时点 $k - 1$ 接受治疗 $\bar{a}_{k-1}$、此后接受治疗 0 时的反事实结局。现在可以在每个时点上利用序贯可交换性作 g 估计。细节要点 21.3 说明了如何对上述饱和结构嵌套模型的参数 $\psi$ 作 g 估计。结果表明，该结构嵌套模型的所有参数均为 0，这意味着任意静态或动态策略 $g$ 下的反事实均值 $\E[Y^g]$ 均等于 60。这一结果与 g 公式及 IP 加权所得结果一致。与 g 公式和 IP 加权一样，g 估计在传统方法失效之处取得了成功。
+
+\begin{finepoint}{21.3}{饱和结构嵌套模型的 g 估计}
+时点 $k = 1$ 的序贯可交换性意味着，在 $(A_0, L_1)$ 的 4 个联合层中的任意一层内，$A_1 = 1$ 个体中 $Y^{A_0, 0}$ 的均值等于 $A_1 = 0$ 个体中的均值。因此，当 $\psi^\dagger = \psi$ 时，$H_1(\psi^\dagger)$ 的均值也必相等。
+
+先考虑 $(A_0, L_1) = (0, 0)$ 这一层。由表 21.2 的第 1、2 行数据可知，$A_1 = 0$ 时 $H_1(\psi)$ 的均值为 84，$A_1 = 1$ 时为 $84 - \psi_{11}$，故 $\psi_{11} = 0$。接着，令对应于 $(A_0, L_1) = (0, 1)$ 层的第 3、4 行数据中 $H_1(\psi)$ 的均值相等，得 $52 = 52 - \psi_{11} - \psi_{12}$。由于 $\psi_{11} = 0$，得出 $\psi_{12} = 0$。继续令第 5、6 行数据的均值相等，得 $76 = 76 - \psi_{11} - \psi_{13}$。由于 $\psi_{11} = \psi_{12} = 0$，得出 $\psi_{13} = 0$。最后，令第 7、8 行数据的均值相等，得 $44 = 44 - \psi_{11} - \psi_{12} - \psi_{13} - \psi_{14}$，因此 $\psi_{14} = 0$ 也成立。
+
+为估计 $\psi_0$，我们先将 $\psi_{11}$、$\psi_{12}$、$\psi_{13}$ 和 $\psi_{14}$ 的取值代入表 21.2 中 $H_1(\psi)$ 均值的表达式。在本例中，所有参数均等于 0，因而 $H_1(\psi)$ 的均值等于观测结局 $Y$ 的均值。随后，我们用结构嵌套模型的第一个方程，从 $H_1(\psi)$ 的均值中减去 $\psi_0 A_0$，计算出表中每一行数据的 $H_0(\psi)$ 均值，如表 21.3 所示。时点 $k = 0$ 的序贯可交换性 $Y^{0, 0} \indep A_0$ 意味着，16000 名 $A_0 = 1$ 的研究对象与 16000 名 $A_0 = 0$ 的研究对象中，$H_0(\psi)$ 的均值相同。在 $A_0 = 0$ 的个体中，$H_0(\psi)$ 的均值为 $84 \times 0.25 + 52 \times 0.75 = 60$；在 $A_0 = 1$ 的个体中，为 $(76 - \psi_0) \times 0.5 + (44 - \psi_0) \times 0.5 = 60 - \psi_0$。故 $\psi_0 = 0$。g 估计至此完成。
+\end{finepoint}
+
+\begin{table}[htbp]
+  \centering
+  \begin{minipage}[t]{0.55\linewidth}
+    \centering
+    \caption{} % book: Table 21.2
+    \begin{tabular}{cccl}
+      \toprule
+      $A_0$ & $L_1$ & $A_1$ & $H_1(\psi)$ 的均值 \\
+      \midrule
+      0 & 0 & 0 & $84$ \\
+      0 & 0 & 1 & $84 - \psi_{11}$ \\
+      0 & 1 & 0 & $52$ \\
+      0 & 1 & 1 & $52 - \psi_{11} - \psi_{12}$ \\
+      1 & 0 & 0 & $76$ \\
+      1 & 0 & 1 & $76 - \psi_{11} - \psi_{13}$ \\
+      1 & 1 & 0 & $44$ \\
+      1 & 1 & 1 & $44 - \psi_{11} - \psi_{12} - \psi_{13} - \psi_{14}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}
+    \centering
+    \caption{} % book: Table 21.3
+    \begin{tabular}{cccl}
+      \toprule
+      $A_0$ & $L_1$ & $A_1$ & $H_0(\psi)$ 的均值 \\
+      \midrule
+      0 & 0 & 0 & $84$ \\
+      0 & 0 & 1 & $84$ \\
+      0 & 1 & 0 & $52$ \\
+      0 & 1 & 1 & $52$ \\
+      1 & 0 & 0 & $76 - \psi_0$ \\
+      1 & 0 & 1 & $76 - \psi_0$ \\
+      1 & 1 & 0 & $44 - \psi_0$ \\
+      1 & 1 & 1 & $44 - \psi_0$ \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+\end{table}
+
+然而在实践中，我们会遇到包含多个时点 $k$ 且每个时点均有多个协变量 $L_k$ 的观察性研究。一般地，有多少个时点 $k = 0, 1, \dots, K$，结构嵌套均值模型就有多少个方程。正文讨论的结构嵌套均值模型最一般形式如下（更一般的结构嵌套均值模型见技术要点 21.13）。对每个时点 $k = 0, 1, \dots, K$，
+\begin{align*}
+  &\E\bigl[Y^{\bar{a}_{k-1}, a_k, \underline{0}_{k+1}} - Y^{\bar{a}_{k-1}, \underline{0}_k} \mid \bar{L}_k^{\bar{a}_{k-1}} = \bar{l}_k, \bar{A}_{k-1} = \bar{a}_{k-1}, A_k = a_k\bigr] \\
+  &\qquad\qquad = a_k \gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)
+\end{align*}
+其中 $(\bar{a}_{k-1}, a_k, \underline{0}_{k+1})$ 是一种静态策略，它在时点 $0$ 至 $k - 1$ 分配治疗 $\bar{a}_{k-1}$，在时点 $k$ 分配治疗 $a_k$，并从时点 $k + 1$ 至随访终点 $K$ 分配治疗 $0$。策略 $(\bar{a}_{k-1}, a_k, \underline{0}_{k+1})$ 与 $(\bar{a}_{k-1}, \underline{0}_k)$ 的唯一区别在于，前者在时点 $k$ 的治疗为 $a_k$，后者在时点 $k$ 的治疗为 $0$。这里，每个 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \psi^\dagger)$ 是参数向量 $\psi^\dagger$ 的已知函数，满足 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \psi^\dagger = 0) = 0$，且 $\beta$ 是 $\psi^\dagger$ 的真值。同样，在关于 $Y$ 的序贯可交换性下，可以从上述条件事件中去掉 $A_k = a_k$。在前面 $K = 1$ 的例子中，$\gamma_0(\bar{a}_{-1}, \bar{l}_0, \beta)$ 就是 $\beta_0$（$\bar{l}_0$ 与 $\bar{a}_{-1}$ 均可恒取为 0），而 $\gamma_1(\bar{a}_0, \bar{l}_1, \beta)$ 是 $\beta_{11} + \beta_{12} l_1 + \beta_{13} a_0 + \beta_{14} a_0 l_1$。
+
+因此，结构嵌套均值模型是对时点 $k$ 施加幅度为 $a_k$ 的末次治疗（blip）对 $Y$ 均值效应的模型，将该效应表示为既往治疗与协变量历史 $(\bar{a}_{k-1}, \bar{l}_k)$ 的函数 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$。关于结构嵌套模型与边际结构模型的关系，参见技术要点 21.7。
+
+\begin{techpoint}{21.7}{边际结构模型与结构嵌套模型}
+一个结构嵌套均值模型是半参数边际结构均值模型，当且仅当对所有 $(\bar{a}_{k-1}, \bar{l}_k, \beta)$，
+\[
+  \gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \gamma_k(\bar{a}_{k-1}, \beta)
+\]
+不依赖于 $\bar{l}_k$。具体而言，它是一个具有如下函数形式的半参数边际结构均值模型：
+\[
+  \E[Y^{\bar{a}}] = \alpha_0 + \sum_{k=0}^K a_k \gamma_k(\bar{a}_{k-1}, \beta),
+\]
+其中 $\alpha_0 = \E[Y^{\bar{0}_K}]$ 为未知常数。然而，这样的结构嵌套均值模型并不单纯等同于边际结构均值模型，因为它还施加了一个额外的强假定：不存在由既往协变量历史引起的效应修饰。相比之下，边际结构模型对是否存在由时变协变量引起的效应修饰完全不作假定。
+
+如果设定了结构嵌套均值模型 $\gamma_k(\bar{a}_{k-1}, \beta)$，则既可以通过 g 估计也可以通过 IP 加权来估计 $\beta$。不过，当结构嵌套均值模型（从而边际结构均值模型）设定正确时，最有效的 g 估计量比最有效的 IP 加权估计量更有效，因为 g 估计利用了“既往协变量不存在效应修饰”这一额外假定来提高统计效率。
+
+反之，假设边际结构均值模型正确，但由于 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) \neq \gamma_k(\bar{a}_{k-1}, \beta)$，结构嵌套均值模型不正确。此时，$\beta$ 与 $\E[Y^{\bar{a}}]$ 的 g 估计值会有偏，而 IP 加权估计值仍保持无偏。这就形成了经典的方差-偏倚权衡。在给定边际结构模型的情况下，若 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \gamma_k(\bar{a}_{k-1}, \beta)$，g 估计可以提高效率；否则会引入偏倚。
+\end{techpoint}
+\begin{supnote}[补充理解：边际结构模型与结构嵌套模型对照]
+\begin{center}\small
+\begin{tabular}{p{0.27\linewidth}p{0.31\linewidth}p{0.31\linewidth}}
+\toprule
+ & 边际结构模型（IP 加权） & 结构嵌套均值模型（g 估计）\\
+\midrule
+建模对象 & $\E[Y^{\bar{a}}]$ 随整条治疗史的变化 & 每个时点的“末次治疗”效应 $\gamma_k$\\
+时变协变量的效应修饰 & 不能（只能按基线 $V$） & 能（$\gamma_k$ 可依赖 $\bar{l}_k$）\\
+精确原假设下 & 设定正确（$\beta_1 = 0$） & 设定正确（$\beta = 0$）\\
+正性 & 需要（权重的分母） & 非饱和模型不需要\\
+动态策略 & 非稳定化权重直接适用 & 需另对 $L_k$ 建模（技术要点 21.9）\\
+需要的模型 & 治疗模型 & 治疗模型，或加结局工作模型得多重稳健\\
+\bottomrule
+\end{tabular}
+\end{center}
+技术要点 21.7 的方差-偏倚权衡就是表中第二行：$\gamma_k$ 不依赖 $\bar{l}_k$ 时两种模型描述同一组 $\E[Y^{\bar{a}}]$，g 估计多用了“无时变效应修饰”这一信息，因而更有效；这一信息不对时，g 估计有偏，IP 加权不受影响。
+\end{supnote}
+
+现在可以讨论具有 blip 函数 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$ 的一般结构嵌套均值模型的参数估计。为引出估计过程，我们利用以下事实：若局部秩保持模型设定正确且真实参数为 $\psi$，则它同时也是真实参数为 $\beta = \psi$、设定正确的结构嵌套均值模型（但反之不成立）。给定一个结构嵌套均值模型，可以定义
+\[
+  H_k(\psi^\dagger) = Y - \sum_{j=k}^K A_j \gamma_j(\bar{A}_{j-1}, \bar{L}_j, \psi^\dagger)
+\]
+局部秩保持模型设定正确且真实参数向量为 $\psi$，等价于 $H_k(\psi)$ 精确等于已去除从时点 $k$ 到 $K$ 的治疗效应的反事实 $Y^{\bar{A}_{k-1}, \underline{0}_k}$。特别地，$H_0(\psi)$ 是不接受治疗下的取值 $Y^{\bar{0}}$。
+\mnote{该 blip 函数满足 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, 0) = 0$，因而在无治疗效应的原假设下 $\beta = 0$。}
+
+然而，即使局部秩保持假定不正确（只要存在治疗效应，这种情况几乎总是发生），只要结构嵌套均值模型正确，仍然有 $\E\bigl[H_k(\beta) \mid \bar{A}_k, \bar{L}_k\bigr]$ 等于 $\E\bigl[Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{A}_k, \bar{L}_k\bigr]$，且 $\E[H_0(\beta)]$ 等于 $\E[Y^{\bar{0}}]$。因此，如果得到了 $\beta$ 的相合估计量 $\widehat{\beta}$，就可以用 $H_0(\widehat{\beta})$ 的样本均值相合地估计 $\E[Y^{\bar{0}}]$。这正是 g 估计所提供的。
+
+当存在多个时点或多个协变量时，我们需要拟合非饱和结构嵌套均值模型。例如，可以假设函数 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$ 对所有 $k$ 相同。最简单的模型是 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \beta_1$，它假定末次治疗（blip）的效应对所有既往历史和所有时点 $k$ 都相同。其他选择包括 $\beta_1 + \beta_2 k$（假定效应随治疗时点 $k$ 线性变化），以及 $\beta_1 + \beta_2 k + \beta_3 a_{k-1} + \beta_4 l_k + \beta_5 l_k a_{k-1}$（允许时点 $k$ 的治疗效应受最近一次治疗和协变量取值的修饰）。
+
+为说明多时点结构嵌套均值模型的 g 估计，假设非饱和模型为 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \beta_1$。对应的秩保持模型给出 $H_k(\psi^\dagger) = Y - \sum_{j=k}^K A_j \psi^\dagger$，对任意取值 $\psi^\dagger$ 均可由观测数据算出。随后选取分别远小于和远大于 $\psi$ 任何实质合理取值的 $\psi_{low}$ 和 $\psi_{up}$，并在从 $\psi_{low}$ 到 $\psi_{up}$ 的网格上（例如 $\psi_{low}, \psi_{low} + 0.1, \psi_{low} + 0.2, \dots, \psi_{up}$），为每名个体和每个时点计算各 $\psi^\dagger$ 对应的 $H_k(\psi^\dagger)$ 取值。
+
+接着，对每个 $\psi^\dagger$ 值，针对时点 $k$（$k = 0, \dots, K$）接受治疗的概率拟合一个（跨时间）合并 logistic 回归模型：
+\[
+  \operatorname{logit} \Pr\bigl[A_k = 1 \mid H_k(\psi^\dagger), \bar{L}_k, \bar{A}_{k-1}\bigr] = \alpha_0 + \alpha_1 H_k(\psi^\dagger) + \alpha_2 W_k
+\]
+其中 $W_k = w_k(\bar{L}_k, \bar{A}_{k-1})$ 是由个体的协变量与治疗数据 $(\bar{L}_k, \bar{A}_{k-1})$ 算出的协变量向量，$\alpha_2$ 是未知参数的行向量，每名个体贡献 $K + 1$ 条观测。$\beta$ 的 g 估计值是使 $\alpha_1$ 的估计值最接近 0 的网格取值 $\psi^\dagger$。我们可以将估计值 $\widehat{\beta}$ 定义为使 $\alpha_1 = 0$ 的得分检验 P 值等于 1 的 $\psi^\dagger$ 取值，从而免去在网格上搜索。也就是说，$\widehat{\beta}$ 是求解如下方程的 $\psi^\dagger$ 取值：
+\[
+  \sum_{i=1, k=0}^{i=N, k=K} \bigl\{A_{i,k} - \operatorname{expit}(\widehat{\alpha}_0 + \widehat{\alpha}_2 W_{i,k})\bigr\} H_{i,k}(\psi^\dagger) = 0
+\]
+其中 $\widehat{\alpha}_0$ 和 $\widehat{\alpha}_2$ 通过令上述 logistic 模型中的项 $\alpha_1$ 为 0 并拟合得到。求解该方程可使用标准的方程求解器。估计量 $\widehat{\beta}$ 是相合的，只要：（i）结构嵌套均值模型正确；（ii）关于 $Y$ 的序贯可交换性成立；（iii）模型 $\operatorname{logit} \Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}] = \alpha_0 + \alpha_2 W_k$ 正确；且（iv）$H_k(\psi^\dagger)$ 以线性形式（即 $H_k(\psi^\dagger)$）而非 $\{H_k(\psi^\dagger)\}^2$ 或其他任何非线性形式进入上述 logistic 模型（见技术要点 14.2）。
+\mnote{$\psi$ 的 95\% 置信区间上下限，是检验 $\alpha_1 = 0$ 时使 P 值 $> 0.05$ 的 $\psi^\dagger$ 取值集合的上下界。}
+
+上述过程是将第 14 章介绍的 g 估计过程推广到时变治疗。为简便起见，前面只考虑了含单一参数 $\beta_1$ 的结构嵌套模型，这意味着效应不随时点 $k$ 或治疗与协变量历史变化。现在假设参数 $\beta$ 是一个向量。具体而言，考虑模型 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \beta_0 + \beta_1 k + \beta_2 a_{k-1} + \beta_3 l_k + \beta_4 l_k a_{k-1}$，其中 $\beta$ 是 5 维的，$l_m$ 是 1 维的。此时要估计 5 个参数，治疗模型中就需要额外加入 5 个协变量。例如，可以拟合模型 $\operatorname{logit} \Pr\bigl[A_k = 1 \mid H_k(\psi^\dagger), \bar{L}_k, \bar{A}_{k-1}\bigr] =$
+\[
+  \alpha_0 + H_k(\psi^\dagger)(\alpha_1 + \alpha_2 k + \alpha_3 A_{k-1} + \alpha_4 L_k + \alpha_5 L_k A_{k-1}) + \alpha_6 W_k
+\]
+具体选择哪些协变量不影响 $\beta$ 点估计值的相合性，但决定其置信区间的宽度。
+
+如此一来，前述 g 估计过程就需要在 5 维网格上搜索，$\beta$ 的每个分量 $\beta_j$ 各占一维。因此，若每个分量取 20 个网格点，5 维网格上就会有 $20^5$ 个不同的 $\beta$ 取值。然而，当 $\beta$ 的维数大于 2 时，通过网格搜索寻找 g 估计值 $\widehat{\beta}$ 在计算上可能相当困难。在这种情况下，可以将 g 估计值 $\widehat{\beta}$ 定义为使 $\alpha_{1-5} = (\alpha_1, \dots, \alpha_5)^T = 0$ 的得分检验 P 值等于 1 的 $\psi^\dagger$ 取值，从而免去网格搜索。也就是说，$\widehat{\beta}$ 是求解如下 5 维估计方程的 $\psi^\dagger$ 取值：
+\[
+  \sum_{i=1, k=0}^{i=N, k=K} \bigl\{A_{i,k} - \operatorname{expit}(\widehat{\alpha}_0 + \widehat{\alpha}_6^T W_{i,k})\bigr\} H_{i,k}(\psi^\dagger) (1, k, A_{i,k-1}, L_{i,k}, L_{i,k} A_{i,k-1})^T = 0
+\]
+其中 $\widehat{\alpha}_0$ 和 $\widehat{\alpha}_6$ 通过令上述 logistic 模型中的 $\alpha_{1-5}$ 为零并拟合得到。可以使用标准的方程求解器。事实上，正如本节讨论的所有例子那样，当结构嵌套均值模型关于 $\beta$ 呈线性时，最后一个方程的解 $\widehat{\beta}$ 存在闭式形式。参见技术要点 21.8，其中还介绍了该估计量的多重稳健形式。
+\mnote{各分量 $\beta_j$ 的 95\% 联合置信区间，是 5 自由度得分检验在 5\% 水平下不拒绝原假设的取值集合。计算负担较轻的做法是采用单变量 95\% Wald 置信区间，即 $\widehat{\beta}_j \pm 1.96$ 倍标准误。}
+
+\begin{techpoint}{21.8}{线性结构嵌套均值模型的闭式估计量}
+正如前面讨论的所有例子，当 $\gamma_k(\bar{A}_{k-1}, \bar{L}_k, \beta) = \beta^T R_k$ 关于 $\beta$ 呈线性，其中 $R_k = r_k(\bar{L}_k, \bar{A}_{k-1})$ 为已知函数向量时，给定模型 $\operatorname{logit} \Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}] = \alpha^T W_k$，$\widehat{\beta}$ 有如下显式闭式表达式：
+\[
+  \widehat{\beta} = \left\{\sum_{i=1, k=0}^{i=N, k=K} X_{i,k}(\widehat{\alpha}) Q_{i,k} S_{i,k}^T\right\}^{-1} \left\{\sum_{i=1, k=0}^{i=N, k=K} Y_i X_{i,k}(\widehat{\alpha}) Q_{i,k}\right\}
+\]
+其中 $X_{i,k}(\widehat{\alpha}) = \bigl[A_{i,k} - \operatorname{expit}(\widehat{\alpha}^T W_{i,k})\bigr]$，$S_{i,k} = \sum_{j=k}^{K} A_{i,j} R_{i,j}$，而与 $\beta$ 同维度的函数 $Q_{i,k} = q_k(\bar{L}_{i,k}, \bar{A}_{i,k-1})$ 的选择只影响效率而不影响相合性。关于 $Q_k$ 的最优选择，见 Robins（1994）。
+
+事实上，当 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$ 关于 $\beta$ 呈线性时，我们可以为 $\E\bigl[H_k(\beta) \mid \bar{L}_k, \bar{A}_{k-1}\bigr] = \E\bigl[Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}\bigr]$ 设定工作模型 $\varsigma^T D_k = \varsigma^T d_k(\bar{L}_k, \bar{A}_{k-1})$，并定义
+\[
+  \begin{pmatrix} \widetilde{\beta} \\ \widetilde{\varsigma} \end{pmatrix}
+  = \left\{\sum_{i=1, k=0}^{i=N, k=K} \begin{pmatrix} X_{i,k}(\widehat{\alpha}) Q_{i,k} \\ D_{i,k} \end{pmatrix} (S_{i,k}^T, D_{i,k}^T)\right\}^{-1}
+    \left\{\sum_{i=1, k=0}^{i=N, k=K} Y_i \begin{pmatrix} X_{i,k}(\widehat{\alpha}) Q_{i,k} \\ D_{i,k} \end{pmatrix}\right\}
+\]
+从而得到 $\beta$ 的闭式 $2^{K+1}$ 重稳健估计量 $\widetilde{\beta}$。具体而言，只要对每个 $k$，关于 $\E\bigl[Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}\bigr]$ 的模型 $\varsigma^T D_k$ 正确，或者关于 $\operatorname{logit} \Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}]$ 的模型正确，$\widetilde{\beta}$ 就是 $\beta$ 的相合渐近正态估计量。
+\end{techpoint}
+\begin{supderiv}[补充推导：技术要点 21.8 的闭式解从哪里来]
+记 $\gamma_j = \beta^T R_j$。g 估计方程是对所有个体和时点求和
+\begin{align*}
+\sum_{i,k} X_{i,k}(\widehat{\alpha})\, Q_{i,k}\, H_{i,k}(\beta) &= 0 \tag*{\small （令 $H_k$ 与给定历史时的治疗残差不相关）}\\
+H_{i,k}(\beta) = Y_i - \sum_{j=k}^{K} A_{i,j}\, \beta^T R_{i,j} &= Y_i - S_{i,k}^T \beta \tag*{\small （$S_{i,k} = \sum_{j=k}^{K} A_{i,j} R_{i,j}$）}\\
+\Longrightarrow\quad \Bigl\{\sum_{i,k} X_{i,k} Q_{i,k} S_{i,k}^T\Bigr\} \beta &= \sum_{i,k} Y_i X_{i,k} Q_{i,k} \tag*{\small （关于 $\beta$ 线性，直接解出）}
+\end{align*}
+这就是正文的 $\widehat{\beta}$。原书印成 $\sum A_{i,k} X_{i,k} Q_{i,k} S_{i,k}^T$、$S_{i,k} = \sum_j R_{i,j}$：$A_{i,k}$ 只是时点 $k$ 的治疗，不能代替 $S_{i,k}$ 里时点 $k$ 以后每一期的 $A_{i,j}$，下框的模拟中按原书印法得到的估计明显偏离真值。多重稳健形式是把结局工作模型的最小二乘方程 $\sum D_{i,k}\{H_{i,k}(\beta) - \varsigma^T D_{i,k}\} = 0$ 与上式联立，并把上式中的 $H_{i,k}(\beta)$ 换成 $H_{i,k}(\beta) - \varsigma^T D_{i,k}$。在时点 $k$，治疗模型正确时，由序贯可交换性，给定历史 $(\bar{L}_k, \bar{A}_{k-1})$ 时 $X_{i,k}$ 与 $H_{i,k}(\beta)$ 不相关；结局工作模型正确时，$H_{i,k}(\beta) - \varsigma^T D_{i,k}$ 给定历史的条件均值为 0。两种情况下该时点的方程期望都为 0。每个时点只需两者之一，$K + 1$ 个时点各自选择，组合数为 $2^{K+1}$。
+\end{supderiv}
+
+\begin{rcheck}[R 复现：技术要点 21.8 的闭式估计量]
+\begin{RCode}[code/S21b\_gest.R（运行结果，第 3 部分）]
+技术要点 21.8：3 个时点、5 万人，真值 beta0 = 1, beta1 = 0.5
+                                 beta0 beta1
+闭式 g 估计（治疗模型对）        0.990 0.518
+原书印法（治疗模型对）           0.540 0.319
+闭式 g 估计（治疗模型错）        2.592 0.295
+多重稳健：治疗模型对、结局模型错 0.985 0.518
+多重稳健：治疗模型错、结局模型对 0.991 0.504
+多重稳健：两者都错               2.291 0.508
+\end{RCode}
+模拟数据：未测的 $U$ 同时影响 $L_k$ 和 $Y$，$L_k$ 受前一期治疗影响（治疗-混杂反馈），治疗只依赖 $(L_k, A_{k-1})$；真实的 blip 函数为 $\gamma_k = A_k(1 + 0.5 L_k)$，取 $R_k = Q_k = (1, L_k)$。“治疗模型错”指 logistic 模型漏掉 $L_k$；“结局模型对”指每个时点对 $(\bar{L}_k, \bar{A}_{k-1})$ 及 $A_j L_j$ 作线性回归（本例中 $\E[H_k(\beta) \mid \bar{L}_k, \bar{A}_{k-1}]$ 恰是它们的线性函数），“结局模型错”指每个时点只有截距。修正后的闭式解在治疗模型正确时接近真值；多重稳健形式只要两个模型之一正确就接近真值。
+\end{rcheck}
+
+获得结构嵌套均值模型参数的相合 g 估计量 $\widehat{\beta}$ 之后，最后一步是估计所关注策略 $g$ 下的反事实均值 $\E[Y^g]$。如前所述，$\E[Y^{\bar{0}}]$ 可以用样本均值 $\widehat{\E}\bigl[H_0(\widehat{\beta})\bigr]$ 相合地估计。如果不存在由既往协变量历史引起的效应修饰，即 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \gamma_k(\bar{a}_{k-1}, \beta)$，则静态策略 $\bar{a}$ 下的 $\E[Y^{\bar{a}}]$ 估计为
+\[
+  \widehat{\E}[Y^{\bar{a}}] = \widehat{\E}\bigl[Y^{\bar{0}_K}\bigr] + \sum_{k=0}^K a_k \gamma_k(\bar{a}_{k-1}, \widetilde{\beta})
+\]
+另一方面，如果结构嵌套均值模型依赖于 $L_k$，或者我们希望估计动态策略 $g$ 下的 $\E[Y^g]$，则需要使用技术要点 21.9 所述的算法模拟 $L_k$。
+
+\begin{techpoint}{21.9}{结构嵌套均值模型 g 估计后 $\E[Y^g]$ 的估计}
+假设可识别性假定成立，已求得结构嵌套均值模型 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$ 的双重稳健 g 估计值 $\widetilde{\beta}$，并希望估计动态策略 $g$ 下的 $\E[Y^g]$。为此，可以采用如下蒙特卡罗算法的各个步骤：
+
+\begin{enumerate}
+  \item 以 $N$ 名研究对象上 $H_0(\widetilde{\beta})$ 的样本均值，估计始终不予治疗下的平均结局 $\E\bigl[Y^{\bar{0}_K}\bigr]$，将该估计值记为 $\widehat{\E}\bigl[Y^{\bar{0}_K}\bigr]$。
+  \item 将数据按个体和时点合并，对 $f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$ 拟合参数模型，并记该模型下对 $f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$ 的估计为 $\widehat{f}(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$。
+  \item 对 $v = 1, \dots, V$，执行：
+  \begin{enumerate}[label=(\alph*)]
+    \item 从 $\widehat{f}(l_0)$ 中抽取 $l_{v,0}$。
+    \item 按 $k = 1, \dots, K$ 递归地从 $\widehat{f}(l_k \mid \bar{a}_{v,k-1}, \bar{l}_{v,k-1})$ 中抽取 $l_{v,k}$，其中 $\bar{a}_{v,k-1} = \bar{g}_{k-1}(\bar{l}_{v,k-1})$ 是对应于策略 $g$ 的治疗历史。
+    \item 令 $\widehat{\Delta}_{g,v} = \sum_{j=0}^{j=K} a_{v,j} \gamma_j(\bar{a}_{v,j-1}, \bar{l}_{v,j}, \widetilde{\beta})$ 为 $Y^g - Y^{\bar{0}_K}$ 的第 $v$ 次蒙特卡罗估计值，其中 $a_{v,j} = g_j(\bar{l}_{v,j})$。
+  \end{enumerate}
+  \item 令 $\widehat{\E}[Y^g] = \widehat{\E}\bigl[Y^{\bar{0}_K}\bigr] + \sum_{v=1}^{v=V} \widehat{\Delta}_{g,v} / V$ 作为 $\E[Y^g]$ 的估计值。
+\end{enumerate}
+
+如果 $f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$ 的模型、结构嵌套均值模型 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta)$ 以及治疗模型 $\Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}]$ 或结局模型 $\E\bigl[Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}\bigr]$ 两者之一设定正确，则 $\widehat{\E}[Y^g]$ 对 $\E[Y^g]$ 是相合的。置信区间可通过非参数自助法获得。
+
+注意，若估计值 $\widetilde{\beta}$ 对 $\beta = 0$ 相合，则 $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \widetilde{\beta})$ 将收敛于 0。因此，即使 $f(l_k \mid \bar{a}_{k-1}, \bar{l}_{k-1})$ 的模型不正确，$\widehat{\Delta}_{g,v}$ 仍将收敛于零，且 $\widehat{\E}[Y^g]$ 收敛于 $\widehat{\E}\bigl[Y^{\bar{0}_K}\bigr]$。也就是说，只要可识别性条件成立，并且我们对每个 $k$ 要么已知 $\Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}]$（如在序贯随机试验中），要么对 $\Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}]$ 或 $\E\bigl[Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}\bigr]$ 两者之一具有正确模型，结构嵌套均值模型就保持零效应。
+\end{techpoint}

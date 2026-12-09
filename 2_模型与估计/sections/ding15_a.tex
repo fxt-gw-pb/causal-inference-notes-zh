@@ -1,0 +1,426 @@
+% Ding 第 15 章切片 a（15.1–15.6 节）配套译读
+% 原书范围：PDF 第 229–240 页（印刷页 203–214 页，至 15.7 Homework Problems 之前）
+
+\compstart{Ding 第 15 章}{观察性研究中的匹配}{Matching in Observational Studies}
+
+\begin{supnote}[补充理解：阅读第 15 章前的几个约定]
+\begin{itemize}
+  \item MPE 指配对随机试验（matched-pairs experiment），FRT 指 Fisher 随机化检验，Neyman 方法指以均值之差和配对差值的方差作推断；后两者见卷一的配套译读（Ding 第 3--4 章）。
+  \item 有放回匹配中，一名对照可以与多名处理组个体配对，$K_i$ 是第 $i$ 人被用作匹配的次数。
+  \item LaLonde 数据来自一项就业培训的随机试验。研究者保留试验的处理组，把对照组换成普通人群调查（CPS）的数据，构成“观察性数据”，再看各种方法能否得到与试验相同的结果。
+\end{itemize}
+\end{supnote}
+
+匹配在实证研究中有着悠久的历史。W.~Cochran 和 D.~Rubin 将其推广到统计因果推断中。Cochran 和 Rubin（1973）是一篇早期综述论文。Rubin（2006b）收录了 Rubin 在这一主题上的贡献。本章还将讨论 Abadie 和 Imbens（2006，2008，2011）基于匹配估计量渐近分析所作出的现代贡献。
+
+\compsub{Ding 15.1}{一个简单的起点：对照个体远多于处理个体}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding15-1.pdf} % book: Figure 15.1
+  \caption*{\textbf{Ding 图 15.1}\quad 观察性研究中匹配的示意图}
+\end{figure}
+
+Ding 图 15.1 展示了处理-对照观察性研究中匹配的基本思想。考虑一种简单情形：对照个体数 $n_0$ 远大于处理个体数 $n_1$。对于处理组中的个体 $i = 1, \ldots, n_1$，我们在对照组中寻找一个个体 $m(i)$，使得 $X_i = X_{m(i)}$。在理想情形下，我们得到精确匹配。因此，同一匹配对内的个体具有相同的倾向评分 $e(X_i) = e(X_{m(i)})$。于是，在“其中一个个体接受处理、另一个个体接受对照”这一事件给定条件下，个体 $i$ 接受处理且个体 $m(i)$ 接受对照的概率为
+\[
+  \Pr(Z_i = 1, Z_{m(i)} = 0 \mid Z_i + Z_{m(i)} = 1, X_i, X_{m(i)}) = 1/2
+\]
+这由对称性论证得出。\footnote{严格的论证为
+\begin{align*}
+  &\Pr(Z_i = 1, Z_{m(i)} = 0 \mid Z_i + Z_{m(i)} = 1, X_i, X_{m(i)}) \\
+  ={}& \frac{\Pr(Z_i = 1, Z_{m(i)} = 0 \mid X_i, X_{m(i)})}{\Pr(Z_i = 1, Z_{m(i)} = 0 \mid X_i, X_{m(i)}) + \Pr(Z_i = 0, Z_{m(i)} = 1 \mid X_i, X_{m(i)})} \\
+  ={}& \frac{e(X_i)\{1 - e(X_{m(i)})\}}{e(X_i)\{1 - e(X_{m(i)})\} + \{1 - e(X_i)\}e(X_{m(i)})} \\
+  ={}& \frac{1}{2}.
+\end{align*}}
+也就是说，在给定协变量以及“每对包含一个处理个体和一个对照个体”这一事件的条件下，处理分配机制与配对随机试验（MPE）完全相同。因此，我们可以把精确匹配的观察性研究当作 MPE 来分析，采用 Ding 第 7 章的 Fisher 随机化检验（FRT）或 Neyman 方法。由此得到关于处理组个体因果效应的推断。
+
+我们也可以为每个处理个体寻找多个对照个体。一般地，可以为处理个体 $i$ 寻找 $M_i$ 个匹配的对照个体。当各 $M_i$ 取值不同时，称为\term{可变比例匹配}{variable-ratio matching}（Ming 和 Rosenbaum，2000，2001；Pimentel 等，2015）。在完美匹配下，处理分配机制与 Ding 第 7 章 7.7 节讨论的一般匹配试验完全相同。我们可以运用该节的分析结果来分析匹配观察性研究。
+
+Rosenbaum（2002b）倡导上述分析策略。然而，在大多数观察性研究中，并非所有个体都满足 $X_i = X_{m(i)}$。上述关于 FRT 的推理不再成立。近期，Guo 和 Rothenhäusler（2022）报告了关于非精确匹配在 FRT 中所产生后果的负面结果。这是对该策略的一项警示。
+
+\compsub{Ding 15.2}{更复杂但更贴近现实的情形}
+
+即使对照组规模很大，我们也往往无法获得精确匹配。我们所能达到的是 $X_i \approx X_{m(i)}$，或在某种距离度量下 $X_i - X_{m(i)}$ 较小。因此，我们只能得到近似匹配。例如，定义
+\[
+  m(i) = \arg\min_{k : Z_k = 0} d(X_i, X_k),
+\]
+其中 $d(X_i, X_k)$ 度量 $X_i$ 与 $X_k$ 之间的距离。距离的若干典型选择包括欧氏距离
+\[
+  d(X_i, X_k) = (X_i - X_k)^{\mathsf{T}}(X_i - X_k),
+\]
+和 Mahalanobis 距离
+\[
+  d(X_i, X_k) = (X_i - X_k)^{\mathsf{T}}\Omega^{-1}(X_i - X_k)
+\]
+其中 $\Omega$ 是来自整个总体或仅来自对照组的 $X_i$ 的样本协方差矩阵。
+
+我在下文回顾关于匹配的若干微妙问题。综述论文可参见 Stuart（2010）。
+\begin{enumerate}
+  \item （一对一或一对 $M$ 匹配）上文讨论聚焦于一对一匹配。我们也可以将讨论推广到一对 $M$ 匹配。
+  \item 我聚焦于有放回匹配，但部分应用研究者更偏好不放回匹配。如果对照个体池很大，这两种方法对最终结果的影响不会相差太大。有放回匹配在计算上更为方便，而不放回匹配涉及计算量较大的离散优化。有放回匹配通常能得到质量更高的匹配，但因多次使用相同个体而引入了相依性。相比之下，不放回匹配的优势在于匹配个体之间相互独立，且后续数据分析更为简便。
+  \item 由于匹配对内存在残余协变量不平衡，在分析数据时使用协变量调整至关重要。此时，协变量调整不仅是为了提高效率，也是为了校正偏倚。
+  \item 如果 $X$ 是“高维”的，那么对处理组中的某些个体 $i$，无论选择对照组中的哪个个体，$d(X_i, X_k)$ 都可能过大。若出现这种情况，我们可能不得不舍弃一些难以找到匹配对象的个体。这样做实际上改变了所关注的研究总体。
+  \item 上述问题很难避免。例如，若 $X_i \sim \mathrm{N}(0, I_p)$、$X_k \sim \mathrm{N}(0, I_p)$ 且 $X_i \indep X_k$，则
+  \[
+    (X_i - X_k)^{\mathsf{T}}(X_i - X_k) \sim 2\chi_p^2
+  \]
+  其均值为 $2p$，方差为 $8p$（见 Ding 附录 A.1.3 节）。理论表明，当 $p$ 较大时，不完美匹配会在因果效应估计中造成较大偏倚。这说明如果 $p$ 较大，必须在匹配之前先降维。Rosenbaum 和 Rubin（1983b）提出基于倾向评分的匹配。利用估计的倾向评分，我们寻找使 $|\hat{e}(X_i) - \hat{e}(X_{m(i)})|$ 或 $|\mathrm{logit}\{\hat{e}(X_i)\} - \mathrm{logit}\{\hat{e}(X_{m(i)})\}|$\footnote{定义 $\mathrm{logit}(w) = \log \frac{w}{1 - w}$。logit 函数是从 $[0, 1]$ 到 $(-\infty, \infty)$ 的映射。} 较小的个体对 $\{i, m(i)\}$，即转化为一个一维匹配问题。
+\end{enumerate}
+
+\compsub{Ding 15.3}{平均因果效应的匹配估计量}
+
+在一系列论文中，Abadie 和 Imbens（AI）严格刻画了匹配估计量的渐近性质，并提出了相应的平均因果效应大样本置信区间。他们采用观察性研究的标准设定，即 $\{X_i, Z_i, Y_i(1), Y_i(0)\}_{i=1}^n \stackrel{\mathrm{IID}}{\sim} \{X, Z, Y(1), Y(0)\}$。
+
+\paragraph{15.3.1\quad 点估计与偏倚校正}
+
+AI 聚焦于有放回的 一对 $M$ 匹配。对于处理个体 $i$，我们可以直接将其处理下的潜在结局插补为 $\hat{Y}_i(1) = Y_i$，并将其对照下的潜在结局插补为
+\[
+  \hat{Y}_i(0) = M^{-1} \sum_{k \in J_i} Y_k,
+\]
+其中 $J_i$ 是对照组中与个体 $i$ 匹配的个体集合。例如，我们可以对对照组中的所有 $k$ 计算 $d(X_i, X_k)$，然后将 $J_i$ 定义为使 $d(X_i, X_k)$ 取 $M$ 个最小值的下标 $k$ 所组成的集合。
+
+对于对照个体 $i$，我们直接将其对照下的潜在结局插补为 $\hat{Y}_i(0) = Y_i$，并将其处理下的潜在结局插补为
+\[
+  \hat{Y}_i(1) = M^{-1} \sum_{k \in J_i} Y_k,
+\]
+其中 $J_i$ 是处理组中与个体 $i$ 匹配的个体集合。
+
+匹配估计量为
+\[
+  \hat{\tau}^{\mathrm{m}} = n^{-1} \sum_{i=1}^n \{\hat{Y}_i(1) - \hat{Y}_i(0)\}.
+\]
+
+AI 证明了 $\hat{\tau}^{\mathrm{m}}$ 具有不可忽略的偏倚，尤其是当 $X$ 为多维且对照个体数与处理个体数相当时。经过一些技术推导，他们提出了如下偏倚估计量：
+\[
+  \hat{B} = n^{-1} \sum_{i=1}^n \hat{B}_i
+\]
+其中
+\[
+  \hat{B}_i = (2Z_i - 1)M^{-1} \sum_{k \in J_i} \{\hat{\mu}_{1-Z_i}(X_i) - \hat{\mu}_{1-Z_i}(X_k)\}
+\]
+这里 $\{\hat{\mu}_1(X_i), \hat{\mu}_0(X_i)\}$ 是预测结局，例如由 OLS 拟合得到。对于 $Z_i = 1$ 的处理个体，估计偏倚为
+\[
+  \hat{B}_i = M^{-1} \sum_{k \in J_i} \{\hat{\mu}_0(X_i) - \hat{\mu}_0(X_k)\}
+\]
+它校正因协变量未完全匹配而导致的对照潜在结局预测值差异；对于 $Z_i = 0$ 的对照个体，估计偏倚为
+\[
+  \hat{B}_i = -M^{-1} \sum_{k \in J_i} \{\hat{\mu}_1(X_i) - \hat{\mu}_1(X_k)\}
+\]
+它校正因协变量未完全匹配而导致的处理潜在结局预测值差异。
+
+最终的偏倚校正匹配估计量为
+\[
+  \hat{\tau}^{\mathrm{mbc}} = \hat{\tau}^{\mathrm{m}} - \hat{B},
+\]
+它具有如下线性展开。
+
+\paragraph{命题 15.1}
+我们有
+\begin{equation}
+  \hat{\tau}^{\mathrm{mbc}} = n^{-1} \sum_{i=1}^n \hat{\psi}_i \tag{Ding 15.1}
+\end{equation}
+其中
+\[
+  \hat{\psi}_i = \hat{\mu}_1(X_i) - \hat{\mu}_0(X_i) + (2Z_i - 1)(1 + K_i / M)\{Y_i - \hat{\mu}_{Z_i}(X_i)\}
+\]
+这里 $K_i$ 是个体 $i$ 被用作匹配对象的次数。
+
+命题 15.1 中的线性展开可由简单但繁琐的代数运算得到。我将其证明留作 Ding 习题 15.1。这一线性展开启发了一个简单的方差估计量
+\[
+  \hat{V}^{\mathrm{mbc}} = \frac{1}{n^2} \sum_{i=1}^n (\hat{\psi}_i - \hat{\tau}^{\mathrm{mbc}})^2,
+\]
+即将 $\hat{\tau}^{\mathrm{mbc}}$ 视为各 $\hat{\psi}_i$ 的样本均值。Abadie 和 Imbens（2008）首先证明，对原始数据重抽样的简单自助法不能用于估计匹配估计量的方差，但他们提出的方差估计步骤不易实现。Otsu 和 Rai（2017）提出对线性展开中的 $\hat{\psi}_i$ 实施自助法。然而，Otsu 和 Rai（2017）的自助法本质上得到的就是方差估计量 $\hat{V}^{\mathrm{mbc}}$，它计算起来很简单。
+
+\paragraph{15.3.2\quad 与双重稳健估计量的联系}
+
+偏倚校正匹配估计量与双重稳健估计量密切相关。两者都等于结局回归估计量加上基于残差的若干修正，其中残差为
+\[
+  \hat{R}_i =
+  \begin{cases}
+    Y_i - \hat{\mu}_1(X_i) & \text{若}\ Z_i = 1; \\
+    Y_i - \hat{\mu}_0(X_i) & \text{若}\ Z_i = 0.
+  \end{cases}
+\]
+
+对平均因果效应 $\tau$，回顾结局回归估计量
+\[
+  \hat{\tau}^{\mathrm{reg}} = n^{-1} \sum_{i=1}^n \{\hat{\mu}_1(X_i) - \hat{\mu}_0(X_i)\}
+\]
+以及双重稳健估计量
+\[
+  \hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{reg}} + n^{-1} \sum_{i=1}^n \left\{ \frac{Z_i \hat{R}_i}{\hat{e}(X_i)} - \frac{(1 - Z_i)\hat{R}_i}{1 - \hat{e}(X_i)} \right\}.
+\]
+
+进一步地，我们可以验证 $\hat{\tau}^{\mathrm{mbc}}$ 具有与 $\hat{\tau}^{\mathrm{dr}}$ 类似的形式。
+
+\paragraph{命题 15.2}
+$\tau$ 的偏倚校正匹配估计量等于
+\[
+  \hat{\tau}^{\mathrm{mbc}} = \hat{\tau}^{\mathrm{reg}} + n^{-1} \sum_{i=1}^n \left\{ \left(1 + \frac{K_i}{M}\right) Z_i \hat{R}_i - \left(1 + \frac{K_i}{M}\right) (1 - Z_i) \hat{R}_i \right\}.
+\]
+
+我将命题 15.2 的证明留作 Ding 习题 15.2。由命题 15.2，我们可以把匹配看作估计倾向评分的一种非参数方法，而把由此得到的偏倚校正匹配估计量看作一种双重稳健估计量。例如，$1 + K_i / M$ 应接近 $1 / \hat{e}(X_i)$。当一个处理个体的 $e(X_i)$ 很小时，基于估计倾向评分的权重 $1 / \hat{e}(X_i)$ 会很大；与此同时，该个体会被匹配到许多对照个体，从而导致较大的 $K_i$ 以及较大的 $1 + K_i / M$。然而，这一联系也引出了关于匹配的一个明显问题。当 $M$ 固定时，用来估计 $1 / e(X_i)$ 的估计量 $1 + K_i / M$ 噪声会很大。允许 $M$ 随样本量增长，有望改进基于匹配的非参数倾向评分估计量，进而改善匹配估计量和偏倚校正匹配估计量的渐近性质。Lin 等（2023）给出了正式理论，证明一旦允许 $M$ 以适当速率增长，偏倚校正匹配估计量 $\hat{\tau}^{\mathrm{mbc}}$ 就能获得与双重稳健估计量相似的性质。
+
+\compsub{Ding 15.4}{处理组平均因果效应的匹配估计量}
+
+对于处理组平均因果效应
+\[
+  \tau_{\mathrm{T}} = \E(Y \mid Z = 1) - \E\{Y(0) \mid Z = 1\},
+\]
+我们只需为所有处理个体插补缺失的对照下潜在结局，从而得到如下估计量
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{m}} = n_1^{-1} \sum_{i=1}^n Z_i \{Y_i - \hat{Y}_i(0)\}.
+\]
+
+当 $X$ 为多维时，它同样是有偏的。Otsu 和 Rai（2017）提出用下式估计其偏倚：
+\[
+  \hat{B}_{\mathrm{T}} = n_1^{-1} \sum_{i=1}^n Z_i \hat{B}_{\mathrm{T},i}
+\]
+其中
+\[
+  \hat{B}_{\mathrm{T},i} = M^{-1} \sum_{k \in J_i} \{\hat{\mu}_0(X_i) - \hat{\mu}_0(X_k)\}
+\]
+校正 $Z_i = 1$ 的处理个体因协变量未完全匹配而产生的偏倚。
+
+最终的偏倚校正估计量为
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}} = \hat{\tau}_{\mathrm{T}}^{\mathrm{m}} - \hat{B}_{\mathrm{T}},
+\]
+它具有如下线性展开。
+
+\paragraph{命题 15.3}
+我们有
+\begin{equation}
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}} = n_1^{-1} \sum_{i=1}^n \hat{\psi}_{\mathrm{T},i}, \tag{Ding 15.2}
+\end{equation}
+其中
+\[
+  \hat{\psi}_{\mathrm{T},i} = Z_i\{Y_i - \hat{\mu}_0(X_i)\} - (1 - Z_i) K_i / M \{Y_i - \hat{\mu}_0(X_i)\}.
+\]
+
+我将证明留作 Ding 习题 15.1。受 Otsu 和 Rai（2017）的启发，我们可以将 $\hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}}$ 视为 $n / n_1$ 乘以各 $\hat{\psi}_{\mathrm{T},i}$ 的样本均值，因此一个直观的方差估计量为
+\[
+  \hat{V}_{\mathrm{T}}^{\mathrm{mbc}} = \left(\frac{n}{n_1}\right)^2 \frac{1}{n^2} \sum_{i=1}^n (\hat{\psi}_{\mathrm{T},i} - \hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}} n_1 / n)^2 = \frac{1}{n_1^2} \sum_{i=1}^n (\hat{\psi}_{\mathrm{T},i} - \hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}} n_1 / n)^2.
+\]
+
+与 15.3.2 节的讨论类似，我们可以将双重稳健估计量、偏倚校正匹配估计量与结局回归估计量加以比较。对于处理组平均因果效应 $\tau_{\mathrm{T}}$，回顾结局回归估计量
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{reg}} = n_1^{-1} \sum_{i=1}^n Z_i\{Y_i - \hat{\mu}_0(X_i)\},
+\]
+以及双重稳健估计量
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{dr}} = \hat{\tau}_{\mathrm{T}}^{\mathrm{reg}} - n_1^{-1} \sum_{i=1}^n \frac{\hat{e}(X_i)}{1 - \hat{e}(X_i)} (1 - Z_i)\hat{R}_i.
+\]
+
+进一步地，我们可以验证 $\hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}}$ 具有与 $\hat{\tau}_{\mathrm{T}}^{\mathrm{dr}}$ 类似的形式。
+
+\paragraph{命题 15.4}
+$\tau_{\mathrm{T}}$ 的偏倚校正匹配估计量等于
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{mbc}} = \hat{\tau}_{\mathrm{T}}^{\mathrm{reg}} - n_1^{-1} \sum_{i=1}^n \frac{K_i}{M} (1 - Z_i)\hat{R}_i.
+\]
+
+我将命题 15.4 的证明留作 Ding 习题 15.3。命题 15.4 表明，匹配本质上是用 $K_i / M$ 来估计给定协变量时处理的比值。
+
+\begin{supnote}[补充理解：匹配为什么等价于加权]
+设 1:1 有放回匹配，某名对照被 3 名处理组个体选中，即 $K_i=3$，$M=1$。估计 $\tau_T$ 时，他的结局在对照一方被使用 3 次，相当于权重为 3。命题 15.4 说明，$K_i/M$ 起的作用就是倾向评分加权中的比值 $\hat e(X_i)/\{1-\hat e(X_i)\}$：周围的处理组个体越多，$K_i$ 越大，说明具有这种 $X$ 的人越容易接受处理。区别在于，加权用模型估计这个比值，匹配则直接数邻近的处理组个体，不依赖模型，但更不稳定。
+\end{supnote}
+
+\compsub{Ding 15.5}{案例研究}
+
+\paragraph{15.5.1\quad 试验数据}
+
+现在我使用 Sekhon（2011）的 \texttt{Matching} 包重访 LaLonde 数据。我们此前已多次使用该包中的数据集 \texttt{lalonde}，现在将使用其核心函数 \texttt{Match}。试验数据部分给出如下结果：
+\begin{RCode}[LaLonde 试验数据：OLS 回归分析]
+> library("car")
+> library("Matching")
+>
+> ## Chapter 15.5.1
+> ## experimental data
+> data("lalonde")
+> y = lalonde$re78
+> z = lalonde$treat
+> x = as.matrix(lalonde[, c("age", "educ", "black",
++                           "hisp", "married", "nodegr",
++                           "re74", "re75")])
+>
+> ## analysis the randomized experiment
+> neymanols = lm(y ~ z)
+> fisherols = lm(y ~ z + x)
+> xc = scale(x)
+> linols = lm(y ~ z*xc)
+> resols = c(neymanols$coef[2],
++            fisherols$coef[2],
++            linols$coef[2],
++            sqrt(hccm(neymanols, type = "hc2")[2, 2]),
++            sqrt(hccm(fisherols, type = "hc2")[2, 2]),
++            sqrt(hccm(linols, type = "hc2")[2, 2]))
+> resols = matrix(resols, 3, 2)
+> rownames(resols) = c("neyman", "fisher", "lin")
+> colnames(resols) = c("est", "se")
+> resols
+\end{RCode}
+\begin{verbatim}
+            est       se
+neyman 1794.343 670.9967
+fisher 1676.343 677.0493
+lin    1621.584 694.7217
+\end{verbatim}
+
+所有回归估计量都显示该职业培训项目具有显著的正向结果。我们可以基于 一对一匹配将这份数据当作观察性研究来分析，得到如下结果：
+\begin{RCode}[LaLonde 试验数据：一对一匹配估计]
+> matchest.adj = Match(Y = y, Tr = z, X = x, BiasAdjust = TRUE)
+> summary(matchest.adj)
+\end{RCode}
+\begin{verbatim}
+Estimate...  2119.7
+AI SE......  876.42
+T-stat.....  2.4185
+p.val......  0.015583
+
+Original number of observations..............  445
+Original number of treated obs...............  185
+Matched number of observations...............  185
+Matched number of observations  (unweighted).  268
+\end{verbatim}
+
+点估计量和标准误都有所增大，但从定性上看，结论保持不变。
+
+\paragraph{15.5.2\quad 观察性数据}
+
+接下来我重访该数据的观察性对应部分：
+\begin{RCode}[读入 LaLonde 观察性数据]
+> dat <- read.table("cps1re74.csv", header = TRUE)
+> dat$u74 <- as.numeric(dat$re74==0)
+> dat$u75 <- as.numeric(dat$re75==0)
+> y = dat$re78
+> z = dat$treat
+> x = as.matrix(dat[, c("age", "educ", "black",
++                       "hispan", "married", "nodegree",
++                       "re74", "re75", "u74", "u75")])
+\end{RCode}
+
+如果使用简单的 OLS 估计量，结果与试验基准相差甚远，且对回归设定十分敏感：
+\begin{RCode}[LaLonde 观察性数据：OLS 回归分析]
+> neymanols = lm(y ~ z)
+> fisherols = lm(y ~ z + x)
+> xc = scale(x)
+> linols = lm(y ~ z*xc)
+> resols = c(neymanols$coef[2],
++            fisherols$coef[2],
++            linols$coef[2],
++            sqrt(hccm(neymanols, type = "hc2")[2, 2]),
++            sqrt(hccm(fisherols, type = "hc2")[2, 2]),
++            sqrt(hccm(linols, type = "hc2")[2, 2]))
+> resols = matrix(resols, 3, 2)
+> rownames(resols) = c("neyman", "fisher", "lin")
+> colnames(resols) = c("est", "se")
+> resols
+\end{RCode}
+\begin{verbatim}
+             est        se
+neyman -8506.495  583.4426
+fisher  1067.546  628.4389
+lin    -4265.801 3211.7718
+\end{verbatim}
+
+然而，如果使用 一对一匹配，结果几乎复原了基于试验数据得到的结果：
+\begin{RCode}[LaLonde 观察性数据：一对一匹配估计]
+> matchest = Match(Y = y, Tr = z, X = x, BiasAdjust = TRUE)
+> summary(matchest)
+\end{RCode}
+\begin{verbatim}
+Estimate...  1747.8
+AI SE......  916.59
+T-stat.....  1.9068
+p.val......  0.056543
+
+Original number of observations..............  16177
+Original number of treated obs...............  185
+Matched number of observations...............  185
+Matched number of observations  (unweighted).  248
+\end{verbatim}
+
+忽略匹配数据中的并列匹配后，我们也可以采用配对分析，同样得到与试验数据相近的结果：
+\begin{RCode}[LaLonde 观察性数据：未调整的配对分析]
+> diff = y[matchest$index.treated] -
++            y[matchest$index.control]
+> round(summary(lm(diff ~ 1))$coef[1, ], 2)
+\end{RCode}
+\begin{verbatim}
+  Estimate Std. Error    t value   Pr(>|t|)
+   1581.44     558.55       2.83       0.01
+\end{verbatim}
+\begin{RCode}[LaLonde 观察性数据：协变量调整的配对分析]
+> diff.x = x[matchest$index.treated, ] -
++              x[matchest$index.control, ]
+> round(summary(lm(diff ~ diff.x))$coef[1, ], 2)
+\end{RCode}
+\begin{verbatim}
+  Estimate Std. Error    t value   Pr(>|t|)
+   1842.06     578.37       3.18       0.00
+\end{verbatim}
+
+\paragraph{15.5.3\quad 协变量平衡检验}
+
+此外，我们可以用简单的 OLS 检验协变量平衡。匹配之前，协变量高度不平衡，表现为许多系数都带有星号。
+\begin{RCode}[匹配前的协变量平衡检验]
+> lm.before = lm(z ~ x)
+> summary(lm.before)
+\end{RCode}
+\begin{verbatim}
+Residuals:
+     Min       1Q   Median       3Q      Max
+-0.18508 -0.01057  0.00303  0.01018  1.01355
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)
+(Intercept)  1.404e-03  6.326e-03   0.222   0.8243
+xage        -4.043e-04  8.512e-05  -4.750 2.05e-06 ***
+xeduc        3.220e-04  4.073e-04   0.790   0.4293
+xblack       1.070e-01  2.902e-03  36.871  < 2e-16 ***
+xhispan      6.377e-03  3.103e-03   2.055   0.0399 *
+xmarried    -1.525e-02  2.023e-03  -7.537 5.06e-14 ***
+xnodegree    1.345e-02  2.523e-03   5.331 9.89e-08 ***
+xre74        7.601e-07  1.806e-07   4.208 2.59e-05 ***
+xre75       -1.231e-07  1.829e-07  -0.673   0.5011
+xu74         4.224e-02  3.271e-03  12.914  < 2e-16 ***
+xu75         2.424e-02  3.399e-03   7.133 1.02e-12 ***
+\end{verbatim}
+
+然而，匹配之后，协变量达到了良好的平衡，表现为所有协变量的系数均不再带有星号。
+\begin{RCode}[匹配后的协变量平衡检验]
+> lm.after = lm(z ~ x,
++               subset = c(matchest$index.treated,
++                          matchest$index.control))
+> summary(lm.after)
+\end{RCode}
+\begin{verbatim}
+Residuals:
+     Min       1Q   Median       3Q      Max
+-0.66864 -0.49161 -0.03679  0.50378  0.65122
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)
+(Intercept)  6.003e-01  2.427e-01   2.474   0.0137 *
+xage         3.199e-03  3.427e-03   0.933   0.3511
+xeduc       -1.501e-02  1.634e-02  -0.918   0.3590
+xblack       6.141e-05  7.408e-02   0.001   0.9993
+xhispan      1.391e-02  1.208e-01   0.115   0.9084
+xmarried    -1.328e-02  6.729e-02  -0.197   0.8437
+xnodegree   -3.023e-02  7.144e-02  -0.423   0.6723
+xre74        6.754e-06  9.864e-06   0.685   0.4939
+xre75       -9.848e-06  1.279e-05  -0.770   0.4417
+xu74         2.179e-02  1.027e-01   0.212   0.8321
+xu75        -2.642e-02  8.327e-02  -0.317   0.7512
+\end{verbatim}
+
+
+\begin{supfig}{LaLonde 数据：匹配前后的均衡与效应估计}
+\supgraphic[0.97]{C07-lalonde.pdf}
+左图是培训组与 CPS 对照组各协变量的标准化差值，匹配前差别极大，匹配后都在 0.1 以内（灰色）。右图是效应估计及 95\% 置信区间，虚线为随机试验的结果。两种回归的结果相差很大，其中含交互项的回归需要外推到几乎没有对照的区域；匹配只使用与培训组相似的对照，得到与试验相近的结果。本图使用 R 包 causaldata 中的同一来源的数据，数值与正文略有差别（匹配估计 1796，正文 1748）。
+\end{supfig}
+
+\compsub{Ding 15.6}{讨论}
+
+当协变量较多时，基于原始协变量的匹配可能会遭遇维数灾难。Rosenbaum 和 Rubin（1983b）建议采用基于估计倾向评分的匹配。Abadie 和 Imbens（2016）为这一策略提供了正式理论。

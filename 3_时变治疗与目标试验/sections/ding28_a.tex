@@ -1,0 +1,114 @@
+% Ding 第 28 章（28.1–28.3 节）配套译读
+% 原书范围：PDF 第 407–410 页（印刷页 381–384 页，至 28.4 Homework problems 之前）
+\compstart{Ding 第 28 章}{受控直接效应}{Controlled Direct Effect}
+
+Ding 第 27 章的中介分析框架依赖于嵌套潜在结局，而从根本上说，部分嵌套潜在结局在任何实际试验中都无法观测。若坚持 Ding 27.2.2 节回顾的 Popper 科学哲学，就只应借助在某些试验下可观测的量来定义因果参数。本章讨论含中间变量因果推断的另一种视角。在这一视角下，我们只定义直接效应，而不能定义间接效应。
+
+\compsub{Ding 28.1}{受控直接效应的定义}
+
+我们将 $Z$ 与 $M$ 视为两个可操纵的处理因子，并对 $z = 0, 1$ 及 $m \in \mathcal{M}$ 定义潜在结局 $Y(z, m)$。基于这些潜在结局，下面可以定义\term{受控直接效应}{controlled direct effect}（CDE）。
+
+\paragraph{定义 28.1（CDE）}
+定义
+\[
+  \mathrm{CDE}(m) = \E\{Y(1, m) - Y(0, m)\}.
+\]
+
+根据定义，$\mathrm{CDE}(m)$ 是中间变量固定为 $m$ 时处理的平均因果效应。参数 $\mathrm{CDE}(m)$ 可以刻画将中介变量保持在 $m$ 时处理的直接效应。然而，这一框架无法刻画间接效应。特别地，参数 $\E\{Y(z, 1) - Y(z, 0)\}$ 仅度量将处理保持在 $z$ 时中介变量对结局的效应。这并不是有意义的间接效应定义。
+
+\compsub{Ding 28.2}{受控直接效应的识别与估计}
+
+为识别 $\mathrm{CDE}(m)$，需要如下假定，它要求给定 $X$ 时 $Z$ 与 $M$ 联合随机化。
+
+\paragraph{假定 28.1}
+序贯可忽略性要求
+\[
+  Z \indep Y(z, m) \mid X, \qquad M \indep Y(z, m) \mid (Z, X)
+\]
+或等价地（见 Ding 习题 27.2），
+\[
+  (Z, M) \indep Y(z, m) \mid X.
+\]
+
+下文聚焦于 $Z$ 与 $M$ 均为二分类变量的情形。在数学上，该问题可直接视为具有四个处理水平的观察性研究：
+\[
+  (z, m) \in \{(0, 0), (0, 1), (1, 0), (1, 1)\}.
+\]
+下面的定理推广了二分类处理观察性研究的结果，基于结局回归、IPW 与双重稳健估计识别
+\[
+  \mu_{zm} = \E\{Y(z, m)\}.
+\]
+
+定义
+\[
+  \mu_{zm}(x) = \E(Y \mid Z = z, M = m, X = x)
+\]
+为给定处理、中介变量与协变量时结局的条件均值。定义
+\begin{align*}
+  e_{zm}(x) &= \Pr(Z = z, M = m \mid X = x) \\
+            &= \Pr(Z = z \mid X = x)\Pr(M = m \mid Z = z, X = x)
+\end{align*}
+为给定协变量时 $Z$ 与 $M$ 联合取值的条件概率。
+
+\paragraph{定理 28.1}
+在假定 28.1 下，有
+\[
+  \mu_{zm} = \E\{\mu_{zm}(X)\} = \E\left\{\frac{I(Z = z, M = m)Y}{e_{zm}(X)}\right\}.
+\]
+此外，分别对 $e_{zm}(X)$ 与 $\mu_{zm}(X)$ 取工作模型 $e_{zm}(X, \alpha)$ 与 $\mu_{zm}(X, \beta)$，可得双重稳健公式
+\[
+  \mu_{zm}^{\mathrm{dr}} = \E\{\mu_{zm}(X, \beta)\} + \E\left[\frac{I(Z = z, M = m)\{Y - \mu_{zm}(X, \beta)\}}{e_{zm}(X, \alpha)}\right],
+\]
+只要 $e_{zm}(X, \alpha) = e_{zm}(X)$ 或 $\mu_{zm}(X, \beta) = \mu_{zm}(X)$ 成立，该式就等于 $\mu_{zm}$。
+
+定理 28.1 的证明与标准无混杂观察性研究中的证明类似。Ding 习题 28.2 给出了一般性结果。基于结局均值模型，可得到 $\mu_{zm}(x)$ 的估计 $\hat{\mu}_{zm}(x)$。基于处理模型，可得到 $\Pr(Z = z \mid X = x)$ 的估计 $\hat{e}_z(x)$；基于中间变量模型，可得到 $\Pr(M = m \mid Z = z, X = x)$ 的估计 $\hat{e}_m(z, x)$。随后，可通过结局回归估计 $\mu_{zm}$：
+\[
+  \hat{\mu}_{zm}^{\mathrm{reg}} = n^{-1} \sum_{i=1}^n \hat{\mu}_{zm}(X_i),
+\]
+或通过 IPW 估计（译注：上标 $\mathrm{ht}$、$\mathrm{haj}$ 分别表示 Horvitz–Thompson 型与 Hájek 型，见技术要点 12.1）：
+\begin{align*}
+  \hat{\mu}_{zm}^{\mathrm{ht}} &= n^{-1} \sum_{i=1}^n \frac{I(Z_i = z, M_i = m)Y_i}{\hat{e}_z(X_i)\hat{e}_m(z, X_i)}, \\
+  \hat{\mu}_{zm}^{\mathrm{haj}} &= \sum_{i=1}^n \frac{I(Z_i = z, M_i = m)Y_i}{\hat{e}_z(X_i)\hat{e}_m(z, X_i)} \bigg/ \sum_{i=1}^n \frac{I(Z_i = z, M_i = m)}{\hat{e}_z(X_i)\hat{e}_m(z, X_i)},
+\end{align*}
+或通过增广 IPW 估计：
+\[
+  \hat{\mu}_{zm}^{\mathrm{dr}} = \hat{\mu}_{zm}^{\mathrm{reg}} + n^{-1} \sum_{i=1}^n \frac{I(Z_i = z, M_i = m)\{Y_i - \hat{\mu}_{zm}(X_i)\}}{\hat{e}_z(X_i)\hat{e}_m(z, X_i)}.
+\]
+之后，可用 $\hat{\mu}_{1m}^* - \hat{\mu}_{0m}^*$（$* = \mathrm{reg}, \mathrm{ht}, \mathrm{haj}, \mathrm{dr}$）估计 $\mathrm{CDE}(m)$，并用自助法近似标准误。
+
+如果愿意假定线性结局模型，受控直接效应就简化为处理的系数。下面的例 28.1 给出了具体细节。
+
+\paragraph{例 28.1}
+在假定 28.1 与如下线性结局模型下：
+\[
+  \E(Y \mid Z, M, X) = \theta_0 + \theta_1 Z + \theta_2 M + \theta_4^{\mathsf{T}} X,
+\]
+可以证明 $\mathrm{CDE}(m)$ 等于系数 $\theta_1$，这与 Baron--Kenny 法中的自然直接效应一致。证明留作 Ding 习题 28.3。
+
+\begin{supnote}[补充理解：受控直接效应与 What If 第 22、23 章]
+（1）\textbf{为什么 $\E\{Y(z, 1) - Y(z, 0)\}$ 不是间接效应。} 间接效应要求 $Z$ 先改变 $M$，$M$ 再改变 $Y$。$\E\{Y(z, 1) - Y(z, 0)\}$ 把 $M$ 直接设定为 1 或 0，与 $Z$ 是否改变 $M$ 无关：即使 $Z$ 对 $M$ 毫无作用，它也可以不为 0。它度量的是 $M$ 对 $Y$ 的效应。
+
+（2）\textbf{与 What If 的对应。} $\mathrm{CDE}(m)$ 就是技术要点 22.1 的受控直接效应 $\E[Y^{a=1,m}] - \E[Y^{a=0,m}]$，把 $(Z, M)$ 看作两个时点的治疗，它是一个联合干预的效应，可以由同时随机化 $Z$ 与 $M$ 的试验识别，不涉及跨世界量（见第 22 章补充理解“三种直接效应的比较”）。假定 28.1 只对基线协变量 $X$ 取条件；若存在受 $Z$ 影响、又同时影响 $M$ 与 $Y$ 的变量 $L$，第二个条件应写成 $M \indep Y(z, m) \mid (Z, L, X)$，这时不能简单地对 $L$ 回归调整，要用第 21 章的 g 方法（g 公式、IP 加权）。$\mu_{zm}$ 的 IPW 公式也需要正性 $e_{zm}(X) > 0$。
+
+（3）\textbf{有交互项时。} 例 28.1 的结局模型没有 $Z$ 与 $M$ 的交互项，所以 $\mathrm{CDE}(m) = \theta_1$ 不随 $m$ 变化，且与自然直接效应相等。若加入交互项 $\theta_3 ZM$，则 $\mathrm{CDE}(m) = \theta_1 + \theta_3 m$，自然直接效应则是它按 $M(0)$ 的分布取的平均；27.4.2 节末的补充图给出了一个数值例子。
+\end{supnote}
+
+\compsub{Ding 28.3}{讨论}
+
+受控直接效应框架不涉及嵌套潜在结局或先验反事实潜在结局，其识别也不需要跨世界反事实独立性假定。参数 $\mathrm{CDE}(m)$ 可以刻画将中介变量保持在 $m$ 时处理的直接效应。然而，这一框架无法刻画间接效应。Ding 表 28.1 总结了含中间变量的因果框架。
+
+\begin{table}[htbp]
+  \centering
+  \caption*{\textbf{Ding 表 28.1}\quad 含中间变量的因果框架} % book: Table 28.1
+  \begin{tabular}{cccc}
+    \toprule
+    章 & 框架 & 直接效应 & 间接效应 \\
+    \midrule
+    26 & 主分层 & $\tau(1, 1),\ \tau(0, 0)$ & ? \\
+    27 & 中介分析 & $\mathrm{NDE}$ & $\mathrm{NIE}$ \\
+    28 & 受控直接效应 & $\mathrm{CDE}(m)$ & ? \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+中介分析框架可以将总效应分解为自然直接效应与自然间接效应，但需要嵌套潜在结局与跨世界独立性。主分层框架与受控直接效应框架无法定义间接效应，但不涉及嵌套潜在结局与跨世界独立性。此外，主分层框架并不一定要求 $M$ 位于从处理到结局的因果路径上。然而，该框架的识别与估计涉及分解混合分布，这在统计学中并非易事。

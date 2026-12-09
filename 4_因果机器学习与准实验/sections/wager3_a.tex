@@ -1,0 +1,374 @@
+\section{双重稳健方法}
+
+%%box:guide
+\begin{supnote}[导读]
+本章译自 Wager 的讲义第 3 章。
+
+\textbf{为什么读。}第 25 章给出了双重机器学习的算法和应用，本章解释它为什么成立：AIPW 估计量的误差可以分解为三项，每一项可忽略的理由各不相同；并说明在无混杂假定下，没有估计量能普遍优于它的渐近方差。主线技术要点 13.2 和 18.4 节介绍的双重稳健估计，在这里得到完整的证明。
+
+\textbf{记号。}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & 本章（Wager） & 第 25 章（CML） & 主线（What If） \\
+\midrule
+处理 & $W$ & $D$ & $A$ \\
+协变量 & $X$ & $X$ & $L$ \\
+结局模型 & $\mu_{(w)}(x)$ & $g_0(d,x)$ & $\E[Y\mid A=a,L=l]$ \\
+倾向评分 & $e(x)$ & $m_0(x)$ & $\pi(l)$ \\
+平均处理效应 & $\tau$ & $\theta_0$ & $\E[Y^{a=1}]-\E[Y^{a=0}]$ \\
+无混杂 & unconfoundedness & 条件可忽略性 & 条件可交换性 \\
+重叠 & strong overlap & 重叠性 & 正性 \\
+\bottomrule
+\end{tabular}
+\end{center}
+带星号的估计量（如 $\hat\tau^*_{AIPW}$）使用真实的 $\mu_{(w)}$ 和 $e$，称为理想（oracle）估计量，实际中无法计算，只用作比较的标准。
+
+\textbf{本章引用的第 2 章结果。}原书第 2 章未收入本讲义，需要的有两点。（1）$X$ 为离散变量时，可以在 $X$ 的每一层内比较两组均值，再按各层人数加权，记作 $\hat\tau_{STRAT}$；它与用各层内处理比例作权重的 IPW 估计量相同，渐近方差 $V_{STRAT}$ 等于式 (3.5) 中的 $V_{AIPW}$（定理 2.1）。（2）使用真实倾向评分的 IPW 估计量，渐近方差反而更大。
+\end{supnote}
+%%endbox
+
+在无混杂性下，逆概率加权（IPW）是估计平均处理效应的一种简洁透明的方法。然而，正如 Wager 第 2 章所示，IPW 的大样本性质在一般情况下并不理想，而且倾向评分的估计误差对 IPW 准确性的影响十分复杂。本章的目标是突破 IPW 的局限，讨论双重稳健方法：这类方法为在无混杂性下构造稳健且渐近最优的处理效应估计量提供了一般方案，并使我们能够严格且灵活地应对倾向评分中的估计误差\footnote{特别地，我们将能够处理如 Wager 例 4 中出现的基于机器学习的倾向评分估计。}。
+
+贯穿本章，我们将在如下统计设定下估计平均处理效应 $\tau = \E[Y_i(1) - Y_i(0)]$：
+
+\paragraph{基本设定：SUTVA、无混杂性与强重叠性}
+存在一个分布 $P$，生成取值于 $\mathcal{X} \times \mathbb{R} \times \mathbb{R} \times \{0, 1\}$ 的独立同分布元组序列 $\{X_i, Y_i(0), Y_i(1), W_i\} \stackrel{\mathrm{iid}}{\sim} P$。我们观测到 $(X_i, Y_i, W_i)$，其中 $Y_i = Y_i(W_i)$（SUTVA）。潜在结局具有一致有界的二阶矩，即 $\sup_{x \in \mathcal{X}} \E[Y_i^2(w) \mid X_i = x] < \infty$。我们所处的未必是随机对照试验，但满足无混杂性，即给定特征 $X_i$ 时，处理分配等同于随机分配：
+\begin{equation}
+  \{Y_i(0), Y_i(1)\} \indep W_i \mid X_i. \tag{Wager 3.1}
+\end{equation}
+强重叠性成立，即存在 $\eta > 0$，使得
+\begin{equation}
+  \eta \leq e(x) \leq 1 - \eta \quad \text{对所有 } x \in \mathcal{X}. \tag{Wager 3.2}
+\end{equation}
+记倾向评分为 $e(x) = \Pr[W_i = 1 \mid X_i = x]$，并记 $\mu_{(w)}(x) = \E[Y_i(w) \mid X_i = x]$ 与 $\sigma_{(w)}^2(x) = \Var[Y_i(w) \mid X_i = x]$。
+
+\paragraph{ATE 的两种刻画}
+在 Wager 第 2 章中，我们看到 ATE 可以通过 IPW 刻画：
+\begin{equation}
+  \tau = \E\bigl[\hat{\tau}_{\mathrm{IPW}}^*\bigr], \qquad \hat{\tau}_{\mathrm{IPW}}^* = \frac{1}{n}\sum_{i=1}^n \left(\frac{W_i Y_i}{e(X_i)} - \frac{(1 - W_i) Y_i}{1 - e(X_i)}\right). \tag{Wager 3.3}
+\end{equation}
+然而，$\tau$ 也可以借助条件响应曲面 $\mu_{(w)}(x)$ 来刻画。在无混杂性 (3.1) 下，
+\begin{align*}
+  \tau(x) &:= \E\bigl[Y_i(1) - Y_i(0) \mid X_i = x\bigr] \\
+          &= \E\bigl[Y_i(1) \mid X_i = x\bigr] - \E\bigl[Y_i(0) \mid X_i = x\bigr] \\
+          &= \E\bigl[Y_i(1) \mid X_i = x, W_i = 1\bigr] - \E\bigl[Y_i(0) \mid X_i = x, W_i = 0\bigr] && \text{（无混杂性）} \\
+          &= \E\bigl[Y_i \mid X_i = x, W_i = 1\bigr] - \E\bigl[Y_i \mid X_i = x, W_i = 0\bigr] && \text{（SUTVA）} \\
+          &= \mu_{(1)}(x) - \mu_{(0)}(x),
+\end{align*}
+因此 $\tau = \E[\mu_{(1)}(X_i) - \mu_{(0)}(X_i)]$。由此也得到 $\tau$ 的一个简洁且相合（但未必最优）的\term{非参数回归估计量}{non-parametric regression estimator}：先非参数地估计 $\mu_{(0)}(x)$ 与 $\mu_{(1)}(x)$，再令 $\hat{\tau}_{\mathrm{REG}} = n^{-1}\sum_{i=1}^n (\hat{\mu}_{(1)}(X_i) - \hat{\mu}_{(0)}(X_i))$。
+
+\paragraph{增广 IPW}
+既然平均处理效应可以通过两种不同途径估计——先非参数估计 $e(x)$，或先估计 $\mu_{(0)}(x)$ 与 $\mu_{(1)}(x)$——自然会问能否将两种策略结合起来。事实证明这是一个非常好的思路，由此得到 Robins、Rotnitzky 和 Zhao（1994）提出的增广 IPW（AIPW）估计量：
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{AIPW}} = \frac{1}{n}\sum_{i=1}^n \Biggl(&\hat{\mu}_{(1)}(X_i) - \hat{\mu}_{(0)}(X_i) \\
+    &+ W_i \frac{Y_i - \hat{\mu}_{(1)}(X_i)}{\hat{e}(X_i)} - (1 - W_i)\frac{Y_i - \hat{\mu}_{(0)}(X_i)}{1 - \hat{e}(X_i)}\Biggr).
+  \end{aligned} \tag{Wager 3.4}
+\end{equation}
+从定性上看，AIPW 可以理解为先通过估计 $\mu_{(0)}(x)$ 与 $\mu_{(1)}(x)$ 尽力逼近 $\tau$，再对回归残差施加 IPW 以校正 $\hat{\mu}_{(w)}(x)$ 可能有的偏倚。从统计学上看，AIPW 不仅继承了回归估计量与 IPW 估计量各自的稳健性，还在两者基础上进一步改进——在下面将严格阐明的意义下，它利用 IPW 缓解回归估计量中的误差，反之亦然。
+
+\paragraph{弱双重稳健性}
+AIPW 的第一条易于理解的性质是如下“弱”双重稳健性\footnote{在文献中，这里称为弱双重稳健性的性质通常直接称为双重稳健性（Bang 和 Robins，2005）。}：只要 $\hat{\mu}_{(w)}(x)$ 相合或者 $\hat{e}(x)$ 相合，AIPW 就是相合的。为说明这一点，先考虑 $\hat{\mu}_{(w)}(x)$ 相合的情形，即 $\hat{\mu}_{(w)}(x) \approx \mu_{(w)}(x)$。此时，
+\begin{align*}
+  \hat{\tau}_{\mathrm{AIPW}} &= \underbrace{\frac{1}{n}\sum_{i=1}^n \bigl(\hat{\mu}_{(1)}(X_i) - \hat{\mu}_{(0)}(X_i)\bigr)}_{\text{回归估计量}} \\
+  &\quad + \underbrace{\frac{1}{n}\sum_{i=1}^n \left(\frac{W_i}{\hat{e}(X_i)}\bigl(Y_i - \hat{\mu}_{(1)}(X_i)\bigr) - \frac{1 - W_i}{1 - \hat{e}(X_i)}\bigl(Y_i - \hat{\mu}_{(0)}(X_i)\bigr)\right)}_{\approx\,\text{零均值噪声}},
+\end{align*}
+因为在无混杂性下有 $\E[Y_i - \hat{\mu}_{(W_i)}(X_i) \mid X_i, W_i] \approx 0$。因此，即使使用了不相合的倾向评分权重 $1/\hat{e}(X_i)$ 和 $1/(1 - \hat{e}(X_i))$，它们乘以的也是均值近似为零的误差项，因而在渐近意义下不会给估计量带来偏倚，$\hat{\tau}_{\mathrm{AIPW}}$ 仍然相合。
+
+反过来，设 $\hat{e}(x)$ 相合，即 $\hat{e}(x) \approx e(x)$。此时，
+\begin{align*}
+  \hat{\tau}_{\mathrm{AIPW}} &= \underbrace{\frac{1}{n}\sum_{i=1}^n \left(\frac{W_i Y_i}{\hat{e}(X_i)} - \frac{(1 - W_i) Y_i}{1 - \hat{e}(X_i)}\right)}_{\text{IPW 估计量}} \\
+  &\quad + \underbrace{\frac{1}{n}\sum_{i=1}^n \left(\hat{\mu}_{(1)}(X_i)\left(1 - \frac{W_i}{\hat{e}(X_i)}\right) - \hat{\mu}_{(0)}(X_i)\left(1 - \frac{1 - W_i}{1 - \hat{e}(X_i)}\right)\right)}_{\approx\,\text{零均值噪声}},
+\end{align*}
+因为 $\E[1 - W_i / \hat{e}(X_i) \mid X_i] \approx 0$。因此，即使使用了不相合的回归调整项 $\hat{\mu}_{(w)}(X_i)$，它们也会乘以均值近似为零的噪声项，其贡献在渐近意义下相互抵消，从而 $\hat{\tau}_{\mathrm{AIPW}}$ 在无混杂性下继承了 $\hat{\tau}_{\mathrm{IPW}}$ 的相合性。
+
+话虽如此，尽管 AIPW 的（弱）双重稳健性是一项很好的性质，也不应高估它的重要性。弱双重稳健性只保证 $\hat{\tau}_{\mathrm{AIPW}}$ 的相合性，而在大多数处理效应估计的应用中，我们同样关心收敛速度和置信区间。此外，也可以认为，在现代应用场景下，实践者理应为 $\mu_{(w)}(x)$ 和 $e(x)$ 各自选用恰当且相合的非参数估计量。在此情形下，$\hat{\tau}_{\mathrm{REG}}$ 和 $\hat{\tau}_{\mathrm{IPW}}$ 各自本来就已相合，上述弱双重稳健性陈述（即 $\hat{\tau}_{\mathrm{AIPW}}$ 的相合性）并没有增加额外内容。
+
+\paragraph{强双重稳健性}
+对于 AIPW，还有一类更有意思、也更有用的“强”双重稳健性结论，对上述较弱的相合性陈述作出了定量刻画。概括地说，强双重稳健性是指如下类型的结论成立：若所用的估计量 $\hat{\mu}_{(w)}(x)$ 与 $\hat{e}(x)$ 均相合，且它们的均方根误差（RMSE）分别以快于 $n^{-\alpha_\mu}$ 与 $n^{-\alpha_e}$ 的速度衰减，此外还满足 $\alpha_\mu + \alpha_e \geq 1/2$，则
+\begin{equation}
+  \begin{aligned}
+    &\sqrt{n}\bigl(\hat{\tau}_{\mathrm{AIPW}} - \tau\bigr) \Rightarrow \mathcal{N}\bigl(0, V_{\mathrm{AIPW}}\bigr), \\
+    &V_{\mathrm{AIPW}} = \Var[\tau(X_i)] + \E\left[\frac{\sigma_{(0)}^2(X_i)}{1 - e(X_i)}\right] + \E\left[\frac{\sigma_{(1)}^2(X_i)}{e(X_i)}\right].
+  \end{aligned} \tag{Wager 3.5}
+\end{equation}
+这一元结论之所以成立，是因为一般而言，如果 $\hat{\mu}_{(w)}(x)$ 的 RMSE 衰减快于 $n^{-\alpha_\mu}$，且 $\hat{e}(x)$ 的 RMSE 衰减快于 $n^{-\alpha_e}$，那么 AIPW 的偏倚衰减就快于 $n^{-(\alpha_\mu + \alpha_e)}$；特别地，当 $\alpha_\mu + \alpha_e \geq 1/2$ 时，该偏倚在 $1/\sqrt{n}$ 尺度上是低阶的。这一结论引人注目之处在于：在相同条件下，回归估计量的偏倚一般只能界定到 $n^{-\alpha_\mu}$ 阶，IPW 估计量的偏倚只能界定到 $n^{-\alpha_e}$ 阶；而 AIPW 构造成功地使偏倚远小于回归估计量或 IPW 估计量各自单独所能达到的水平\footnote{这一条件成立的一个有趣特例是 $\alpha_\mu, \alpha_e = 1/4$，即 $\hat{\mu}_{(w)}(x)$ 与 $\hat{e}(x)$ 在 RMSE 意义下均为 $o(1/\sqrt[4]{n})$-相合。一般而言，参数模型在 RMSE 意义下是 $O(1/\sqrt{n})$-相合的；因此结论 (3.5) 能够容纳 $\hat{\mu}_{(w)}(x)$ 与 $\hat{e}(x)$ 的收敛速度比参数速率慢一个数量级的情形。}。
+
+%%box:rates
+\begin{supfig}{收敛速度的条件}
+\supgraphic[0.98]{M03-rates.pdf}
+左图：设 $\hat\mu_{(w)}$ 和 $\hat e$ 的均方根误差都按 $n^{-0.3}$ 下降。回归估计量和 IPW 估计量的偏倚乘以 $\sqrt n$ 后随样本量增大，置信区间会越来越偏离真值；AIPW 的偏倚是两个误差的乘积，乘以 $\sqrt n$ 后仍趋于零。纵轴以 $n=100$ 时为 1。
+
+右图：深色区域满足定理 3.2 的条件 $\alpha_\mu+\alpha_e\ge 1/2$；浅色区域只满足文献注记中的最弱条件 (3.23)，需要高阶影响函数等更复杂的估计量。圆点是回归函数和倾向评分都二阶光滑时，$d$ 维协变量下能达到的最好速度 $n^{-2/(4+d)}$。协变量超过 4 个时，只靠二阶光滑性已不能满足定理 3.2 的条件，还需要稀疏性、可加性等结构。
+\end{supfig}
+%%endbox
+
+上述陈述并非一条定理，而是一个元结论，也是在补充进一步技术假定后成立的多种结论的蓝图。下文将讨论一种构造 AIPW 估计量的具体方法——由 Chernozhukov 等（2018）命名为去偏机器学习——并给出它满足式 (3.5) 的条件。注意到，去偏机器学习并非获得此类结论的唯一途径；事实上，在某些特定设定下可以得到比式 (3.5) 更强的结论。因此，下文的介绍应视为理解和运用 AIPW 强双重稳健性的第一步，而非终点。
+
+\subsection{去偏机器学习}
+
+我们对 AIPW 强双重稳健性的研究，从考察一个“理想”（oracle）AIPW 估计量的性质开始；它用条件回归曲面和倾向评分的真值（而非估计值）构造而成：
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{AIPW}}^* &= \frac{1}{n}\sum_{i=1}^n \Gamma_i \\
+    \Gamma_i &= \mu_{(1)}(X_i) - \mu_{(0)}(X_i) + W_i \frac{Y_i - \mu_{(1)}(X_i)}{e(X_i)} - (1 - W_i)\frac{Y_i - \mu_{(0)}(X_i)}{1 - e(X_i)}.
+  \end{aligned} \tag{Wager 3.6}
+\end{equation}
+
+\paragraph{命题 3.1}
+在本章开头给出的含 SUTVA、无混杂性与强重叠性的基本设定下，理想 AIPW 估计量具有式 (3.5) 给出的极限分布，即
+\begin{equation}
+  \sqrt{n}\bigl(\hat{\tau}_{\mathrm{AIPW}}^* - \tau\bigr) \Rightarrow \mathcal{N}\bigl(0, V_{\mathrm{AIPW}}\bigr). \tag{Wager 3.7}
+\end{equation}
+
+\begin{proof}
+理想 AIPW 估计量的无偏性可由前面建立 AIPW 弱双重稳健性的讨论直接得到。此外，理想估计量是独立同分布项的均值，因此标准中心极限定理立即推出 $\sqrt{n}(\hat{\tau}_{\mathrm{AIPW}}^* - \tau) \Rightarrow \mathcal{N}(0, \Var[\Gamma_i])$。最后，在无混杂性下可以验证
+\begin{equation}
+  \begin{aligned}
+    \Var[\Gamma_i] &= \Var\bigl[\mu_{(1)}(X_i) - \mu_{(0)}(X_i)\bigr] + \E\left[\left(W_i \frac{Y_i - \mu_{(1)}(X_i)}{e(X_i)}\right)^2\right] \\
+    &\quad + \E\left[\left((1 - W_i)\frac{Y_i - \mu_{(0)}(X_i)}{1 - e(X_i)}\right)^2\right],
+  \end{aligned} \tag{Wager 3.8}
+\end{equation}
+这与式 (3.5) 中给出的 $V_{\mathrm{AIPW}}$ 表达式一致。特别注意到，由基本设定中的重叠性假定与二阶矩有界假定，式 (3.8) 中的各项均为有限值。
+\end{proof}
+
+%%box:var
+\begin{supderiv}[补充推导：$V_{AIPW}$ 与理想 IPW 估计量多出的方差]
+\textbf{AIPW。}把式 (3.6) 的 $\Gamma_i$ 减去 $\tau$，分成三部分：
+\[
+\Gamma_i-\tau=\underbrace{\tau(X_i)-\tau}_{(a)}+\underbrace{\frac{W_i\{Y_i-\mu_{(1)}(X_i)\}}{e(X_i)}}_{(b)}-\underbrace{\frac{(1-W_i)\{Y_i-\mu_{(0)}(X_i)\}}{1-e(X_i)}}_{(c)} .
+\]
+给定 $X_i$、$W_i$ 时，$(b)$、$(c)$ 的均值为零，因此与 $(a)$ 不相关；$W_i(1-W_i)=0$，因此 $(b)(c)=0$。方差等于三部分方差之和，其中
+\[
+\E[(b)^2]=\E\!\left[\frac{\E[W_i\mid X_i]\,\sigma^2_{(1)}(X_i)}{e(X_i)^2}\right]=\E\!\left[\frac{\sigma^2_{(1)}(X_i)}{e(X_i)}\right],
+\]
+$(c)$ 同理，合起来就是式 (3.5)。
+
+\textbf{理想 IPW。}把 IPW 的每一项与 $\Gamma_i$ 相减，整理得
+\[
+\frac{W_iY_i}{e(X_i)}-\frac{(1-W_i)Y_i}{1-e(X_i)}=\Gamma_i+\{W_i-e(X_i)\}\left\{\frac{\mu_{(1)}(X_i)}{e(X_i)}+\frac{\mu_{(0)}(X_i)}{1-e(X_i)}\right\}.
+\]
+末项给定 $X_i$ 时均值为零，且与 $\Gamma_i$ 不相关，所以
+\[
+V_{IPW^*}=V_{AIPW}+\E\!\left[e(X_i)\{1-e(X_i)\}\left\{\frac{\mu_{(1)}(X_i)}{e(X_i)}+\frac{\mu_{(0)}(X_i)}{1-e(X_i)}\right\}^2\right]\ \ge\ V_{AIPW}.
+\]
+多出的方差来自 $X$ 相同的个体中实际接受处理的比例偏离 $e(X)$。结局的均值离零越远，这一项越大；AIPW 先减去 $\mu_{(w)}(X)$，去掉了这一项。
+\end{supderiv}
+%%endbox
+
+有了这一结论，建立式 (3.5) 就归结为证明：只要 $\hat{\mu}_{(w)}(\cdot)$ 与 $\hat{e}(\cdot)$ 收敛得足够快，便有
+\begin{equation}
+  \sqrt{n}\bigl(\hat{\tau}_{\mathrm{AIPW}} - \hat{\tau}_{\mathrm{AIPW}}^*\bigr) \to_p 0, \tag{Wager 3.9}
+\end{equation}
+即可行的 AIPW 估计量与理想估计量渐近等价。能够在合理假定下证明形如式 (3.9) 的结论并非理所当然，这是 AIPW 具有强双重稳健性的结果。前文讨论过的其他估计量（例如 IPW 估计量和回归调整估计量）在一般情况下并不满足这类理想等价性质。
+
+\paragraph{交叉拟合}
+为建立理想等价结论 (3.9)，采用一种称为交叉拟合的技术对 AIPW 算法作如下微小改动十分有帮助。概括地说，交叉拟合利用跨折估计来避免过拟合带来的偏倚；这样做的理由，与评估估计量的预测准确性时常用交叉验证的理由密切相关。
+
+交叉拟合首先将数据（随机）划分为两半 $\mathcal{I}_1$ 和 $\mathcal{I}_2$，然后采用如下估计量\footnote{在本书其余部分，凡是讨论 AIPW，除非另有说明，均默认采用交叉拟合。多位学者在实践中也推荐使用交叉拟合，且多个因果推断软件包已实现该技术。}：
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{AIPW}} &= \frac{|\mathcal{I}_1|}{n}\hat{\tau}^{\mathcal{I}_1} + \frac{|\mathcal{I}_2|}{n}\hat{\tau}^{\mathcal{I}_2}, \qquad \hat{\tau}^{\mathcal{I}_1} = \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \Biggl(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \hat{\mu}_{(0)}^{\mathcal{I}_2}(X_i) \\
+    &\quad + W_i \frac{Y_i - \hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i)}{\hat{e}^{\mathcal{I}_2}(X_i)} - (1 - W_i)\frac{Y_i - \hat{\mu}_{(0)}^{\mathcal{I}_2}(X_i)}{1 - \hat{e}^{\mathcal{I}_2}(X_i)}\Biggr),
+  \end{aligned} \tag{Wager 3.10}
+\end{equation}
+其中 $\hat{\mu}_{(w)}^{\mathcal{I}_2}(\cdot)$ 与 $\hat{e}^{\mathcal{I}_2}(\cdot)$ 是仅利用半样本 $\mathcal{I}_2$ 得到的 $\mu_{(w)}(\cdot)$ 与 $e(\cdot)$ 的估计，$\hat{\tau}^{\mathcal{I}_2}$ 的定义类似（互换 $\mathcal{I}_1$ 与 $\mathcal{I}_2$ 的角色）。也就是说，$\hat{\tau}^{\mathcal{I}_1}$ 是定义在 $\mathcal{I}_1$ 上、而利用 $\mathcal{I}_2$ 估计其非参数成分的处理效应估计量，反之亦然。
+
+交叉拟合带来的好处在于，例如当 $i \in \mathcal{I}_1$ 且 $W_i = 0$ 时，$Y_i - \hat{\mu}_{(0)}^{\mathcal{I}_2}(X_i)$ 是一条“诚实”回归残差，不会被过拟合人为缩小。如下文所示，通过构造这类诚实残差，交叉拟合使我们不必对用于估计 $\hat{\mu}_{(w)}(x)$ 与 $\hat{e}(x)$ 的具体算法作出细致假定，就能建立形如式 (3.9) 的结论。
+
+\paragraph{定理 3.2}
+在含 SUTVA、无混杂性与强重叠性的基本设定下，设我们用交叉拟合构造 $\hat{\tau}_{\mathrm{AIPW}}$，且所用估计量对 $w \in \{0, 1\}$ 以及互换 $\mathcal{I}_1$ 与 $\mathcal{I}_2$ 角色后均满足
+\begin{equation}
+  \begin{aligned}
+    &n^{2\alpha_\mu}\frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\hat{\mu}_{(w)}^{\mathcal{I}_2}(X_i) - \mu_{(w)}(X_i)\right)^2 \to_p 0, \\
+    &n^{2\alpha_e}\frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\frac{1}{\hat{e}^{\mathcal{I}_2}(X_i)} - \frac{1}{e(X_i)}\right)^2 \to_p 0
+  \end{aligned} \tag{Wager 3.11}
+\end{equation}
+以及对 $1/(1 - e(X_i))$ 的类似条件，其中 $\alpha_\mu, \alpha_e$ 为满足 $\alpha_\mu, \alpha_e \geq 0$ 且 $\alpha_\mu + \alpha_e \geq 1/2$ 的某两个常数。则式 (3.9) 成立，从而式 (3.5) 也成立。
+
+\begin{proof}
+注意到由于 $\hat{\tau}_{\mathrm{AIPW}}^*$ 不依赖任何估计量，因而不受交叉拟合的影响，我们可以仿照式 (3.10) 将理想 AIPW 估计量写作
+\[
+  \hat{\tau}_{\mathrm{AIPW}}^* = \frac{|\mathcal{I}_1|}{n}\hat{\tau}^{\mathcal{I}_1,*} + \frac{|\mathcal{I}_2|}{n}\hat{\tau}^{\mathcal{I}_2,*}.
+\]
+进一步，可将 $\hat{\tau}^{\mathcal{I}_1}$ 本身分解为
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}^{\mathcal{I}_1} &= \hat{m}_{(1)}^{\mathcal{I}_1} - \hat{m}_{(0)}^{\mathcal{I}_1}, \\
+    \hat{m}_{(1)}^{\mathcal{I}_1} &= \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) + W_i \frac{Y_i - \hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i)}{\hat{e}^{\mathcal{I}_2}(X_i)}\right),
+  \end{aligned} \tag{Wager 3.12}
+\end{equation}
+其余项类似，并仿此定义 $\hat{m}_{(0)}^{\mathcal{I}_1,*}$ 与 $\hat{m}_{(1)}^{\mathcal{I}_1,*}$。在这一记号下，要验证式 (3.9)，只需证明
+\begin{equation}
+  \sqrt{n}\left(\hat{m}_{(1)}^{\mathcal{I}_1} - \hat{m}_{(1)}^{\mathcal{I}_1,*}\right) \to_p 0. \tag{Wager 3.13}
+\end{equation}
+随后对不同的折与不同的处理状态重复相同论证即可完成证明。
+
+为此，将式 (3.13) 中的误差项分解如下：
+\begin{align*}
+  &\hat{m}_{(1)}^{\mathcal{I}_1} - \hat{m}_{(1)}^{\mathcal{I}_1,*} \\
+  &\quad = \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) + W_i \frac{Y_i - \hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i)}{\hat{e}^{\mathcal{I}_2}(X_i)} - \mu_{(1)}(X_i) - W_i \frac{Y_i - \mu_{(1)}(X_i)}{e(X_i)}\right) \\
+  &\quad = \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)\left(1 - \frac{W_i}{e(X_i)}\right)\right) \\
+  &\qquad + \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} W_i \left(\bigl(Y_i - \mu_{(1)}(X_i)\bigr)\left(\frac{1}{\hat{e}^{\mathcal{I}_2}(X_i)} - \frac{1}{e(X_i)}\right)\right) \\
+  &\qquad - \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} W_i \left(\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)\left(\frac{1}{\hat{e}^{\mathcal{I}_2}(X_i)} - \frac{1}{e(X_i)}\right)\right).
+\end{align*}
+接下来，我们可以基于不同的理由验证这三项均很小。
+
+对于第一项，论证的关键在于：得益于交叉拟合构造，在考察 $\mathcal{I}_1$ 上的各项时，$\hat{\mu}_{(w)}^{\mathcal{I}_2}$ 实质上可视为确定性函数。首先观察到，给定 $\mathcal{I}_2$ 与观测到的协变量取值后，该项可视为独立零均值项的均值，并且
+\begin{equation}
+  \begin{aligned}
+    &\E\left[\left(\frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)\left(1 - \frac{W_i}{e(X_i)}\right)\right)\right)^2 \,\middle|\, \mathcal{I}_2, \{X_i\}\right] \\
+    &\quad = \Var\left[\frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)\left(1 - \frac{W_i}{e(X_i)}\right)\right) \,\middle|\, \mathcal{I}_2, \{X_i\}\right] \\
+    &\quad = \frac{1}{|\mathcal{I}_1|^2}\sum_{i \in \mathcal{I}_1} \E\left[\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)^2 \left(1 - \frac{W_i}{e(X_i)}\right)^2 \,\middle|\, \mathcal{I}_2, \{X_i\}\right] \\
+    &\quad = \frac{1}{|\mathcal{I}_1|^2}\sum_{i \in \mathcal{I}_1} \frac{1 - e(X_i)}{e(X_i)} \left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)^2 \\
+    &\quad \leq \frac{1 - \eta}{\eta}\frac{1}{|\mathcal{I}_1|^2}\sum_{i \in \mathcal{I}_1} \left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)^2 = o_P\left(\frac{1}{n^{1 + 2\alpha_\mu}}\right).
+  \end{aligned} \tag{Wager 3.14}
+\end{equation}
+上述三个等式均源于交叉拟合，其后的不等式和阶数估计分别源于重叠性 (3.2) 与相合性 (3.11)。因此，由于 $\alpha_\mu \geq 0$，可应用 Chebyshev 不等式验证第一个加项本身为 $o_P(1/\sqrt{n})$，即如前所述，它在 $1/\sqrt{n}$ 尺度上依概率可忽略。上述分解中的第二个加项也可用类似论证加以界定。
+
+最后，对最后一个加项采用 Cauchy–Schwarz 论证\footnote{需注意，此处应用 Cauchy–Schwarz 不等式略有宽松。存在一些结论——尽管需要强得多的假定——能够在此处采用更精细的论证，从而放宽速率条件 (3.11)。}：
+\begin{equation}
+  \begin{aligned}
+    &\frac{1}{|\mathcal{I}_1|}\sum_{\{i : i \in \mathcal{I}_1,\, W_i = 1\}} \left(\left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)\left(\frac{1}{\hat{e}^{\mathcal{I}_2}(X_i)} - \frac{1}{e(X_i)}\right)\right) \\
+    &\quad \leq \sqrt{\frac{1}{|\mathcal{I}_1|}\sum_{\{i : i \in \mathcal{I}_1,\, W_i = 1\}} \left(\hat{\mu}_{(1)}^{\mathcal{I}_2}(X_i) - \mu_{(1)}(X_i)\right)^2} \\
+    &\qquad \times \sqrt{\frac{1}{|\mathcal{I}_1|}\sum_{\{i : i \in \mathcal{I}_1,\, W_i = 1\}} \left(\frac{1}{\hat{e}^{\mathcal{I}_2}(X_i)} - \frac{1}{e(X_i)}\right)^2} = o_P\left(\frac{1}{n^{\alpha_\mu + \alpha_e}}\right),
+  \end{aligned} \tag{Wager 3.15}
+\end{equation}
+最后一步由风险衰减条件 (3.11) 得到。由此，这一项同样是 $o_P(1/\sqrt{n})$，即如前所述，它在 $1/\sqrt{n}$ 尺度上依概率可忽略。
+\end{proof}
+
+%%box:terms
+\begin{supfig}{误差分解中的三项}
+\supgraphic[0.98]{M03-terms.pdf}
+对模拟数据计算式 (3.13) 下方分解的三项（各重复 300 次，结局模型和倾向评分都用随机森林，\texttt{code/M03\_sim.R}）。纵轴是误差乘以 $\sqrt n$ 后的均方根，定理 3.2 要求它趋于零。
+
+左图采用交叉拟合，三项都随样本量下降，平均偏倚接近零，但下降较慢：$n=8000$ 时合计仍约为 1。“渐近等价”在中等样本量下只是近似。
+
+右图用同一批数据拟合并代入。第二、三项不再下降，合计中约有 0.5 是方向固定的偏倚，样本量增大时也不减小。在这些样本量下它的均方根反而比左图小，这是因为过拟合的残差偏小，两项误差部分抵消；但这种抵消没有理论保证，图中的偏倚也不会随样本量消失。
+\end{supfig}
+%%endbox
+
+\paragraph{简明记号}
+在本书余下部分，我们将频繁遇到交叉拟合估计量。从现在起，我们采用如下记号：将数据划分为 $K$ 折（上文取 $K = 2$），并在排除第 $k$ 折后计算估计量 $\hat{\mu}_{(w)}^{(-k)}(x)$ 等。再记 $k(i)$ 为将一条观测分配到这 $K$ 折之一的映射，则可写作
+\begin{equation}
+  \begin{aligned}
+    \hat{\tau}_{\mathrm{AIPW}} = \frac{1}{n}\sum_{i=1}^n \Biggl(&\hat{\mu}_{(1)}^{(-k(i))}(X_i) - \hat{\mu}_{(0)}^{(-k(i))}(X_i) \\
+    &+ W_i \frac{Y_i - \hat{\mu}_{(1)}^{(-k(i))}(X_i)}{\hat{e}^{(-k(i))}(X_i)} - (1 - W_i)\frac{Y_i - \hat{\mu}_{(0)}^{(-k(i))}(X_i)}{1 - \hat{e}^{(-k(i))}(X_i)}\Biggr).
+  \end{aligned} \tag{Wager 3.16}
+\end{equation}
+注意到定理 3.2 的结论对任意有限的交叉拟合折数 $K$ 同样成立（只需对记号作相应改写，同一证明仍然适用）。
+
+\paragraph{置信区间}
+量化处理效应估计值的不确定性同样重要。对 AIPW 而言，这相当直接。在命题 3.1 的证明中，我们看到 $V_{\mathrm{AIPW}}$ 恰好等于用来定义理想 AIPW 估计量 (3.6) 的各个加项 $\Gamma_i$ 的方差。这提示我们采用如下可行方差估计\footnote{这里我们按照 $t$ 分布的惯常做法作了自由度调整，除以 $n - 1$；不过，改除以 $n$ 时下文的全部陈述同样成立。}：
+\begin{equation}
+  \begin{aligned}
+    \widehat{V}_{\mathrm{AIPW}} &= \frac{1}{n - 1}\sum_{i=1}^n \bigl(\widehat{\Gamma}_i - \hat{\tau}_{\mathrm{AIPW}}\bigr)^2, \\
+    \widehat{\Gamma}_i &= \hat{\mu}_{(1)}^{(-k(i))}(X_i) - \hat{\mu}_{(0)}^{(-k(i))}(X_i) \\
+    &\quad + W_i \frac{Y_i - \hat{\mu}_{(1)}^{(-k(i))}(X_i)}{\hat{e}^{(-k(i))}(X_i)} - (1 - W_i)\frac{Y_i - \hat{\mu}_{(0)}^{(-k(i))}(X_i)}{1 - \hat{e}^{(-k(i))}(X_i)}.
+  \end{aligned} \tag{Wager 3.17}
+\end{equation}
+定理 3.2 的证明随即推出，在我们的假定下有 $\widehat{V}_{\mathrm{AIPW}} \to_p V_{\mathrm{AIPW}}$。因此，我们可以按如下方式构造 $\tau$ 的 $1-\alpha$ 置信区间：
+\begin{equation}
+  \tau \in \left(\hat{\tau}_{\mathrm{AIPW}} \pm \Phi^{-1}\left(1 - \frac{\alpha}{2}\right)\frac{1}{\sqrt{n}}\sqrt{\widehat{V}_{\mathrm{AIPW}}}\right), \tag{Wager 3.18}
+\end{equation}
+其中 $\Phi(\cdot)$ 为标准正态（Gaussian）累积分布函数；在大样本下，这些置信区间的覆盖概率将达到 $1 - \alpha$。类似的论证也可用于证明 Efron（1982）所述重抽样方法推断的合理性。
+
+\paragraph{若倾向评分已知会怎样？}
+有一个值得考察的特例：如果倾向评分已知，并且我们用真实倾向评分 $\hat{e}^{(-k(i))}(X_i) = e(X_i)$ 来实现交叉拟合 AIPW 估计量 (3.16)，会发生什么？此时定理 3.2 立即推出如下结果。
+
+\paragraph{推论 3.3}
+在含 SUTVA、无混杂性与强重叠性的基本设定下，设已知真实倾向评分并用其构造 AIPW 估计量。进一步设对 $w \in \{0, 1\}$ 以及互换 $\mathcal{I}_1$ 与 $\mathcal{I}_2$ 角色后，有
+\begin{equation}
+  \frac{1}{|\mathcal{I}_1|}\sum_{i \in \mathcal{I}_1} \left(\hat{\mu}_{(w)}^{\mathcal{I}_2}(X_i) - \mu_{(w)}(X_i)\right)^2 \to_p 0. \tag{Wager 3.19}
+\end{equation}
+则式 (3.9) 与式 (3.5) 成立；此外，$\hat{\tau}_{\mathrm{AIPW}}$ 严格无偏，即 $\E[\hat{\tau}_{\mathrm{AIPW}}] = \tau$。
+
+\begin{proof}
+中心极限定理结论取定理 3.2 中的 $\alpha_\mu = 0$ 与 $\alpha_e = +\infty$ 即得。无偏性结论来自如下观察：在式 (3.13) 下方的分解中，当使用真实倾向评分时，第二项与第三项消失，而第一项的均值为零。
+\end{proof}
+
+这一结论引人注目之处在于，它表明只要使用真实倾向评分，那么不论采用何种回归调整，只要它在极弱的意义 (3.19) 下相合，AIPW 就能达到目标渐近性质 (3.5)。特别地，对收敛速度没有任何要求。
+
+已知有多种机器学习方法（包括 $k$ 近邻）是\term{普遍相合}{universally consistent}的，即除 $\E[Y_i^2(w)] < \infty$ 外，不对 $X_i$ 与 $Y_i(w)$ 的联合分布作任何假定，即可对任意独立同分布数据生成分布达到误差保证 (3.19)（Stone，1977）。推论 3.3 说明，若将普遍相合的 $\hat{\mu}_{(w)}(x)$ 估计量与真实倾向评分结合来实现 AIPW，则它在我们的基本设定下始终满足式 (3.5)。
+
+推论 3.3 还为 Wager 第 2 章重点指出的表面悖论提供了切实的解决途径：在那一悖论中，采用理想权重的 IPW（在特定设定下）有时反而不如采用估计权重的 IPW。这似乎带来一种两难：若倾向评分已知，我们要么选用始终无偏但渐近方差更大的理想 IPW，要么选用可能更准确但一旦不慎误设倾向模型就可能彻底失效的可行 IPW。
+
+推论 3.3 之所以有助于解决这一困境，是因为稍加检查即可发现，推论 3.3（在相当一般的情形下）所达到的渐近方差 $V_{\mathrm{AIPW}}$，与可行 IPW（在 $X_i$ 具有离散支集这一特例下）所达到的渐近方差 $V_{\mathrm{STRAT}}$ 完全相同。因此，推论 3.3 告诉我们：只要已知真实倾向评分，就可以简单地改用配有普遍相合回归调整的 AIPW，从而（至少在渐近意义下毫无代价地）始终避免理想 IPW 额外的渐近方差。
+
+%%box:known
+\begin{supfig}{倾向评分已知时的几种估计量}
+\supgraphic[0.82]{M03-known.pdf}
+模拟 2000 次，每次 1000 人（设定同上图，AIPW 采用 5 折交叉拟合）。横轴是估计值的标准差乘以 $\sqrt n$，虚线是式 (3.20) 的下界 $\sqrt{V^*}=2.12$。
+
+使用真实倾向评分的 IPW 精度最差，标准差是下界的近 4 倍，与上面推导的理论值 7.71 相近；改用 logistic 回归估计的倾向评分，标准差反而降到 2.48。推论 3.3 给出更好的做法：保留真实倾向评分，加入结局模型，标准差为 2.17（随机森林）和 2.27（$k$ 近邻），已接近下界，也不必担心倾向评分模型设错。
+\end{supfig}
+%%endbox
+
+\subsection{无混杂性下的有效估计}
+
+在 Wager 第 2 章中，我们研究了无混杂性下且 $X_i$ 离散时的平均处理效应估计。在此设定下，按 $X_i$ 分层的估计量显然是（或者说就是）最自然的做法；在 Wager 定理 2.1 中，我们证明了它达到渐近方差 $V_{\mathrm{STRAT}}$。另一方面，在本章中，我们研究了一个表面上截然不同的估计量——AIPW，并证明它在一般得多的条件下（特别是不假定 $X_i$ 离散）也能达到渐近方差 $V_{\mathrm{AIPW}} = V_{\mathrm{STRAT}}$。
+
+这些观察提示，如下渐近性质
+\begin{equation}
+  \begin{aligned}
+    &\sqrt{n}(\hat{\tau} - \tau) \Rightarrow \mathcal{N}(0, V^*), \\
+    &V^* = \Var[\tau(X_i)] + \E\left[\frac{\sigma_{(0)}^2(X_i)}{1 - e(X_i)}\right] + \E\left[\frac{\sigma_{(1)}^2(X_i)}{e(X_i)}\right],
+  \end{aligned} \tag{Wager 3.20}
+\end{equation}
+实际上可能是无混杂性下任何非参数平均处理效应估计量 $\hat{\tau}$ 所能期望达到的最优表现。定理 3.2 给出了一个上界，说明这一性质在相当一般的条件下确实可由实用估计量 $\hat{\tau}_{\mathrm{AIPW}}$ 达到。与此同时，我们在 Wager 第 2 章中的讨论给出了一个启发式下界：毕竟，在 $X_i$ 离散的情形下，如何可能找到比按 $X_i$ 分层的估计量更准确的估计量？
+
+下面的结论借助 Chamberlain（1992）的证明技巧证实了这一猜想。仿照 Hájek（1972），他以局部渐近极小极大准则定义最优性：如果存在满足式 (3.20) 的估计量，且对任意数据生成分布 $P$，都不存在在 $P$ 的某个足够丰富的邻域上一致地比式 (3.20) 更准确的估计量\footnote{这一陈述有意未作完全严格的规定；精确表述参见 Chamberlain（1992）。}，则称 $V^*$ 为估计 $\tau$ 的\term{有效方差}{efficient variance}。进一步，任何满足式 (3.20)（可能需假定合理的正则条件）的估计量都称为\term{有效的}{efficient}。
+
+\paragraph{定理 3.4}
+在含 SUTVA、无混杂性与强重叠性的基本设定下，$V^*$ 是估计平均处理效应的有效方差。
+
+\begin{proof}
+我们已在定理 3.2 中证明了满足式 (3.20) 的估计量的存在性。对于最优性的结论，我们遵循 Chamberlain（1992）定理 1 的思路，做法如下：先考虑 $(X_i, Y_i(0), Y_i(1))$ 的分布 $P$ 具有联合离散支集（即 $X_i$ 与 $Y_i(w)$ 均具有离散支集）的情形，并验证 ATE 的饱和极大似然估计量的渐近方差恰好等于 $V^*$。接着论证：当 $P$ 离散时，ATE 估计是一个参数问题，因此极大似然估计必定有效；又由于任何连续分布都可以由离散分布良好逼近，这一效率结论随之推广到连续情形。技术细节以及验证这一思路确实成立的论证参见 Chamberlain（1992）。
+
+现在考虑 $P$ 取值于离散空间 $\mathcal{X} \times \mathcal{Y} \times \mathcal{Y}$（其中 $\mathcal{Y} \subset \mathbb{R}$）的情形。对任意分布 $P$，记 $\tau(P) = \E_P[Y_i(1) - Y_i(0)]$，并注意到在无混杂性与离散支集下，
+\begin{equation}
+  \tau(P) = \sum_{x \in \mathcal{X}} P(x)\left(\sum_{y \in \mathcal{Y}} y\, P_1(y \mid x) - \sum_{y \in \mathcal{Y}} y\, P_0(y \mid x)\right), \tag{Wager 3.21}
+\end{equation}
+其中 $P(x) = \Pr_P[X_i = x]$，$P_w(y \mid x) = \Pr_P[Y_i = y \mid X_i = x, W_i = w]$。给定从 $P$ 中抽取的 $n$ 个样本，令 $n_x = |\{i : X_i = x\}|$、$n_{xw} = |\{i : X_i = x, W_i = w\}|$ 以及 $n_{xyw} = |\{i : X_i = x, Y_i = y, W_i = w\}|$。数据生成分布 $P$ 的饱和极大似然估计量由 $\widehat{P}(x) = n_x / n$ 与 $\widehat{P}_w(y \mid x) = n_{xyw} / n_{xw}$ 给出。于是 $\tau$ 的极大似然估计量为
+\begin{equation}
+  \hat{\tau} = \tau(\widehat{P}) = \sum_{x \in \mathcal{X}} \widehat{P}(x)\left(\sum_{y \in \mathcal{Y}} y\, \widehat{P}_1(y \mid x) - \sum_{y \in \mathcal{Y}} y\, \widehat{P}_0(y \mid x)\right), \tag{Wager 3.22}
+\end{equation}
+通过代数运算即可验证它在此情形下等价于 $\hat{\tau}_{\mathrm{STRAT}}$。因此，此处极大似然估计的渐近方差为 $V_{\mathrm{STRAT}}$，由 Wager 定理 2.1 可知该方差等于 $V^*$。
+\end{proof}
+
+%%box:lower
+\begin{supnote}[补充理解：“有效”的含义]
+定理 3.4 说明 $V^*$ 是渐近方差的下界，即半参数效率界，可以与参数模型中的 Cramér–Rao 下界对照：参数模型中极大似然估计达到信息矩阵给出的下界；这里对 $\mu_{(w)}$ 和 $e$ 的形式不作限制，下界改由 $V^*$ 给出。证明的思路是先把 $X$ 和 $Y$ 看成只取有限个值，问题就成为参数个数有限的多项分布模型，极大似然估计是有效的，而它恰好等于分层估计量；连续分布再用离散分布逼近。
+
+$V^*$ 的三项各有来源：$\Var[\tau(X_i)]$ 是研究对象的效应不同带来的抽样变异；另外两项是两组结局的残差方差，分别除以进入该组的概率。某类个体很少接受处理时，$1/e(X_i)$ 很大，任何估计量的精度都会受限。这是数据本身的限制，不能靠更换方法消除。
+\end{supnote}
+%%endbox
+
+\paragraph{比较正则条件}
+上述定义中存在一处模糊之处：我们说一个估计量在“合理”的正则条件下达到性质 (3.20) 时称为有效的——但何谓正则条件“合理”？迄今我们已经看到三条关于估计量达到性质 (3.20) 的结论：推论 3.3 说明倾向评分已知时的 AIPW 几乎无需假定即可达到；定理 3.2 说明倾向评分需估计时的 AIPW 在（中等强度？）收敛速度假定 (3.11) 下达到；而 Wager 定理 2.1 说明按 $X_i$ 分层的估计量在 $X_i$ 离散这一（极强）假定下达到。
+
+这种模糊是有意保留的，在刻画和评估无混杂性下各种拟议的平均处理效应估计量时颇有助益。考察一个候选估计量时，首先应问它是否有效，即它是否在某种条件下能够达到性质 (3.20)。若估计量并非有效（例如理想 IPW 估计量），或许在这一步就值得将其淘汰。随后，在有效估计量之中，其次应问它的稳健程度，即达到效率所需的正则条件有多强。由此便可以论证，例如，$\hat{\tau}_{\mathrm{AIPW}}$ 达到良好的渐近表现所需的正则条件比 $\hat{\tau}_{\mathrm{STRAT}}$ 弱得多，从这一角度看，$\hat{\tau}_{\mathrm{AIPW}}$ 更为可取。
+
+\paragraph{效率是现实的目标吗？}
+直到不久前，上述观点——即应当以效率作为指导实际选择平均处理效应估计量的准则——在许多计量经济学家和统计学家看来仍颇具争议。能够达到效率的方法常被认为脆弱、繁复和（或）不切实际；在需要在无混杂性下估计处理效应的问题中，计量经济学实践大多集中于依赖参数假定且仅凭无混杂性并不相合的方法（例如线性回归），或者非有效但概念简单的方法（例如匹配）。
+
+认为早期旨在达到效率的方法难以付诸实践，这一批评是中肯的：例如，这类方法往往依赖特定的光滑性假定，再借助带有特定基函数（取决于所假定的光滑类）的级数估计量来构造处理效应估计量。
+
+然而，去偏机器学习框架使有效处理效应估计量的广泛应用变得切实可行得多。核心正则条件 (3.11) 并不依赖我们选择何种方式来估计非参数成分，而仅要求它们在平方误差损失下足够准确。机器学习方法通常是在平方误差损失下通过交叉验证来调节的，而这种调节预测模型的方式与使式 (3.11) 中的误差项变小完全契合。因此，或许出人意料的是：尽管机器学习乍看之下似乎是一种应当与因果推断尽量保持距离的技术，但通过去偏机器学习这一构造，机器学习（以及更一般的自动黑箱非参数预测）反而成为在广泛场景下让有效处理效应估计走向实用的关键要素。
+
+\subsection*{文献注记}
+
+关于借助 AIPW 实现半参数有效处理效应估计的文献由 Robins、Rotnitzky 和 Zhao（1994）开创，并在 Robins 和 Rotnitzky（1995）以及 Scharfstein、Rotnitzky 和 Robins（1999）等一系列论文中得到发展。AIPW 估计量的形式也已出现在 Cassel、Särndal 和 Wretman（1976）关于抽样调查的早期工作中。已知倾向评分对平均处理效应估计半参数效率界的影响在 Hahn（1998）中有所讨论，而带高维回归调整的 AIPW 的性质最早由 Farrell（2015）考察。这些结论归属于更广泛的半参数理论文献，包括 Bickel、Klaassen、Ritov 和 Wellner（1993）以及 Newey（1994）。
+
+本章采用的方法聚焦于将通用机器学习估计量用于非参数成分并结合交叉拟合，遵循的是 Chernozhukov 等（2018）的去偏机器学习框架。该方法的一大优势在于其通用性，能够处理针对 $\hat{\mu}_{(w)}(x)$ 与 $\hat{e}(x)$ 的任意机器学习估计量。另一个密切相关的框架是 van der Laan 和 Rubin（2006）提出的目标学习框架，它采用与 AIPW 不同的函数形式，但同样可以证明在利用机器学习估计量估计非参数成分时能够达到效率（van der Laan 和 Rose，2011）。
+
+已知有大量估计量在各种不同的正则条件下能够达到效率。例如，Hahn（1998）证明了在强光滑性条件和特定回归估计量下，非参数回归调整估计量可以达到效率，而 Hirano、Imbens 和 Ridder（2003）针对非参数 IPW 证明了同类结论。然而，定理 3.2 为 AIPW 给出的效率结论稳健得多——只要通用的机器学习方法满足相对温和的速率条件 (3.11)，即可加以使用。
+
+近年来，在极小条件下构造能够达到效率的估计量引起了广泛兴趣。在函数 $\mu_{(w)}(\cdot)$ 与 $e(\cdot)$ 属于 Hölder 光滑类的情形下，Robins 等（2017）证明：记 $\alpha_\mu$ 与 $\alpha_e$ 为在所假定的光滑性假定下能够达到形如式 (3.11) 收敛速度的最优常数，则可能达到效率的最弱条件为
+\begin{equation}
+  \frac{\alpha_\mu}{1 - 2\alpha_\mu} + \frac{\alpha_e}{1 - 2\alpha_e} \geq \frac{1}{2}, \tag{Wager 3.23}
+\end{equation}
+且这一速率可由 Robins 等（2017）所称的高阶影响函数（HOIF）估计量达到。条件 (3.23) 相比定理 3.2 中的条件 $\alpha_\mu + \alpha_e \geq 1/2$ 有相当大的改进；例如，当两者速率相等时，定理 3.2 允许 $\alpha_\mu = \alpha_e \geq 1/4$，而式 (3.23) 允许 $\alpha_\mu = \alpha_e \geq 1/6$。
+
+然而，Robins 等（2017）的 HOIF 估计量面临的一项挑战是，迄今在实际应用中仍难以实现；因此，已有工作致力于研究既能改进 AIPW 又保持实用可行性的方法。Hirshberg 和 Wager（2021）表明，一种专门设计倾向模型以极小化 $\hat{\mu}_{(w)}(x)$ 误差所致偏倚的 AIPW 变体，在一定条件下是有效的，这些条件在 Hölder 情形下归结为 $\alpha_\mu \geq 1/4$（对 $\alpha_e$ 不作任何假定）；注意到这对应于最优性曲面 (3.23) 的一个极点。与此同时，Newey 和 Robins（2018）以及 McClean 等（2026）展示了在某些设定下，采用欠平滑估计量与三路交叉拟合能够达到效率的极小条件。

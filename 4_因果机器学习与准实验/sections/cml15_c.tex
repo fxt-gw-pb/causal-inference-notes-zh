@@ -1,0 +1,414 @@
+\subsection{CATE 模型验证}
+
+在选出胜出的 CATE 模型或集成（例如基于评分数据通过 Q-聚合得到的集成）之后，我们需要开展正式的统计检验，以验证所选模型是否包含处理效应异质性的信号、平均而言是否可信，或者与简单基线相比是否有助于制定个性化策略决策。
+我们将所有这类方法统称为 CATE 模型验证；其中的各项技术都可视为诊断工具，应在部署 CATE 模型或将其用于驱动个性化决策之前运行。此外，许多这类诊断方法还能顺带作为正式的统计检验，用于检验处理效应异质性是否存在。
+
+本节始终假定研究者额外留出了另一份数据集，称为测试集（例如将数据拆分为训练集、验证集和测试集），并且在未使用测试集的前提下选出了一个 CATE 模型 $\tau_*$（例如在训练集和验证集上运行某种集成流程）。
+
+\subsubsection{基于双重稳健 BLP 的异质性检验}
+
+假设我们在测试集上计算双重稳健伪结局 $Y^{DR}(\hat{\eta})$（在测试集内部采用交叉拟合估计模型 $\hat{\eta}$，或利用训练集与评分数据的并集估计 $\hat{\eta}$）。若 CATE 模型 $\tau_*$ 表现良好，则以 $(1, \tau_*(X))$ 为特征构造真实 CATE 的最优线性预测子时，与该 CATE 模型对应的特征系数应当具有统计显著性。事实上，在理想情形下，这一系数应等于 1。
+
+因此，可以通过上述显著性检验来衡量 CATE 模型 $\tau_*$ 是否捕捉到了与真实 CATE 相关的信号。注意到，若 $\tau_0(X) = \E[Y(1) - Y(0) \mid X]$ 为真实 CATE，则在 OLS 回归 $Y(\hat{\eta}) \sim (1, \tau_*(X))$ 中，与 $\tau_*$ 对应的系数在总体极限下收敛于：
+\begin{equation}
+  \beta_1 := \frac{\mathrm{Cov}(\tau_0(X), \tau_*(X))}{\Var(\tau_*(X))} = \frac{\mathrm{Cov}(Y(1) - Y(0), \tau_*(X))}{\Var(\tau_*(X))}. \tag{CML 15.3.1}
+\end{equation}
+
+因此，检验 $\beta_1$ 是否非零，就是检验个体处理效应 $Y(1) - Y(0)$ 与学得模型 $\tau_*(X)$ 之间是否存在相关性。若该检验结果具有统计显著性，也就说明存在随观测特征 $X$ 变化的处理效应异质性。此外，第 28.2 节的理论同样适用于此处：只要结局回归与倾向评分估计误差的乘积以快于 $n^{-1/2}$ 的速率收敛，基于 OLS 回归的统计检验就是有效的。
+
+%%box:half
+\begin{supderiv}[补充推导：$\beta_1$ 与“优于常数模型”的关系]
+设 $\tau_*$ 的均值等于 ATE（记作 $\theta$）。由最优线性预测子的定义，$\tau_0(X)=\theta+\beta_1\{\tau_*(X)-\theta\}+r(X)$，$r$ 的均值为零，且与 $\tau_*$ 不相关。于是
+\begin{align*}
+\E\{\tau_*(X)-\tau_0(X)\}^2&=(1-\beta_1)^2\,\Var\{\tau_*(X)\}+\E\{r(X)^2\},\\
+\E\{\theta-\tau_0(X)\}^2&=\beta_1^2\,\Var\{\tau_*(X)\}+\E\{r(X)^2\}.
+\end{align*}
+两式相减，得 $(1-2\beta_1)\Var\{\tau_*(X)\}$。
+\begin{itemize}[leftmargin=*]
+  \item $\beta_1>0$：预测值与真实效应正相关，模型含有关于异质性的信息。
+  \item $\beta_1>1/2$：用预测值代替 ATE，均方误差才会减小。$0<\beta_1<1/2$ 时，预测的差别被夸大，应先向 ATE 收缩再使用。
+  \item $\beta_1=1$：没有夸大或低估。$\beta_1>1$ 表示预测的差别偏小。
+\end{itemize}
+所以检验 $\beta_1=0$ 比检验“优于常数模型”更容易得到显著结果。即使 $\tau_*=\tau_0$，后者的检验统计量也只有前者的约一半。
+\end{supderiv}
+%%endbox
+
+\paragraph{例 15.3.1（401(k) 例子中的异质性检验）} 回到 401(k) 例子，我们将数据拆分为三份（训练集、评分集、测试集），并利用基于 Q-聚合堆叠方法选出的集成模型，在测试集上开展异质性检验。
+在本次分析所用的 9716 个样本中，60\% 用于训练，20\% 用于评分，20\% 用于测试。由于测试集规模相对较小，用于构造测试集双重稳健代理标签的多余参数 $\hat{\eta}$ 在训练集与评分集的并集上训练。此外，为便于解释结果，我们对中心化后的 CATE 预测值运行 OLS，即以 $(1, \tau_*(X) - \mathbb{E}_n \tau_*(X))$ 作为特征。这一做法不改变 $\beta_1$ 的解释，但使常数项可以解释为 ATE（若不做中心化则不然）。
+
+结果见图 29.14。我们发现，集成模型确实与个体处理效应 $Y(1) - Y(0)$ 存在具有统计显著性的相关，且该系数的置信区间包含理想系数 1。不过，我们也发现，表中报告的具体数值高度依赖于从原始数据随机拆分出（训练集、评分集、测试集）的方式，变异幅度较大。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{lccccc}
+    \toprule
+    & 系数 & 标准误 & $P > |z|$ & $[0.025$ & $0.975]$ \\
+    \midrule
+    常数项 & $7634.4018$ & $1805.185$ & $0.000$ & $4096.303$ & $1.12\text{e+}04$ \\
+    $\tau_*(X)$ & $2.2406$ & $0.718$ & $0.002$ & $0.833$ & $3.648$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{401(k) 例子中将 $Y^{DR}(\hat{\eta})$ 对特征 $(1, \tau_*(X) - \mathbb{E}_n \tau_*(X))$ 作 OLS 统计检验回归的结果。标准误为异方差稳健标准误（HC1）。$\tau_*$ 对应基于 Q-聚合的堆叠集成模型。} % book: Figure 15.14
+\end{figure}
+
+\subsubsection{基于校准的验证}
+
+一个良好的 CATE 模型还应当校准良好。在回归语境下，预测结局 $Y$ 的回归模型 $g(X)$ 若满足：给定模型输出值为 $\gamma$ 时，结局的期望值等于 $\gamma$，则称该模型是校准的，即
+\begin{equation}
+  \E[Y \mid g(X) = \gamma] = \gamma. \tag{CML 15.3.2}
+\end{equation}
+
+类似地，若给定模型输出值为 $t$ 时，处理效应的期望值等于 $t$，则称 CATE 模型 $\tau_*$ 是校准的，即
+\begin{equation}
+  \gamma(\tau_*, t) := \E[Y(1) - Y(0) \mid \tau_*(X) = t] = t. \tag{CML 15.3.3}
+\end{equation}
+
+进一步地，记 $\mathrm{P}_{\tau_*}$ 为模型 $\tau_*$ 所输出处理效应的分布，便可在不同 $t$ 值上定义平均校准得分。文献中定义的一些常用度量是 $\ell_2$ 或 $\ell_1$ 期望校准误差，参见 van der Laan 等（2023）、Gupta 等（2020）以及 Gupta 和 Ramdas（2021）：
+\begin{align}
+  \mathrm{CAL}_1(\tau_*) &:= \int |\gamma(\tau_*, t) - t|\, d\mathrm{P}_{\tau_*}(t), \tag{CML 15.3.4} \\
+  \mathrm{CAL}_2(\tau_*) &:= \int (\gamma(\tau_*, t) - t)^2\, d\mathrm{P}_{\tau_*}(t). \tag{CML 15.3.5}
+\end{align}
+
+事实上，$\ell_2$ 校准误差有一条有趣的性质：CATE 模型 $\tau_*$ 的 MSE 满足校准-失真分解（类比于偏倚-方差分解）：
+\begin{equation}
+  \|\tau_* - \tau_0\|_{L^2}^2 = \mathrm{CAL}_2(\tau_*) + \mathrm{DIS}(\tau_*), \tag{CML 15.3.6}
+\end{equation}
+其中 $\mathrm{DIS}(\tau_*) = \E[\Var(\tau_0(X) \mid \tau_*(X))]$。因此，任何相合的 $\tau_*$ 模型最终都会是校准的。不过，校准是一种对许多模型而言都值得追求的自洽性保证，不应在 MSE 中占主导地位。此外，即便模型距离 $\tau_0$ 较远，从“利益相关方体验”的角度看，模型保持校准依然是可取的。
+
+借助代理结局回归方法，上述理想性质可以落地到实际数据中。特别地，由双重稳健代理标签的性质可知：
+\begin{equation}
+  \gamma(\tau_*, t) = \E[Y(\eta_0) \mid \tau_*(X) = t]. \tag{CML 15.3.7}
+\end{equation}
+因此，我们可以利用观测数据以及多余函数 $\eta_0$ 的样本外估计值 $\hat{\eta}$，来衡量候选 CATE 模型的校准性质。
+
+%%box:cal
+\begin{supfig}{校准图的读法}
+\supgraphic[0.98]{M07-cal.pdf}
+模拟数据，2 万人，按预测值分成四组。虚线为完全校准，水平线为 ATE（等于 1）。甲的点落在虚线上。乙的点仍然逐组上升，但比虚线平缓：模型能区分效应的大小，却把差别夸大到 2.5 倍，斜率为 0.4。丙的四组效应都等于 ATE，预测值与效应无关。甲和乙对个体的排序完全相同，AUTOC 也相同；校准和排序是两个不同的方面，应分别检查。
+\end{supfig}
+%%endbox
+
+为了避免对 $Y(\eta_0)$ 关于 $\tau_*(X)$ 作非参数回归来估计函数 $\gamma(\tau_*, t)$，评估校准的典型做法是考察 CATE 分布的分位数分箱。例如，设 $q_1 \le \dots \le q_K$ 为分布 $\mathrm{P}_{\tau_*}$ 的一组 $K$ 个等距分位数，则校准良好的模型应满足：
+\[
+  \E\bigl[Y(\eta_0) \mid \tau_*(X) \in [q_t, q_{t+1}]\bigr] = \E\bigl[\tau_*(X) \mid \tau_*(X) \in [q_t, q_{t+1}]\bigr].
+\]
+
+也就是说，考虑由模型 $\tau_*$ 预测值的某个分位数区间 $[q_t, q_{t+1}]$ 所定义的任意分组 $G_t$。无论采用双重稳健 GATE（即 $\E[Y(\eta_0) \mid X \in G_t]$）计算，还是采用该组内模型 $\tau_*$ 的平均 CATE 值（即 $\E[\tau_*(X) \mid X \in G_t]$）计算，分组 $G_t$ 的分组平均处理效应（GATE）都应当相同。
+
+现在可以方便地将后一种方法应用于数据。取一个较小的 $K$（如 $K = 4$），考虑一组不借助测试样本算出的阈值 $q_1 \le \dots \le q_{K+1}$，用以大致近似 CATE 分布 $\mathrm{P}_{\tau_*}$ 的等距分位数（例如，可取模型 $\tau_*$ 在训练样本与评分样本并集上取值的经验分布的经验分位数）。如前一段所述，这些阈值定义了 $K$ 个分组 $G_1, \dots, G_K$。随后，利用测试数据按双重稳健方法估计各组的 GATE，即
+\begin{equation}
+  \hat{\theta}_k^{DR} = \frac{1}{|\{i \in [n] : X_i \in G_k\}|} \sum_{i \in [n] : X_i \in G_k} Y_i(\hat{\eta}), \tag{CML 15.3.8}
+\end{equation}
+其中 $\hat{\eta}$ 既可在测试集上通过交叉拟合估计，也可使用训练样本与评分样本的并集估计。等价地，如第 28.2 节所述，可以将 $Y(\hat{\eta})$ 对分组归属指示函数的独热编码作 OLS 回归，从而同时估计所有这些参数。
+此外，可以直接获得这些估计值的置信区间（例如基于 OLS 的异方差稳健置信区间，或基于独立同分布观测均值标准误的简单公式；此处对应 $|\{i \in [n] : X_i \in G_k\}|$ 个观测 $\{Y_i(\hat{\eta}) : i \in [n], X_i \in G_k\}$ 的均值）。这些置信区间还可用于检验不同分组的平均处理效应是否存在具有统计显著性的差异，即各组在统计上是否分离。
+
+此外，这些估计值还可用于构造 $\ell_1$ 与 $\ell_2$ 平均校准得分的近似对应量。
+对每个分组 $G_k$，我们也可以计算模型 $\tau_*$ 的均值，即
+\begin{equation}
+  \hat{\theta}_k^* = \frac{1}{|\{i \in [n] : X_i \in G_k\}|} \sum_{i \in [n] : X_i \in G_k} \tau_*(X_i). \tag{CML 15.3.9}
+\end{equation}
+
+理想情况下，若模型合理，$\hat{\theta}_k^*$ 应当非常接近 $\hat{\theta}_k^{DR}$。二者之差的平均值可视为 $\tau_*$ 的质量度量，即
+\begin{align}
+  \widetilde{\mathrm{CAL}}_1(\tau_*) &:= \sum_{k=1}^K \bigl|\hat{\theta}_k^{DR} - \hat{\theta}_k^*\bigr| \cdot \frac{|\{i \in [n] : X_i \in G_k\}|}{n}, \tag{CML 15.3.10} \\
+  \widetilde{\mathrm{CAL}}_2(\tau_*) &:= \sum_{k=1}^K \bigl(\hat{\theta}_k^{DR} - \hat{\theta}_k^*\bigr)^2 \cdot \frac{|\{i \in [n] : X_i \in G_k\}|}{n}. \tag{CML 15.3.11}
+\end{align}
+
+上述两式可视为 $\ell_1$ 与 $\ell_2$ 平均校准得分的分箱近似（其中第一个指标由 Dwivedi 等（2020）在随机试验语境下推荐作为校准得分）。
+
+\paragraph{例 15.3.2（401(k) 例子中的校准）} 我们从校准的视角重新考察 401(k) 例子。沿用例 15.3.1 的数据分析流程，按基于 Q-聚合堆叠构造的集成模型 $\tau_*$ 的 CATE 分布四分位数划分分组，并计算各组的双重稳健 GATE。最低组对应预测 CATE 最低的 25\%，次低组对应预测 CATE 的 25\%--50\%，依此类推。在图 29.15 中，横轴展示基于 $\tau_*$ 计算的各组平均 CATE，纵轴展示基于测试集双重稳健代理标签 $Y(\hat{\eta})$ 计算的 GATE 双重稳健估计值及其 5\%--95\% 置信区间。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/sup/M07-401kcal.pdf} % book: Figure 15.15（原书缺图）
+  \caption{401(k) 例子中所选集成模型 $\tau_*$ 的校准检查。测试样本依据 CATE 预测值及其分位数划分为四组（例如，最低组包含 CATE 预测值处于最低 25\% 的样本）。横轴表示基于 $\tau_*$ 计算的各组平均预测 CATE，纵轴表示基于测试集上双重稳健伪结局计算的 GATE。（译注：原书此处缺图，只印出文件名。这里用 R 复现的结果代替：$\tau_*$ 改为因果森林，60\% 训练，40\% 测试，取多次随机划分中 AUTOC 的 $z$ 值居中的一次，竖线为 95\% 置信区间；原书正文写 5\%--95\%，官方代码画的也是 95\%。）}
+\end{figure}
+
+\textbf{通过蒸馏与组间差异解释。} 如果发现最高与最低 CATE 分组的 GATE 存在具有统计显著性的差异，我们还可以尝试解释这两组在特征上的差异。具体做法可以是报告两组协变量的均值，或者构建某种可解释的分类模型来区分这两组。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    & \texttt{group1} & \texttt{group2} & \texttt{group1} $-$ \texttt{group2} \\
+    & 均值 $\pm$ 标准误 & 均值 $\pm$ 标准误 & 均值 $\pm$ 标准误 \\
+    \midrule
+    \texttt{age}     & $40.01 \pm 0.27$ & $42.56 \pm 0.45$ & $-2.56 \pm 0.72$ \\
+    \texttt{inc}     & $26898 \pm 346$  & $65771 \pm 760$  & $-38873 \pm 1106$ \\
+    \texttt{fsize}   & $2.82 \pm 0.04$  & $3.12 \pm 0.07$  & $-0.30 \pm 0.11$ \\
+    \texttt{educ}    & $12.77 \pm 0.07$ & $14.74 \pm 0.11$ & $-1.97 \pm 0.18$ \\
+    \texttt{db}      & $0.24 \pm 0.01$  & $0.37 \pm 0.02$  & $-0.14 \pm 0.03$ \\
+    \texttt{marr}    & $0.52 \pm 0.01$  & $0.84 \pm 0.02$  & $-0.32 \pm 0.03$ \\
+    \texttt{male}    & $0.22 \pm 0.01$  & $0.20 \pm 0.02$  & $0.02 \pm 0.03$ \\
+    \texttt{twoearn} & $0.29 \pm 0.01$  & $0.66 \pm 0.02$  & $-0.37 \pm 0.03$ \\
+    \texttt{pira}    & $0.16 \pm 0.01$  & $0.42 \pm 0.02$  & $-0.26 \pm 0.03$ \\
+    \texttt{nohs}    & $0.16 \pm 0.01$  & $0.02 \pm 0.01$  & $0.13 \pm 0.02$ \\
+    \texttt{hs}      & $0.41 \pm 0.01$  & $0.26 \pm 0.02$  & $0.15 \pm 0.03$ \\
+    \texttt{smcol}   & $0.24 \pm 0.01$  & $0.26 \pm 0.02$  & $-0.02 \pm 0.03$ \\
+    \texttt{col}     & $0.19 \pm 0.01$  & $0.46 \pm 0.02$  & $-0.27 \pm 0.03$ \\
+    \texttt{hown}    & $0.57 \pm 0.01$  & $0.84 \pm 0.02$  & $-0.27 \pm 0.03$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{401(k) 例子中预测 CATE 最高 25\% 组（\texttt{group2}）与其余 75\%（\texttt{group1}）的组间差异。（译注：差值的标准误在原书中是两组标准误之和，应为平方和的平方根，例如 \texttt{age} 为 0.52，不是 0.72。）} % book: Figure 15.16
+\end{figure}
+
+例如，可以利用这两组样本的并集，训练一棵浅层二叉分类树，根据 $X$ 预测样本来自哪一组。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-17.pdf} % book: Figure 15.17
+  \caption{蒸馏图 29.16 所定义 \texttt{group1} 与 \texttt{group2} 主要差异的决策树。}
+\end{figure}
+
+\subsubsection{基于增益曲线的验证}
+
+另一种评判 CATE 模型质量的方式，是检验它能否帮助我们对总体作优先级排序或分层，以决定应当对哪一部分人群施加处理。前面曾研究在恰好处理总体中比例为 $q$ 的人群这一约束下最优策略的价值。（译注：原书这一节有六处交叉引用印作“??”，所引的一节不在原书这一版中。策略的价值和最优策略见本讲义第 30 章。）
+在某种意义上，这一价值的变化幅度及其与 ATE 的差距，度量了利用真实 CATE $\tau_0$ 按 $X$ 实施最优个性化所带来的增益量。我们也可以从 $\tau_*$ 的视角考察同一问题：$\tau_*$ 所带来的增益至多与 $\tau_0$ 相等，增益越高则模型越好。与那里不同（那里 $\tau_0$ 是需要估计并代入最优有约束或无约束策略的多余函数），此处的 $\tau_*$ 是固定且给定的（因为它基于一份独立数据集得到）。特别地，由于我们聚焦于固定的 $\tau_*$，即便 $\tau_0$ 难以学习或其分布存在间断点，这套评估流程依然有效。
+
+设 $\mu(\tau_*, q)$ 为基于非测试数据得到的、模型 $\tau_*$ 所产生 CATE 分布 $\mathrm{P}_{\tau_*}$ 的 $1 - q$ 分位数的估计值。于是，就测试数据而言，分组 $\{X : \tau_*(X) \ge \mu(\tau_*, q)\}$ 是固定的。相应的 GATE 为
+\begin{equation}
+  \mathrm{GATE}(q) := \E\bigl[Y(1) - Y(0) \mid \tau_*(X) \ge \mu(\tau_*, q)\bigr]. \tag{CML 15.3.12}
+\end{equation}
+
+与随机抽取总体中比例为 $q$ 的人群施加处理相比，按 $\tau_*$ 的优先级排序规则所带来的接受处理者平均效应的提升为：
+\begin{equation}
+  \mathrm{TOC}(q) := \mathrm{GATE}(q) - \mathrm{ATE}, \tag{CML 15.3.13}
+\end{equation}
+而总效应的提升为：
+\begin{equation}
+  \mathrm{QINI}(q) := \mathrm{TOC}(q)\,\Pr\bigl(\tau_*(X) \ge \mu(\tau_*, q)\bigr). \tag{CML 15.3.14}
+\end{equation}
+
+对于任意固定的 CATE 模型 $\tau_*$，函数 $\mathrm{TOC}(\tau_*, \cdot)$ 在文献中称为\term{处理工作特征（TOC）曲线}{Treatment Operating Characteristic curve}，函数 $\mathrm{QINI}(\tau_*, \cdot)$ 称为\term{Qini 曲线}{QINI curve}（类比于分类模型中的 Gini 曲线）。\footnote{这些术语主要源于计算机科学领域的增益建模文献，参见 Radcliffe（2007）、Radcliffe 和 Surry（2011）以及 Surry 和 Radcliffe（2011）。}
+
+%%box:toc
+\begin{supfig}{TOC 曲线与 Qini 曲线的读法}
+\supgraphic[0.94]{M07-toc.pdf}
+沿用上图的模拟。左图：预测效应最高的 20\% 人群，平均效应比 ATE 高约 1.1（蓝线）；$q=1$ 时包括所有人，差值必为 0。右图是左图乘以 $q$，表示按模型选择比随机选择同样多的人多得到的总效应（按总人口平均）。蓝线在 $q=0.5$ 附近最高，因为预测效应高于 ATE 的人约占一半。两条曲线下的面积分别为 AUTOC 和 Qini 系数（即 AUQC）；AUTOC 给排在最前面的人更大的权重，适合只有少数人受益的情形。
+
+\textbf{两种定义。}CML 的 Qini 曲线已减去随机选择的部分，首尾都为 0。第 30 章（Wager）的 Qini 曲线是总效应 $q\{\mathrm{TOC}(q)+\mathrm{ATE}\}$，终点为 ATE。阅读论文时应先看曲线的终点。
+\end{supfig}
+%%endbox
+
+这两条曲线还可以解释为个体处理效应 $Y(1) - Y(0)$ 与 CATE 模型 $\tau_*$ 的非线性函数之间的协方差（证明见原书附录 15.B。译注：由 $\mathrm{Cov}(A,\mathbb{I})=\{\E(A\mid\mathbb{I}=1)-\E(A)\}\Pr(\mathbb{I}=1)$ 得到，$\mathbb{I}$ 为入选的指示变量）：
+\begin{align*}
+  \mathrm{TOC}(q) &= \mathrm{Cov}\!\left(Y(1) - Y(0), \frac{1\{\tau_*(X) \ge \mu(\tau_*, q)\}}{\Pr(\tau_*(X) \ge \mu(\tau_*, q))}\right), \\
+  \mathrm{QINI}(q) &= \mathrm{Cov}\bigl(Y(1) - Y(0), 1\{\tau_*(X) \ge \mu(\tau_*, q)\}\bigr).
+\end{align*}
+
+由于每个协方差的第二项仅是 $X$ 的函数，且 $\E[Y(1) - Y(0) \mid X] = \E[Y(\eta_0) \mid X]$，将个体效应替换为双重稳健伪结局即可识别这两个量：
+\begin{align*}
+  \mathrm{TOC}(q) &= \mathrm{Cov}\!\left(Y(\eta_0), \frac{1\{\tau_*(X) \ge \mu(\tau_*, q)\}}{\Pr(\tau_*(X) \ge \mu(\tau_*, q))}\right), \\
+  \mathrm{QINI}(q) &= \mathrm{Cov}\bigl(Y(\eta_0), 1\{\tau_*(X) \ge \mu(\tau_*, q)\}\bigr).
+\end{align*}
+
+\paragraph{曲线下面积（AUC）} 将上述两个量视为目标比例 $q$ 的函数，我们可以计算这两条曲线下的面积作为标量质量度量，以衡量模型 $\tau_*$ 在不同目标处理人群规模下准确瞄准子总体的能力，即
+\begin{align}
+  AUTOC &:= \int_0^1 \mathrm{TOC}(q)\,dq, \tag{CML 15.3.15} \\
+  AUQC &:= \int_0^1 \mathrm{QINI}(q)\,dq. \tag{CML 15.3.16}
+\end{align}
+
+曲线下面积越大，说明该 CATE 模型在处理优先级排序或分层方面的表现越好。
+
+此外，这两个度量也是处理效应异质性的信号。只要其中任意一个在统计上非零，就说明以统计显著性检测到了处理效应异质性。事实上，只要检测到这两条曲线中的任意一条在某个点 $q$ 处以统计显著性位于零之上，同样可以作为处理效应异质性的检验。为此，下文将为基于样本估计的这两条曲线构造置信区间与同时置信带。
+
+\paragraph{注 15.3.1（重复值处理）} 如果我们的 CATE 模型对很大一部分总体输出常数效应，那么分位数估计函数 $\mu(\tau_*, q)$ 就会包含许多平坦区域，此时重复值不可忽略。
+在这种情况下，若希望近似瞄准总体中比例为 $q$ 的人群，则应对所有满足 $\tau_*(X) > \mu(\tau_*, q)$ 的个体确定性地施加处理，而对满足 $\tau_*(X) = \mu(\tau_*, q)$ 的个体以下述概率施加处理：
+\[
+  \frac{q - \Pr(\tau_*(X) > \mu(\tau_*, q))}{\Pr(\tau_*(X) = \mu(\tau_*, q))}.
+\]
+该式分子是在处理所有高于 $\mu(\tau_*, q)$ 的个体后剩余的概率质量（即 $q - \Pr(\tau_*(X) > \mu(\tau_*, q))$），分母是预测 CATE 等于 $\mu(\tau_*, q)$ 的个体组所占的概率质量。随后可利用训练集与评分集估计该量，例如
+\[
+  \lambda = \frac{q - \Pr_n(\tau_*(X) > \mu(\tau_*, q))}{\Pr_n(\tau_*(X) = \mu(\tau_*, q))},
+\]
+并考虑对满足 $\tau_*(X) > \mu(\tau_*, q)$ 的个体确定性地施加处理、对满足 $\tau_*(X) = \mu(\tau_*, q)$ 的个体以概率 $\lambda$ 施加处理的策略。此时，TOC 曲线与 Qini 曲线将呈现略为复杂的形式：
+\begin{gather*}
+  \mathrm{Cov}\!\left(Y(\eta_0), \frac{1\{\tau_*(X) > \mu(\tau_*, q)\} + \lambda 1\{\tau_*(X) = \mu(\tau_*, q)\}}{\Pr(\tau_*(X) > \mu(\tau_*, q)) + \lambda \Pr(\tau_*(X) = \mu(\tau_*, q))}\right), \\
+  \mathrm{Cov}\bigl(Y(\eta_0), 1\{\tau_*(X) > \mu(\tau_*, q)\} + \lambda 1\{\tau_*(X) = \mu(\tau_*, q)\}\bigr).
+\end{gather*}
+
+下文的全部结论与直觉均可直接推广以纳入重复值处理，因此为表述简便，下文省略重复值处理。
+
+\paragraph{估计与推断} 为估计 TOC 曲线与 Qini 曲线，我们采用双重稳健代理结局方法。在不使用测试样本的前提下训练多余模型 $\hat{\eta}$，然后构造 TOC 曲线与 Qini 曲线的估计：
+\begin{align}
+  \widehat{\mathrm{TOC}}(q) &= \mathrm{Cov}_n\!\left(Y(\hat{\eta}), \frac{1\{\tau_*(X) \ge \mu(\tau_*, q)\}}{\hat{\pi}(q)}\right), \tag{CML 15.3.17} \\
+  \widehat{\mathrm{QINI}}(q) &= \mathrm{Cov}_n\bigl(Y(\hat{\eta}), 1\{\tau_*(X) \ge \mu(\tau_*, q)\}\bigr), \tag{CML 15.3.18}
+\end{align}
+其中 $\hat{\pi}(q) = \mathbb{E}_n 1\{\tau_*(X) \ge \mu(\tau_*, q)\}$，并使用了简写记号：
+\[
+  \mathrm{Cov}_n(A, B) = \mathbb{E}_n\bigl[(A - \mathbb{E}_n(A))(B - \mathbb{E}_n(B))\bigr].
+\]
+
+这两个估计都属于可用 Neyman 正交性框架处理的一般估计形式。对每个 $q$，每个估计都可视为如下形式：
+\[
+  \hat{\theta}(q; \nu) = \mathbb{E}_n[\psi(W; \nu)],
+\]
+其中 $\psi$ 为适当定义的函数，$\nu$ 为包含 $\eta$、$\pi$ 与 $\theta_0 = \E[Y(\eta_0)]$ 的多余量向量，且关于所有这些多余量满足 Neyman 正交性。（译注：对 TOC 曲线，$\mathrm{TOC}(q)\ne0$ 时关于 $\pi$ 并不正交，见定理 15.3.1 后的译注。）因此，这些估计是渐近正态（Gaussian）的，多余量的影响可以忽略。此外，即便在许多点上评估这两条曲线，只要所用 $q$ 值的个数不随样本量呈指数级增长，这些估计就是联合正态的，从而可以像第 24.4 节那样构造同时置信带。
+
+\paragraph{定理 15.3.1} 设 $q \in Q := \{q_1, \dots, q_p\}$ 表示一个分位数网格。设 $\alpha = (\alpha_1, \dots, \alpha_p)$ 为第 $\ell$ 个分量为 $\mathrm{TOC}(q_\ell)$ 的 $p$ 维向量，$\hat{\alpha}$ 为相应的估计值 $\widehat{\mathrm{TOC}}(q_\ell)$ 构成的向量。
+记 $\mathbb{I}(q) := 1\{\tau_*(X) \ge \mu(\tau_*, q)\}$，并令
+\[
+  \psi_\ell(W) = (Y(\eta_0) - \theta_0)\left(\frac{\mathbb{I}(q_\ell)}{\pi_0(q_\ell)} - 1\right) - \alpha_\ell,
+\]
+其中 $\theta_0 = \E Y(\eta_0)$，$\pi_0(q) = \E \mathbb{I}(q)$。假设多余函数估计值 $\hat{\eta}$ 在一份独立样本上训练并满足：
+\begin{gather*}
+  \sqrt{n}\,\|H(\hat{\mu}) - H(\mu_0)\|_{L^2}\,\|\hat{g} - g_0\|_{L^2} \approx 0, \\
+  \|H(\hat{\mu}) - H(\mu_0)\|_{L^2} + \|\hat{g} - g_0\|_{L^2} \approx 0.
+\end{gather*}
+只要 $\log(p)^5 / n$ 较小，且估计值满足自适应性质：
+\[
+  \sqrt{\log(p)} \max_{\ell=1}^p \bigl|\sqrt{n}(\hat{\alpha}_\ell - \alpha_\ell) - \sqrt{n}\,\mathbb{E}_n \psi_\ell(W)\bigr| \approx 0,
+\]
+则如下正态近似成立：
+\[
+  \sqrt{n}(\hat{\alpha} - \alpha) \overset{\mathrm{a}}{\sim} N(0, V),
+\]
+其中
+\[
+  V_{\ell k} = \E \psi_\ell(W)\,\psi_k(W).
+\]
+
+类似的定理也适用于 Qini 曲线估计。（译注：上面的 $\psi_\ell$ 把 $\pi_0(q_\ell)$ 当作已知。$\hat\pi(q_\ell)$ 由样本估计时，最后一项应为 $-\alpha_\ell\mathbb{I}(q_\ell)/\pi_0(q_\ell)$，正确的方差减去原书的方差等于 $\alpha_\ell^2\{3\pi_0(q_\ell)-1\}/\pi_0(q_\ell)$：$\pi_0<1/3$ 时原书偏大，$\pi_0>1/3$ 时偏小。协方差和 AUTOC 的方差同样受影响。$\alpha_\ell=0$ 时两者相同，所以检验异质性不受影响；401(k) 例子中正交信号的方差很大，差别可以忽略。Qini 曲线没有这个问题。）
+
+按照第 24 章注 4.4.1 的方法，上述结果可用于为 TOC 曲线在多个分位数 $q$ 处的取值构造同时置信带。考虑如下方差估计：
+\[
+  \hat{V}_{\ell k} = \mathbb{E}_n \hat{\psi}_\ell(W)\hat{\psi}_k(W), \qquad \hat{\psi}_\ell(W) = (Y(\hat{\eta}) - \hat{\theta})\left(\frac{\mathbb{I}(q_\ell)}{\hat{\pi}(q_\ell)} - 1\right) - \hat{\alpha}_\ell,
+\]
+并构造置信水平为 $1-\alpha$ 的置信带：
+\[
+  CR = \times_{\ell=1}^p \bigl[\hat{\alpha}_\ell \pm c\sqrt{\hat{V}_{\ell\ell}/n}\bigr],
+\]
+其中 $c$ 为随机变量 $Z \sim N(0, \hat{D}^{-1/2}\hat{V}\hat{D}^{-1/2})$ 的 $\|Z\|_\infty$ 分布的 $1 - \alpha$ 分位数，$\hat{D} = \operatorname{diag}(\hat{V})$ 是对角元素为 $\hat{V}_{\ell\ell}$、非对角元素为零的矩阵。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-18.pdf} % book: Figure 15.18
+  \caption{401(k) 例子中 Q-聚合集成模型 $\tau_*$ 的 TOC 曲线点估计与一致置信带。}
+\end{figure}
+
+注意到，只要这条曲线上有任意一点带置信度地位于零线之上，就说明 CATE 模型 $\tau_*$ 以统计显著的方式识别出了效应异质性。
+对于这类检验，我们可以计算单侧置信区间，因为我们只关心这些量是否以高置信度大于某个值。利用正态近似，置信水平为 $1-\alpha$ 的单侧置信带可计算为：
+\[
+  CR = \times_{\ell=1}^p \left[\hat{\alpha}_\ell - c\sqrt{\hat{V}_{\ell\ell}/n}, \infty\right),
+\]
+其中 $c$ 为 $\max_\ell Z_\ell$ 分布的 $1 - \alpha$ 分位数，$Z$ 为上文定义的随机向量。（译注：原书用 $\|Z\|_\infty$ 的 $1-\alpha/2$ 分位数；官方代码用它的 $1-2\alpha$ 分位数近似，所得的 $c$ 略小。）
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-19.pdf} % book: Figure 15.19
+  \caption{401(k) 例子中 Q-聚合集成模型 $\tau_*$ 的 TOC 曲线点估计与单侧一致置信带。图题中显示的异质性统计量为置信带下端在所有分位数点上的最大值，是存在处理效应异质性的统计信号。}
+\end{figure}
+
+我们也可以用离散差分近似来计算曲线下面积：
+\begin{equation}
+  \widehat{AUTOC} = \sum_{\ell=1}^{p-1} \widehat{\mathrm{TOC}}(q_\ell)\,(q_{\ell+1} - q_\ell). \tag{CML 15.3.19}
+\end{equation}
+
+注意到，由于这是各 $q_\ell$ 处估计值的线性组合，在定理 15.3.1 的假定下，曲线下面积的估计值将渐近正态，并以如下量为中心：
+\[
+  AUTOC = \sum_{\ell=1}^{p-1} \mathrm{TOC}(q_\ell)\,(q_{\ell+1} - q_\ell),
+\]
+且单侧置信区间可计算为：
+\[
+  AUTOC \in \left[\widehat{AUTOC} - z_{1-\alpha}\sqrt{\hat{V}/n}, \infty\right),
+\]
+其中 $z_{1-\alpha}$ 为标准正态分布的 $1-\alpha$ 分位数，方差估计为：
+\[
+  \hat{V} = \mathbb{E}_n \hat{\psi}(W)^2, \qquad \hat{\psi}(W) = \sum_{\ell=1}^{p-1} \hat{\psi}_\ell(W)\,(q_{\ell+1} - q_\ell).
+\]
+若该置信区间不包含零，就再次检测到了异质性。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{ccc}
+    \toprule
+    AUTOC & 标准误 & 单侧 95\% CI \\
+    \midrule
+    $5228.9137$ & $1471.8731$ & $[2807.8980, \infty)$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{401(k) 例子中 Q-聚合集成模型 $\tau_*$ 的 AUTOC 点估计与单侧置信区间。} % book: Figure 15.20
+\end{figure}
+
+对 Qini 曲线可以开展完全相同的分析：构造双重稳健点估计与单侧同时置信带，并为 AUQC 的离散分位数近似
+\[
+  AUQC = \sum_{\ell=1}^{p-1} \mathrm{QINI}(q_\ell)\,(q_{\ell+1} - q_\ell)
+\]
+构造单侧置信区间。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-21.pdf} % book: Figure 15.21
+  \caption{401(k) 例子中 Q-聚合集成模型 $\tau_*$ 的 Qini 曲线点估计与单侧一致置信带。图题中显示的异质性统计量为置信带下端在所有分位数点上的最大值，是存在处理效应异质性的统计信号。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{ccc}
+    \toprule
+    AUQC & 标准误 & 单侧 95\% CI \\
+    \midrule
+    $1542.4581$ & $385.2292$ & $[908.8125, \infty)$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{401(k) 例子中 Q-聚合集成模型 $\tau_*$ 的 AUQC 点估计与单侧置信区间。} % book: Figure 15.22
+\end{figure}
+
+\paragraph{注 15.3.2（秩加权平均处理效应）} 本节的分析将分位数函数 $\mu(\tau_*, q)$ 视为固定，并基于定向策略 $\pi_q(X) := 1\{\tau_*(X) \ge \mu(\tau_*, q)\}$ 考察增益曲线的一种变体。
+若在总体中部署该策略，我们将 TOC 曲线在 $q$ 处的取值定义为策略 $\pi_q$ 下接受处理人群的平均效应（译注：应再减去 ATE），并对该量作统计推断。
+TOC 曲线的另一种视角是排序视角：在部署时依据预测模型的预测值对总体排序，并恰好处理排在前 $q$ 比例的人群。从这一视角来看，分位数估计的准确性至关重要，应当纳入不确定性估计之中。量化源于分位数 $\mu(\tau_*, q)$ 估计误差的不确定性是一个更为复杂的问题。Yadlowsky 等（2021）的近期研究采取了这一视角，在排序解释下对 TOC 曲线与 Qini 曲线作统计推断，正确计入了 CATE 分布分位数估计中的不确定性，并给出了构造渐近正确置信区间（尽管并非置信带）的方法。
+
+前面提到的那一节研究了个性化策略（尤其是最优策略）的评估。但正如我们在第 28 章讨论了 CATE 的推断却未深入探讨如何用灵活的非参数方法学习 CATE 一样，那里我们并未深入探讨最优策略的学习。
+虽然按本章方法学得的任意 CATE 模型都可用于对处理作优先级排序，但 CATE 模型只是达成目的的手段，而非我们真正关心的对象本身——后者或许可以直接学习。我们首要关心的是一个良好的个性化处理策略 $\pi$，它对变量 $X$ 的任意取值返回一个处理分配 $\pi(X) \in \{0, 1\}$。
+
+注意到，学习良好策略与学习良好 CATE 模型在本质上是不同的统计任务。对于良好的无约束策略，只需学出 CATE $\tau(X) = \E[Y(1) - Y(0) \mid X]$ 是正还是负就足够了。如第 30 章式 (5.3) 所示，最优策略由 CATE 的符号给出：$\pi^*(X) = \mathbf{1}\{\tau_0(X) \ge 0\}$。因此，策略学习更接近于试图预测 CATE 符号的分类问题，而非还要学习 CATE 幅度的回归问题。当然，当 CATE 幅度较大时，预测错符号的代价更大，因此应当赋予不同权重。由此，策略学习更准确地说是带有样本依赖误分类代价的分类问题，在机器学习文献中称为\term{代价敏感分类}{cost-sensitive classification}。
+
+策略相对于不处理的收益定义为 $V(\pi) = \E[\pi(X)\,Y(1) + (1 - \pi(X))\,Y(0)] - \E[Y(0)] = \E[\pi(X)\,Y(\eta_0)]$（第 30 章记作 $\Delta(\pi)$）。关于 $\pi$ 优化 $V(\pi)$ 等价于一个样本加权分类问题：$\pi$ 的目标是匹配 $Y(\eta_0)$ 的符号，样本权重为 $|Y(\eta_0)|$。更形式化地，注意到：
+\[
+  \operatorname{argmax}_\pi V(\pi) = \operatorname{argmax}_\pi \E\bigl[(2\pi(X) - 1)\,Y(\eta_0)\bigr],
+\]
+其中后者可化简为：
+\begin{align*}
+  \E\bigl[(2\pi(X) - 1)\,Y(\eta_0)\bigr] &= \E\bigl[(2\pi(X) - 1)\,\operatorname{sign}(Y(\eta_0))\,|Y(\eta_0)|\bigr] \\
+  &= 2\,\E\bigl[\mathbf{1}\{2\pi(X) - 1 = \operatorname{sign}(Y(\eta_0))\}\,|Y(\eta_0)|\bigr] - \E|Y(\eta_0)|.
+\end{align*}
+
+（译注：最后一项与 $\pi$ 无关，原书漏印系数 2 和这一项。）因此，在分类问题中，我们可以将 $Y(\eta_0)$ 的符号视为样本的“标签”，将 $|Y(\eta_0)|$ 视为样本权重，而中心化处理策略 $2\pi(X) - 1$ 试图预测该标签。
+由此，可以以元学习的方式调用任意机器学习分类方法来求解这一加权分类问题。一种常用做法是使用决策树分类器，因为它能给出可解释且易于可视化的策略。
+
+在有限样本下，我们还需要按前几节所述，使用任意机器学习回归方法以交叉拟合方式构造多余参数 $\eta_0$ 的估计值 $\hat{\eta}$，然后在样本 $\{(X_i, \operatorname{sign}(Y_i(\hat{\eta}))), W_i = |Y_i(\hat{\eta})|\}_{i=1}^n$ 上求解样本加权分类问题。Athey 和 Wager（2021）的结果表明，所得策略 $\hat{\pi}$ 相对于某一策略空间 $\Pi$ 内最优策略的遗憾，即
+\begin{equation}
+  R(\hat{\pi}) = \max_{\pi_* \in \Pi} V(\pi_*) - V(\hat{\pi}), \tag{CML 15.3.20}
+\end{equation}
+继承了双重稳健性，其衰减阶数为
+\[
+  \approx \sqrt{\frac{V_*\,VC(\Pi)}{n}} + \|H(\hat{\mu}) - H(\mu_0)\|_{L^2}\,\|\hat{g} - g_0\|_{L^2},
+\]
+其中 $VC(\Pi)$ 度量策略空间 $\Pi$ 的统计复杂度（例如对于浅层二叉决策树是一个较小的常数），$V_*$ 是一个常数，在许多实际场景中可视为该策略类中最优策略 $\pi_* = \operatorname{argmax}_{\pi \in \Pi} V(\pi)$ 价值方差的某个常数倍，即
+\[
+  V_* \approx \Var(\pi_*(X)\,Y(\eta_0)).
+\]
+关于这一结果的推广与变体，另见 Foster 和 Syrgkanis（2023）以及 Chernozhukov 等（2019）。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-23.pdf} % book: Figure 15.23
+  \caption{（译注：401(k) 例子中用加权分类树学到的策略。）每个结点上显示的详细信息也有助于理解该结点的分组平均处理效应。具体而言，信息 \texttt{samples=N} 给出每个结点的样本量 $N$；信息 \texttt{value=[A, B]} 中，\texttt{A} 是满足 $Y(\hat{\eta}) < 0$ 的样本的 $|Y(\hat{\eta})|$ 之和，类似地，\texttt{B} 是满足 $Y(\hat{\eta}) > 0$ 的样本的 $|Y(\hat{\eta})|$ 之和。因此，要得到每个结点的 GATE，只需计算 \texttt{(B-A)/N}，它对应于 $\frac{1}{N} \sum_{i \in \mathrm{node}} Y_i(\hat{\eta})$，即该结点 GATE 的双重稳健估计值。}
+\end{figure}
+
+\paragraph{注 15.3.3（概率性策略）} 如果允许策略空间输出概率性选择，即 $\pi(X) \in [0, 1]$ 表示接受处理的概率，上述分析同样适用。
+此时，目标函数等价于优化如下形式的加权分类问题：
+\begin{equation}
+  \E\bigl[\Pr_{D \sim \pi}[(2D - 1) = \operatorname{sign}(Y(\eta_0))]\,|Y(\eta_0)|\bigr]. \tag{CML 15.3.21}
+\end{equation}
+
+\paragraph{注 15.3.4（方差惩罚方法）} 将策略优化问题视作加权分类问题并调用分类算法，有一个需要注意的隐患：我们可能会人为偏向方差较大的策略。
+具体而言，假设某个策略 $\pi$ 在 $X$ 的某个区域内以很大概率分配处理，而观测数据在该区域内接受处理的概率很低。此时，由于需要除以观测数据中的倾向评分，该策略的方差非常大。在这种情况下，预期前述遗憾速率中的 $V_*$ 会成为最优策略方差 $\Var(\pi_*(X)\,Y(\eta_0))$ 的极大倍数。为了避免依赖于 $\Pi$ 中任意策略与观测策略之间最坏情况下的重叠比（即 $\sup_{x \in X} \frac{\pi(x)}{\mu_0(x)}$），需要修改所优化的目标函数，对预期方差较大（等价地，与观测数据中所部署策略的重叠较小）的策略施加惩罚。最简单的形式是在经验目标函数中引入显式方差惩罚：
+\begin{equation}
+  \max_{\pi \in \Pi} \mathbb{E}_n\bigl[\pi(X)\,Y(\hat{\eta})\bigr] - \lambda \sqrt{\Var_n\bigl(\pi(X)\,Y(\hat{\eta})\bigr)}, \tag{CML 15.3.22}
+\end{equation}
+其中 $\lambda$ 为超参数；对于具有有界 VC 维的策略空间，$\lambda$ 应设为 $\sqrt{\frac{VC(\Pi)\log(n)}{n}}$ 的某个常数倍。
+
+这种方法的一个局限在于，优化问题不再是简单的分类问题，无法直接调用现成的机器学习分类算法。文献中还提出了若干在计算或统计方面各有优势的方法，例如 Duchi 等（2021）的分布稳健优化（即在与经验分布接近的分布球上优化最坏情况的策略价值）、Jin 等（2022）的悲观原则（即优化策略价值置信区间下界的代理量）以及 Chernozhukov 等（2019）的样本外正则化（即优化在留出样本上同样达到较小误差的策略）。
+这是一个活跃的研究领域，在强化学习方向尤为如此，文献中称之为离线策略学习或离线强化学习。
+更为复杂的问题是如何自适应地收集数据并自适应地实施随机化，从而找到最优策略，文献中称之为在线策略学习或在线强化学习。近期综述参见 Foster 和 Rakhlin（2023）。

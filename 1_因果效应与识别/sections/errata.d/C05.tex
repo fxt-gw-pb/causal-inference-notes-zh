@@ -1,0 +1,5 @@
+% C05 差异说明（位置 & 原书 & 本讲义 & 说明）
+Ding 18.3.2 节 R 代码与表 18.2（原书第 253--254 页） & \texttt{ace.dr = ace.ipw0 + mean((z - pscore) * aug)}；表 18.2 中 $\varepsilon_1 = \varepsilon_0 = 1$ 处为 $-3.01$ & 代码与表照录，加译注与补充图；按公式改正后 $\varepsilon_1 = \varepsilon_0 = 1$ 处为 $-0.02$ & 18.3.1 节的双重稳健公式中增广项前是减号，代码写成了加号；改正后与 Ding 12.3.3 节的 $-0.019$ 一致；表中各数偏低 1.5--6.0，81 格中 14 格符号相反，“参数大于 1 时为负”的结论不变\\
+Ding 18.3.1 节 $\hat{\tau}^{\mathrm{haj}}$（原书第 252 页） & 第二项前有 $n^{-1}$ & 删去 $n^{-1}$ & 两项都是加权和之比，与第一项及 R 代码 \texttt{ace.ipw} 一致\\
+Ding 18.3.1 节双重稳健估计量（原书第 252 页） & $\hat{\tau}^{\mathrm{ht}} = \hat{\tau}^{\mathrm{ht}} - n^{-1}\sum \cdots$ & $\hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{ht}} - n^{-1}\sum \cdots$ & 左端应为 $\hat{\tau}^{\mathrm{dr}}$，下文即如此称呼\\
+Ding 18.3.2.2 节（原书第 253 页） & $\varepsilon_1(X) = \varepsilon_0(X) \in \{1/2, \ldots, 2\}$ & $\varepsilon_1(X),\ \varepsilon_0(X) \in \{1/2, \ldots, 2\}$ & 代码与表 18.2 让两个参数各自取值，构成 $9 \times 9$ 网格\\

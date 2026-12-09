@@ -1,0 +1,10 @@
+% C04 差异说明（位置 & 原书 & 本讲义 & 说明）
+CML 11.1 节（原书第 310 页） & in the previous chapter dedicated to the DAGs & 上一章（译注指出是 CML 第 7 章） & 原书第 10 章讲特征工程，讲 DAG 的是第 7 章\\
+CML 推论 11.2.1 第二条及其后一句（原书第 311 页） & 对 $Y$ 的父节点中非 $D$ 后代者取条件即为有效调整集，且 $\mathsf{p}(y \mid a, z, d) = \mathsf{p}(y \mid z, d)$ & 照译，加译注给出所需条件与两个反例 & 中介变量有 $D$、$Z$ 和其他中介变量之外的父节点时不成立，例如 $D$ 与中介变量有未观测共同原因\\
+CML 推论 11.2.3（原书第 313 页） & the union of the ancestors of $D$ and $Y$ that excludes descendants of $D$ other than $Y$ & $D$ 与 $Y$ 的严格祖先节点的并集，再去掉 $D$ 的后代节点 & 按其后的公式 $\underline{An}_D \cup \underline{An}_Y \setminus Ds_D$ 改；调整集不能含 $Y$\\
+CML 11.3 节（原书第 316 页） & as explained in Chapter ?? & CML 2.2 节 & 交叉引用未解析；处理前协变量在 RCT 中的作用在 2.2 节\\
+CML 11.3 节 M 偏倚（原书第 317、318 页） & adjusting for $Z$ closes the path $D \leftarrow U_1 \to Z \leftarrow U_2 \to Y(d)$；by closing the path & 打开该路径 & $Z$ 是该路径上的对撞节点，调整它打开而不是关闭路径\\
+CML 11.3 节（原书第 320 页） & does not impede us from learning the full direct effect of $D$ on $Y$ & $D$ 对 $Y$ 的完整效应 & 上下文（图 11.9、11.10）讨论的是总效应\\
+Ding 16.3.1 节（原书第 224 页） & $= -abcd$, the product of the coefficients on the path from $Z$ to $Y$ & 路径上各系数乘积的相反数 & 与前式的负号一致\\
+Ding 16.3.2 节（原书第 226 页） & the stronger the association between $X$ and $Z$ is (measured by $a$), the larger the bias of the adjusted estimator is & 照译，加译注 & 调整后的偏倚 $bc/(b^2+1)$ 与 $a$ 无关；随 $a$ 增大的是它相对于未调整估计量的倍数 $1 + a^2/(b^2+1)$\\
+Ding 16.3.3 节（原书第 228 页） & amplifies the bias as shown in Section 16.3.1 & 16.3.2 节 & Z-偏倚在 16.3.2 节\\

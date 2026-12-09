@@ -1,0 +1,450 @@
+% CML 第 11 章（11.3 节与附录 11.A）配套译读
+% 原书范围：PDF 第 323–336 页（印刷页 313–326 页；11.4 Notebooks、11.5 Exercises 及参考文献列表不译，文内编号引用 [3]–[12] 已按 STYLE 第 3 节转为作者-年份格式）
+
+\compsub{CML 11.3}{良性控制变量与不良控制变量的例子}
+
+下面给出实证研究中可能出现的一系列简单 DAG 实例。在每个例子中，当研究目标是估计处理 $D$ 对结局 $Y$ 的平均处理效应时，我们讨论哪些变量适合调整、哪些变量不适合调整（即良性控制变量与不良控制变量）。\footnote{本节内容大量借鉴了 Cinelli、Forney 和 Pearl（2022）的优秀研究论文。}与 CML 6.3 节给出的对撞偏倚例子类似，我们会看到，调整某些已观测变量反而会引入偏倚，使估计出的参数远离所关注的因果效应。在每个例子中，我们用 $Z$ 表示所关注的候选控制变量，用 $U$ 表示未观测变量，并在图中以虚线圆圈标示未观测变量。
+
+我们首先分析一类潜在控制变量；在大多数实证应用中，它们对应于\term{处理前变量}{pre-treatment variables}，即取值在处理分配之前就已确定的变量。实证研究中的常见做法是尽可能多地调整可得的处理前变量，以期使条件可忽略性成立。然而，我们将看到，若不加注意，即使控制处理前变量也可能引入偏倚。与其一律控制全部处理前变量，更好的做法是只调整那些作为处理、结局或两者共同祖先节点的处理前变量。如果研究者认为通过取条件实现识别是可行的，遵循这一做法便是一种稳妥的策略。
+
+随后，我们考察\term{处理后变量}{post-treatment variables}的使用，即取值在处理分配之后才确定的变量。我们将看到，在这类情形下，属于良性控制变量的情况相对很少。在某些情形中，控制处理后变量可能无害，甚至还能提高精度（降低方差）。但这类情形在实证研究中似乎并不常见。因此，作为一条总体原则，当研究目标是估计因果效应时，应避免控制处理后变量。
+
+最后，我们单独讨论处理后但位于结局之前的\term{结局前变量}{pre-outcome variables}，即其取值在所关注结局的取值确定之前便已确定的变量。
+若研究目标是估计处理对结局的直接效应而排除间接效应，则应纳入结局前变量。这类直接效应称为\term{受控直接效应}{controlled direct effect}，以区别于中介分析中出现的其他形式的直接效应。我们将再次看到，即便在这一情形下，也必须注意所取条件的中介变量本身是否受到未观测因素的混杂。
+
+\paragraph{处理前变量或其代理变量}
+
+\noindent\textbf{已观测共同原因或共同原因的代理变量。}\quad 迄今为止讨论过的一类常见良性控制变量，是 $D$ 与 $Y$ 的已观测共同原因 $Z$（CML 图 11.3(a)）。即便共同原因未被观测到，只要拥有一个能够控制通往处理的全部信息流的代理控制变量（完全处理代理；CML 图 11.3(b)），或控制通往结局的全部信息流的代理控制变量（完全结局代理；CML 图 11.3(c)），便已足够。
+控制这样的代理变量同样会阻断后门路径 $D \leftarrow U \to Y$。当然，代理变量阻断后门路径的前提，是该代理变量捕捉了来自未观测混杂因素的\emph{全部}信息流。例如，就处理代理而言，若还存在从未观测变量指向处理的直接路径，那么控制代理变量并不能消除混杂偏倚。在此情形下，我们将在 CML 第 12 章看到，只要附加额外的结构假定，就可以采用与代理控制变量相关的更高级方法。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+    \begin{causaldag}
+      \node[cond] (Z) at (0,0.8) {$Z$};
+      \node (Y) at (1.7,1.6) {$Y$};
+      \node (D) at (1.7,0) {$D$};
+      \draw (Z) -- (Y);
+      \draw (Z) -- (D);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,0.8) {$U$};
+      \node[cond] (Z) at (1.2,0.4) {$Z$};
+      \node (Y) at (2.4,1.6) {$Y$};
+      \node (D) at (2.4,0) {$D$};
+      \draw (U) -- (Y);
+      \draw (U) -- (Z);
+      \draw (Z) -- (D);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,0.8) {$U$};
+      \node[cond] (Z) at (1.2,1.2) {$Z$};
+      \node (Y) at (2.4,1.6) {$Y$};
+      \node (D) at (2.4,0) {$D$};
+      \draw (U) -- (Z);
+      \draw (Z) -- (Y);
+      \draw (U) -- (D);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    \\ \noalign{\vskip 4pt}
+    \textbf{(a)} & \textbf{(b)} & \textbf{(c)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.3}\quad 良性控制变量：\textbf{(a)} 已观测共同原因；\textbf{(b)} 未观测共同原因的完全处理代理控制变量；\textbf{(c)} 未观测共同原因的完全结局代理控制变量。} % book: Figure 11.3
+\end{figure}
+
+\paragraph{例 11.3.1（服用复合维生素对出生缺陷的效应，Hernán 等，2002）}
+假设我们希望估计孕期服用复合维生素 $D$ 对出生缺陷 $Y$ 的效应。可能影响母亲决定是否服用复合维生素的因素之一，是家族既往出生缺陷史（$Z$）；例如参见 Pastuszak 等（1999）。这种既往家族史可能源于未观测的遗传因素 $U$，而 $U$ 对畸形风险 $Y$ 也有直接效应；例如参见 Lie 等（1994）。在此情形下，只要母亲的行为完全由家族病史驱动，家族病史 $Z$ 就构成未观测混杂因素的完全处理代理（如 CML 图 11.3(b) 所示）。因此，在这一情景下控制病史即可消除混杂偏倚。
+
+\noindent\textbf{存在已观测共同原因或未观测共同原因代理变量的受混杂中介变量。}\quad 应当注意，即使共同原因 $Z$ 连接的是处理 $D$ 与从 $D$ 到 $Y$ 路径上的某个中介变量 $M$（CML 图 11.4(a)），混杂同样会发生。在这类情形下，如果不对 $D$ 与 $M$ 的共同原因取条件，就会存在一条开放的后门路径 $D \leftarrow Z \to M \to Y$。此时 $Z$ 是良性控制变量，因为它阻断了这条后门路径。类似地，若 $D$ 与 $M$ 的共同原因 $U$ 未被观测到，但观测到了某个完全处理代理控制变量 $Z$（CML 图 11.4(b)）或某个完全结局代理控制变量 $Z$（CML 图 11.4(c)），则调整该代理变量 $Z$ 便已足够。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+    \begin{causaldag}
+      \node[cond] (Z) at (0,0.75) {$Z$};
+      \node (D) at (1.7,0) {$D$};
+      \node (M) at (1.7,1.5) {$M$};
+      \node (Y) at (1.7,2.9) {$Y$};
+      \draw (D) -- (M);
+      \draw (M) -- (Y);
+      \draw (Z) -- (M);
+      \draw (Z) -- (D);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,0.75) {$U$};
+      \node[cond] (Z) at (1.2,0.375) {$Z$};
+      \node (D) at (2.4,0) {$D$};
+      \node (M) at (2.4,1.5) {$M$};
+      \node (Y) at (2.4,2.9) {$Y$};
+      \draw (D) -- (M);
+      \draw (M) -- (Y);
+      \draw (U) -- (M);
+      \draw (U) -- (Z);
+      \draw (Z) -- (D);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,0.75) {$U$};
+      \node[cond] (Z) at (1.2,1.125) {$Z$};
+      \node (D) at (2.4,0) {$D$};
+      \node (M) at (2.4,1.5) {$M$};
+      \node (Y) at (2.4,2.9) {$Y$};
+      \draw (D) -- (M);
+      \draw (M) -- (Y);
+      \draw (U) -- (Z);
+      \draw (Z) -- (M);
+      \draw (U) -- (D);
+    \end{causaldag}
+    \\ \noalign{\vskip 4pt}
+    \textbf{(a)} & \textbf{(b)} & \textbf{(c)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.4}\quad 良性控制变量：\textbf{(a)} 受混杂中介变量（共同原因已观测）；\textbf{(b)} 受混杂中介变量（未观测共同原因具有已观测的完全处理代理控制变量）；\textbf{(c)} 受混杂中介变量（未观测共同原因具有已观测的完全结局代理控制变量）。} % book: Figure 11.4
+\end{figure}
+
+\noindent\textbf{仅导致处理或仅导致结局的原因。}\quad 如推论 11.2.3 所述，一种保守的实证做法是将 $D$ 与 $Y$ 父节点的并集纳入调整集。（译注：推论 11.2.3 说的是祖先节点的并集。父节点的并集同样可用，前提是去掉 $D$ 的后代：任何一条后门路径的第一个节点都是 $D$ 的父节点，且在该路径上不是对撞节点，调整它就阻断了这条路径。）
+如 CML 2.2 节讨论在随机对照试验（RCT）中纳入处理前协变量时所说明的，纳入结局的父节点变量（CML 图 11.5(a)）可在估计过程中降低方差。相比之下，纳入影响处理 $D$ 但不存在指向结局的因果路径的变量 $Z$（CML 图 11.5(b)）则可能更具争议。纳入这类变量不会引入偏倚，但可能损害精度，因为它们可能会解释掉处理中全部有用的变异，使可用于识别因果效应的变异所剩无几。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\hspace{1.8cm}}c@{}}
+    \begin{causaldag}
+      \node[cond] (Z) at (0,0.8) {$Z$};
+      \node (Y) at (2.2,1.6) {$Y$};
+      \node (D) at (2.2,0) {$D$};
+      \draw (Z) -- (Y);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[cond] (Z) at (0,0.8) {$Z$};
+      \node (Y) at (2.2,1.6) {$Y$};
+      \node (D) at (2.2,0) {$D$};
+      \draw (Z) -- (D);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    \\ \noalign{\vskip 4pt}
+    \textbf{(a)} & \textbf{(b)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.5}\quad 中性控制变量：\textbf{(a)} 仅导致结局的原因，可提高精度、降低方差；\textbf{(b)} 仅导致处理的原因，可降低精度、引入方差。} % book: Figure 11.5
+\end{figure}
+
+更重要的是，当 $D$ 与 $Y$ 存在未观测共同原因时（如 CML 图 11.6 所示），调整仅导致处理的变量 $Z$ 可能加剧来自未观测混杂的偏倚。本质上，由于 $Z$ 与未观测混杂因素 $U$ 没有直接联系，控制 $Z$ 会剔除处理 $D$ 中有助于识别因果效应的外生变异，却留下受混杂的变异。因此，由此得到的效应估计值可能基本上由未观测混杂因素驱动，从而产生严重偏倚。正因如此，应避免控制那些\emph{已知}除了经过处理之外不存在通往结局的因果路径的变量。正如我们将在 CML 第 12 章学习的，这类变量称为\term{工具变量}{instrumental variables}。工具变量可以视为诱发自然实验的变量，即便存在未观测混杂，也能利用它们实现因果识别。不过，要利用工具变量，需要采用另一套识别论证——即工具变量论证——以及相应的估计策略。我们将在 CML 第 12 章与 CML 第 13 章介绍这些\emph{工具变量}方法。关键在于，\emph{不应}在基于调整的识别策略中使用工具变量。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node[cond] (Z) at (0,0) {$Z$};
+    \node (D) at (1.8,0) {$D$};
+    \node (Y) at (3.6,0) {$Y$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (2.7,1.3) {$U$};
+    \draw (Z) -- (D);
+    \draw (D) -- (Y);
+    \draw (U) -- (D);
+    \draw (U) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 11.6}\quad 不良控制变量：调整\emph{工具变量}导致的偏倚放大。仅导致处理的原因（\emph{工具变量}）可能放大未观测混杂偏倚。} % book: Figure 11.6
+\end{figure}
+
+\noindent\textbf{M-偏倚。}\quad CML 图 11.7 中的 DAG 在文献中通常称为 M 结构，它引发了诸多争论；例如参见 Ding 和 Miratrix（2015）以及 Pearl（2015）。假如这类情形不可能出现，那么在试图通过取条件识别因果效应时，控制全部处理前变量这一总体策略就会是一条毫无争议的稳妥实证路径，除了可能因纳入\emph{工具变量}而增大方差外别无害处。然而，这一结构表明，在某些情形下，调整处理前协变量 $Z$ 会导致错误的因果效应，而不调整 $Z$ 反而能够得到正确的因果效应。更好的总体策略是前文各节所强调的做法：如果愿意假定可以通过取条件实现识别，那么应当只调整那些作为处理、结局或两者共同祖先节点的处理前变量。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node[draw,circle,dashed,-,inner sep=2pt] (U1) at (0,0) {$U_1$};
+    \node[draw,circle,dashed,-,inner sep=2pt] (U2) at (0,2.2) {$U_2$};
+    \node[cond] (Z) at (1.1,1.1) {$Z$};
+    \node (D) at (2.2,0) {$D$};
+    \node (Y) at (2.2,2.2) {$Y$};
+    \draw (U1) -- (D);
+    \draw (U1) -- (Z);
+    \draw (U2) -- (Y);
+    \draw (U2) -- (Z);
+    \draw (D) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 11.7}\quad 不良控制变量：M-偏倚。处理前变量在两个不相关的未观测原因之间引入 Heckman 选择偏倚（译注：即对撞偏倚，这里保留原书的人名叫法）。} % book: Figure 11.7
+\end{figure}
+
+更具体地说，在 M 结构图（CML 图 11.7）中，$D$ 与 $Y$ 由两个相互独立的未观测因果因素 $U_1, U_2$ 驱动。变量 $Z$ 是这两个未观测因果因素的共同结局。对 $Z$ 取条件会在 $U_1, U_2$ 之间引入对撞偏倚，使两者成为相关因素。因此，对 $Z$ 取条件可能导致因果效应估计值完全由对撞偏倚在 $U_1$ 与 $U_2$ 之间引入的虚假相关所驱动。用图论语言来说，调整 $Z$ 会打开由 $\operatorname{fix}(D = d)$ 操作生成的 SWIG DAG $\tilde{\mathsf{G}}(d)$ 中的路径 $D \leftarrow U_1 \to Z \leftarrow U_2 \to Y(d)$。
+然而，不对 $Z$ 取条件时，不存在连接 $D$ 与 $Y(d)$ 的开放路径。因此，在这一示例结构中，不调整任何变量所识别出的效应才是正确的因果效应。
+
+\paragraph{例 11.3.2（估计同伴效应中的同质性偏倚）}
+社会科学实证研究中出现 M-偏倚的一个经典例子，是社交网络中同伴效应的估计（Shalizi 和 Thomas，2011；Elwert 和 Winship，2014）。
+具体而言，假设我们想了解公民参与在朋友之间的传播。设所用数据由好友配对组成，令 $D$ 为其中一位朋友在时刻 $t$ 的公民参与水平，$Y$ 为另一位朋友在时刻 $t + 1$ 的公民参与水平。
+注意到在估计这两个变量的相关性时，由于数据仅来自好友配对，我们实际上隐含地对友谊变量 $Z$ 取了条件。受同质性影响，友谊可能由两人各自的未观测内在特征驱动（CML 图 11.7 中的 $U_1$ 与 $U_2$）。
+由于这些特征早在任何友谊形成之前就已确定，假定它们相互独立是合理的。此外，这些定性特征（如利他水平）很可能对每个个体的公民参与产生直接效应。因此，同伴效应的估计可能因 M-偏倚而有偏。
+\mnote{同质性（homophily）指与相似个体交往的倾向，即相似的人倾向于成为朋友。}
+
+最后，注意到 M-偏倚论证对未观测因素 $U_1, U_2$ 的严格独立性十分敏感。在大多数实证应用中，驱动所关注处理与结局的这些未观测因素预期会彼此相关，如 CML 图 11.8(a) 所示。此时，即使不调整 $Z$，算出的效应也会因后门路径 $D \leftarrow U_1 \to U_2 \to Y$ 而存在偏倚。因此，调整 $Z$ 与不调整 $Z$ 都无法给出正确答案。
+
+此外，并不清楚调整 $Z$ 会增强还是减弱 $U_1$ 与 $U_2$ 之间的相关性，从而也不清楚它会加剧还是减轻混杂偏倚。类似地，如果 $Z$ 本身对结局有直接效应（如 CML 图 11.8(b) 所示）、对处理有直接效应，或对两者都有直接效应（如 CML 图 11.8(c) 所示），那么不调整 $Z$ 会相应地打开后门路径 $D \leftarrow U_1 \to Z \to Y$ 和 $D \leftarrow Z \to Y$。（译注：$Z$ 对处理有直接效应时，不调整 $Z$ 还会留下 $D \leftarrow Z \leftarrow U_2 \to Y$。）
+因此，并不清楚通过调整 $Z$ 消除这些开放后门路径所导致的偏倚，是否比打开路径 $D \leftarrow U_1 \to Z \leftarrow U_2 \to Y$ 所带来的额外 M-偏倚更有益。
+Ding 和 Miratrix（2015）以及 Liu 等（2012）的研究认为，在许多现实的数据生成过程中，M-偏倚相比混杂偏倚属于低阶项，因此主张即便可能存在 M-偏倚，也应倾向于调整处理前协变量。Pearl（2015）提出了相反观点，认为不同偏倚的强度在一般情况下各有差异，因而应当结合具体问题，逐案审慎评估各条因果路径的作用强度。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2pt] (U1) at (0,0) {$U_1$};
+      \node[draw,circle,dashed,-,inner sep=2pt] (U2) at (0,2.2) {$U_2$};
+      \node[cond] (Z) at (1.05,1.1) {$Z$};
+      \node (D) at (2.1,0) {$D$};
+      \node (Y) at (2.1,2.2) {$Y$};
+      \draw (U1) -- (U2);
+      \draw (U1) -- (D);
+      \draw (U1) -- (Z);
+      \draw (U2) -- (Y);
+      \draw (U2) -- (Z);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2pt] (U1) at (0,0) {$U_1$};
+      \node[draw,circle,dashed,-,inner sep=2pt] (U2) at (0,2.2) {$U_2$};
+      \node[cond] (Z) at (1.05,1.1) {$Z$};
+      \node (D) at (2.1,0) {$D$};
+      \node (Y) at (2.1,2.2) {$Y$};
+      \draw (U1) -- (D);
+      \draw (U1) -- (Z);
+      \draw (U2) -- (Y);
+      \draw (U2) -- (Z);
+      \draw (Z) -- (Y);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node[draw,circle,dashed,-,inner sep=2pt] (U1) at (0,0) {$U_1$};
+      \node[draw,circle,dashed,-,inner sep=2pt] (U2) at (0,2.2) {$U_2$};
+      \node[cond] (Z) at (1.05,1.1) {$Z$};
+      \node (D) at (2.1,0) {$D$};
+      \node (Y) at (2.1,2.2) {$Y$};
+      \draw (U1) -- (D);
+      \draw (U1) -- (Z);
+      \draw (U2) -- (Y);
+      \draw (U2) -- (Z);
+      \draw (Z) -- (Y);
+      \draw (Z) -- (D);
+      \draw (D) -- (Y);
+    \end{causaldag}
+    \\ \noalign{\vskip 4pt}
+    \textbf{(a)} & \textbf{(b)} & \textbf{(c)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.8}\quad 无控制变量解的情形：\textbf{(a)} 含相关未观测因素的 M-偏倚；\textbf{(b)} 伴混杂的 M-偏倚——处理前变量在两个不相关的未观测原因之间引入 Heckman 选择，且其本身也是混杂因素；\textbf{(c)} 蝴蝶偏倚——伴直接混杂的 M-偏倚。} % book: Figure 11.8
+\end{figure}
+
+\paragraph{处理后变量}
+
+下面转向对处理后变量的调整。本节的核心结论是，显式调整处理后变量几乎总是不妥的做法。更重要的是，这一总体结论意味着研究者应谨慎避免通过观察性分析的构建方式、数据收集过程及变量定义，隐含地调整处理后变量——流行病学中的实例例如参见 Hernán 等（2002）。例如，当使用\emph{已就业}个体的数据估计教育对工资的效应时，我们就在隐含地对“就业”取条件，而“就业”是一个处理后变量，可能导致选择偏倚（译注：这里的选择偏倚指对共同效应取条件造成的偏倚，与 What If 第 8 章同义；Ding 等书有时用“选择偏倚”指组间基线不可比，即 What If 所说的混杂）。
+
+\noindent\textbf{中介。}\quad 处理后变量在识别 $D$ 对 $Y$ 的完整因果效应时导致偏倚的一种常见方式，是它位于从处理指向结局的因果路径上（CML 图 11.9(a)）。在此情形下，沿该路径流动的因果影响受到阻断，我们测得的只是部分效应。应当注意，即便所取条件是中介变量的后代节点（CML 图 11.9(b)），该路径的因果影响也可能部分受阻。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\hspace{1.4cm}}c@{}}
+    \begin{causaldag}
+      \node (D) at (0,0) {$D$};
+      \node[cond] (Z) at (1.7,0) {$Z$};
+      \node (Y) at (3.4,0) {$Y$};
+      \draw (D) -- (Z);
+      \draw (Z) -- (Y);
+      \draw (D) to[bend left=30] (Y);
+      \path (0,-1.5);
+    \end{causaldag}
+    &
+    \begin{causaldag}
+      \node (D) at (0,0) {$D$};
+      \node (M) at (1.7,0) {$M$};
+      \node (Y) at (3.4,0) {$Y$};
+      \node[cond] (Z) at (1.7,-1.5) {$Z$};
+      \draw (D) -- (M);
+      \draw (M) -- (Y);
+      \draw (M) -- (Z);
+      \draw (D) to[bend left=30] (Y);
+    \end{causaldag}
+    \\ \noalign{\vskip 4pt}
+    \textbf{(a)} & \textbf{(b)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.9}\quad 学习 $D$ 对 $Y$ 完整效应时的不良控制变量：\textbf{(a)} 控制中介变量导致的过度控制偏倚；\textbf{(b)} 控制由中介变量导致的结局所引起的过度控制偏倚。} % book: Figure 11.9
+\end{figure}
+
+有趣的是，控制中介变量的祖先节点（CML 图 11.10）并不会妨碍我们学习 $D$ 对 $Y$ 的完整效应。
+在此情形下，经过因果路径 $D \to M \to Y$ 的信息流并未被 $Z$ 阻断。例如，可以在由 $\operatorname{fix}(D = d)$ 生成的 SWIG $\tilde{\mathsf{G}}(d)$ 中方便地检验 d-分离。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (D) at (0,0) {$D$};
+    \node (M) at (1.7,0) {$M$};
+    \node (Y) at (3.4,0) {$Y$};
+    \node[cond] (Z) at (1.7,1.5) {$Z$};
+    \draw (D) -- (M);
+    \draw (M) -- (Y);
+    \draw (Z) -- (M);
+    \draw (D) to[bend left=26] (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 11.10}\quad 中性控制变量：中介变量的原因，有可能提高精度。} % book: Figure 11.10
+\end{figure}
+
+如 CML 图 11.9(a) 所示，当我们控制一个对处理效应起中介作用的处理后变量时，我们只捕捉到了不经由该中介变量、从处理指向结局的直接效应。这种在控制中介变量之后得到的直接效应通常称为\emph{受控直接效应}。识别受控直接效应在许多情况下本身就是有意义的实证问题，此时控制 $Z$ 并无不妥。然而，即便关注的是受控直接效应，也应留意中介变量本身受到未观测因素混杂的情形（如 CML 图 11.11 所示）。在这类设定下，控制中介变量会打开对撞路径 $D \to Z \leftarrow U \to Y$，可能招致严重偏倚，例如在真实直接效应为零时算出非零的直接效应。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (D) at (0,0) {$D$};
+    \node[cond] (Z) at (1.7,0) {$Z$};
+    \node (Y) at (3.4,0) {$Y$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (2.55,1.5) {$U$};
+    \draw (D) -- (Z);
+    \draw (Z) -- (Y);
+    \draw (U) -- (Z);
+    \draw (U) -- (Y);
+    \draw (D) to[bend left=26] (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 11.11}\quad 即便针对\emph{受控直接效应}也是不良控制变量：受混杂中介变量偏倚。} % book: Figure 11.11
+\end{figure}
+
+\noindent\textbf{Heckman 选择偏倚。}\quad 处理后变量导致偏倚的另一种常见方式，是 CML 6.3 节所述的对撞偏倚或 Heckman 选择。在此情形下，对处理后变量取条件会在处理变量与另一变量之间引入虚假相关，从而打开从处理通往结局的新非因果影响路径。例如，CML 图 11.12(a) 对应我们在 CML 例 6.3.2 中介绍的低出生体重悖论。
+类似地，CML 图 11.12(b) 对应（好莱坞）CML 例 6.3.1。最后，CML 图 11.12(c) 出现在我们控制了结局的结局之时，有时研究者甚至并未意识到这一点。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{}}
+    \begin{causaldag}[baseline=(current bounding box.center)]
+      \node (D) at (0,1.2) {$D$};
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,-1.2) {$U$};
+      \node[cond] (Z) at (1.1,0) {$Z$};
+      \node (Y) at (2.9,0) {$Y$};
+      \draw (D) -- (Z);
+      \draw (U) -- (Z);
+      \draw (Z) -- (Y);
+      \draw (D) -- (Y);
+      \draw (U) -- (Y);
+    \end{causaldag}
+    &
+    \begin{causaldag}[baseline=(current bounding box.center)]
+      \node (Y) at (0,0.95) {$Y$};
+      \node (D) at (0,-0.95) {$D$};
+      \node[cond] (Z) at (1.8,0) {$Z$};
+      \draw (D) -- (Y);
+      \draw (Y) -- (Z);
+      \draw (D) -- (Z);
+    \end{causaldag}
+    &
+    \begin{causaldag}[baseline=(current bounding box.center)]
+      \node (D) at (0,0) {$D$};
+      \node (Y) at (1.05,0) {$Y$};
+      \node[cond] (Z) at (2.1,0) {$Z$};
+      \draw (D) -- (Y);
+      \draw (Y) -- (Z);
+    \end{causaldag}
+    \\ \noalign{\vskip 6pt}
+    \textbf{(a)} & \textbf{(b)} & \textbf{(c)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.12}\quad 不良控制变量：\textbf{(a)} 对撞分层偏倚（例如低出生体重“悖论”的例子）；\textbf{(b)} 对撞分层偏倚；\textbf{(c)} 控制所关注结局的结局。} % book: Figure 11.12
+\end{figure}
+
+\paragraph{例 11.3.3（工业增长之谜，Schneider，2020）}
+19 世纪在美英两国开展的一项研究发现，尽管营养质量 $D$ 有所改善，男性身高 $Y$ 却下降了。对该研究结果的一种可能解释是，研究对象为应征入伍者或在押囚犯。应征入伍与入狱服刑这两个变量，都很可能是在结局变量身高实现\emph{之后}才确定的。例如，身材较高的男性在成长过程中或许拥有更多平民生活中的机会，最终没有入伍。在此情形下，仅考察入伍者样本就相当于隐含地控制了所关注结局的结局，从而可能导致营养对身高效应的估计值出现偏倚。
+
+当然，也存在一些边界情形，控制处理后变量 $Z$ 不会导致选择偏倚——例如 CML 图 11.13(a) 与 CML 图 11.13(b)。在这两种情形下，该处理后变量都不是连接 $D$ 与 $Y$ 的路径上的对撞节点。然而，即便在这些情形下，也并不清楚调整 $Z$ 在任何方面能否改进分析，而且调整 $Z$ 还可能损害精度。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{@{}c@{\hspace{1.4cm}}c@{}}
+    \begin{causaldag}[baseline=(current bounding box.center)]
+      \node (D) at (0,0.8) {$D$};
+      \node (Y) at (3.0,0.8) {$Y$};
+      \node[cond] (Z) at (1.5,-0.8) {$Z$};
+      \draw (D) -- (Y);
+      \draw (D) -- (Z);
+    \end{causaldag}
+    &
+    \begin{causaldag}[baseline=(current bounding box.center)]
+      \node (D) at (0,1.55) {$D$};
+      \node[draw,circle,dashed,-,inner sep=2.5pt] (U) at (0,-1.55) {$U$};
+      \node[cond] (Z) at (0.9,0.775) {$Z$};
+      \node (W) at (1.8,0) {$W$};
+      \node (Y) at (3.8,0) {$Y$};
+      \draw (D) -- (Z);
+      \draw (Z) -- (W);
+      \draw (U) -- (W);
+      \draw (D) -- (Y);
+      \draw (U) -- (Y);
+    \end{causaldag}
+    \\ \noalign{\vskip 6pt}
+    \textbf{(a)} & \textbf{(b)}
+  \end{tabular}
+  \caption*{\textbf{CML 图 11.13}\quad 中性控制变量：\textbf{(a)} 与所关注结局无关、由处理导致的结局；\textbf{(b)} 不引入 Heckman 选择、由处理导致的结局。} % book: Figure 11.13
+\end{figure}
+
+% （原书 11.4 Notebooks 与 11.5 Exercises 含 Figure 11.14 按任务范围不译）
+
+\compsub{CML 11.A}{通过实例介绍前门准则}
+
+我们借助前门准则考察 Pearl 示例（CML 图 11.1）中的识别问题。首先注意到，我们可以将所关注的潜在结局 $Y(d)$ 写作 $Y(M(d))$，因为在 SWIG $\tilde{\mathsf{G}}(d)$ 中，
+除经过 $M(d)$ 之外，不存在从 $d$ 到 $Y(d)$ 的其他路径。
+\begin{align*}
+  \E[Y(d)] &= \E[Y(M(d))] \\
+           &= \int \E[Y(M(d)) \mid M(d) = m]\mathrm{P}(M(d) = m)\,dm \\
+           &= \int \E[Y(m) \mid M(d) = m]\mathrm{P}(M(d) = m)\,dm
+\end{align*}
+
+假设我们对 CML 图 7.8 中的 SWIG 图作进一步图手术，
+对变量 $M(d)$ 施加干预，即在由干预 $\operatorname{fix}(D = d)$ 诱导的修改后 SWIG 图上，进一步施加干预 $\operatorname{fix}(M(d) = m)$。这得到如下新的 SWIG：
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (Z2) at (0,2.6) {$Z_2$};
+    \node (X3) at (1.6,2.6) {$X_3$};
+    \node (Ym) at (3.2,2.6) {$Y(m)$};
+    \node (X2) at (1.6,1.3) {$X_2$};
+    \node (Z1) at (0,0) {$Z_1$};
+    \node (X1) at (1.6,0) {$X_1$};
+    \node (D) at (3.2,0) {$D$};
+    \node (d) at (4.95,0) {$d$};
+    \node (Md) at (4.25,1.0) {$M(d)$};
+    \node (m) at (3.75,1.8) {$m$};
+    \draw (Z2) -- (X3);
+    \draw (Z2) -- (X2);
+    \draw (X3) -- (Ym);
+    \draw (X2) -- (Ym);
+    \draw (Z1) -- (X2);
+    \draw (Z1) -- (X1);
+    \draw (X1) -- (D);
+    \draw (X2) -- (D);
+    \draw (d) -- (Md);
+    \draw (m) -- (Ym);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 11.15}\quad 对 CML 图 7.8 中的 SWIG 递归施加 Fix/SWIG 干预 $\operatorname{fix}(M(d) = m)$ 所诱导的 DAG。} % book: Figure 11.15
+\end{figure}
+
+注意到在该 SWIG 中，有 $Y(m) \indep M(d)$。因此，
+\[
+  \E[Y(m) \mid M(d) = m] = \E[Y(m)],
+\]
+由此导出前门公式：
+\[
+  \E[Y(d)] = \int \E[Y(m)]\mathrm{P}(M(d) = m)\,dm
+\]
+
+$\E[Y(m)]$ 这一项是干预 $M$ 时 $Y$ 的平均反事实响应，而 $\mathrm{P}(M(d) = m)$ 是干预 $D$ 时 $M$ 的反事实响应的概率律。这两个干预量均可通过后门调整分别识别。更具体地说，$\E[Y(m)] = \E[\E[Y \mid M = m, D]]$，且 $\mathrm{P}(M(d) = m) = \mathrm{P}(M = m \mid D = d)$。\footnote{见 CML 11.5 节习题 2（本讲义未译习题）。}
+注意到在条件期望函数（CEF）的线性假定下——即 $\E[Y \mid M = m, D] = \alpha m + \beta D + c$ 与 $\E[M \mid D = d] = \gamma d + \delta$——我们得到 $\E[Y(1) - Y(0)] = \alpha\gamma$。\footnote{请将其作为阅读练习自行证明。}因此，平均处理效应 $\alpha\gamma$ 可通过如下方式估计：用 $Y$ 对 $M, D$ 做 OLS 估计 $\alpha$，并用 $M$ 对 $D$ 做 OLS 估计 $\gamma$。
+
+\begin{supderiv}[补充推导：线性情形下前门公式给出 $\alpha\gamma$]
+把两个后门识别式代入前门公式。第一个因子
+\[
+  \E[Y(m)] = \E\bigl[\E[Y \mid M = m, D]\bigr] = \alpha m + \beta\,\E[D] + c ,
+\]
+外层期望对 $D$ 的边际分布取，所以 $D$ 换成了 $\E[D]$，而不是 $D = d$。第二个因子 $\mathrm{P}(M(d) = m) = \mathrm{P}(M = m \mid D = d)$。于是
+\begin{align*}
+  \E[Y(d)] &= \int \bigl(\alpha m + \beta\,\E[D] + c\bigr)\,\mathrm{P}(M = m \mid D = d)\,dm \\
+           &= \alpha\,\E[M \mid D = d] + \beta\,\E[D] + c
+            = \alpha(\gamma d + \delta) + \beta\,\E[D] + c .
+\end{align*}
+令 $d = 1$ 与 $d = 0$ 相减，只剩 $\alpha\gamma$。$\beta$ 不进入结果：在 $Y$ 对 $M, D$ 的回归里，$D$ 的系数吸收的是未观测混杂经 $D$ 传到 $Y$ 的那部分关联，不是因果效应；前门公式只用 $D \to M$ 与 $M \to Y$ 两段，前一段没有后门路径，后一段的后门路径经过 $D$，调整 $D$ 即可阻断。这与线性 SEM 里“效应等于路径系数之积”一致。What If 技术要点 7.4 用二值结局给出了同一公式的另一种写法。
+\end{supderiv}

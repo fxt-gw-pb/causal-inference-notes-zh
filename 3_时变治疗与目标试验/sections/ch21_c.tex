@@ -1,0 +1,111 @@
+\subsection{时变治疗的双重稳健估计量}
+
+第二部分简要提及了结合 IP 加权与 g 公式的双重稳健方法。我们知道，IP 加权要求给定混杂因素 $L$ 时治疗 $A$ 的模型正确，而 g 公式要求给定治疗 $A$ 与混杂因素 $L$ 时结局 $Y$ 的模型正确。双重稳健方法只要求治疗 $A$ 的模型\emph{或}结局 $Y$ 的模型正确。只要这两个模型中至少有一个正确（且不必知道哪一个是正确的），双重稳健估计量就能相合地估计因果效应。细节要点 13.2 介绍了一种双重稳健代入估计量，用于估计固定治疗 $A$ 对结局 $Y$ 的平均因果效应。本节先回顾一种略有不同的固定治疗双重稳健代入估计量，再将其推广至时变治疗。
+\mnote{当混杂因素很多且需要使用非饱和模型时（大多数观察性研究皆如此），双重稳健估计量给了我们两次做对的机会。}
+
+假设在存在许多混杂因素 $L$ 的情形下，我们希望在可交换性、正性与一致性条件下，为固定二分类治疗 $A$ 对二分类结局 $Y$ 的平均因果效应 $\E[Y^{a=1}] - \E[Y^{a=0}]$ 构造双重稳健估计量。我们将如技术要点 13.2 和 13.3 此前讨论的那样，构造 $\E[Y^a]$ 的双重稳健估计量。$\E[Y^{a=1}]$ 与 $\E[Y^{a=0}]$ 各自的双重稳健估计量之差，就是平均因果效应的双重稳健估计量。我们估计 $\E[Y^a]$ 的双重稳健过程将利用关于 $\E[Y \mid A = a, L = l]$ 的结局模型和关于 $\Pr[A = 1 \mid L]$ 的模型所得到的估计值，并将二者恰当结合。该过程包含三个步骤。
+
+第一步是由治疗模型计算预测值 $\widehat{f}(a \mid L) \equiv \widehat{\Pr}[A = a \mid L]$。第二步是对包含 $\hat{W}^a = 1/\widehat{f}(a \mid L)$ 作为协变量的线性 logistic 模型 $b(a, L; \theta)$——例如 $b(a, L; \theta) = \operatorname{expit}(\theta_{a,0} + \theta_{a,1} L + \theta_{a,2} \hat{W}^a)$——\emph{仅限定在 $A = a$ 的个体中}作极大似然拟合，并由此计算预测值 $\widehat{\E}[Y \mid A = a, L] = b(a, L; \widehat{\theta})$。第三步是将 $\E[Y^{a=1}]$ 和 $\E[Y^{a=0}]$ 分别估计为标准化均值 $\widehat{\E}[b(1, L; \widehat{\theta})]$ 和 $\widehat{\E}[b(0, L; \widehat{\theta})]$，其中 $\widehat{\E}$ 表示对所有个体（包括接受治疗与未接受治疗者）求得的样本均值。差值 $\widehat{\E}[b(1, L; \widehat{\theta})] - \widehat{\E}[b(0, L; \widehat{\theta})]$ 是因果效应 $\E[Y^{a=1}] - \E[Y^{a=0}]$ 的双重稳健估计量。也就是说，在可识别性条件下，只要治疗模型正确，或者各结局模型正确，这一估计量就能相合地估计平均因果效应。务必认识到，具有相同 $L$ 取值的接受治疗个体与未接受治疗个体，对应的 $b(1, L; \widehat{\theta}) = \operatorname{expit}(\widehat{\theta}_{1,0} + \widehat{\theta}_{1,1} L + \widehat{\theta}_{1,2}/\widehat{f}(a = 1 \mid L))$ 取值也相同。同样，他们对应的 $b(0, L; \widehat{\theta}) = \operatorname{expit}(\widehat{\theta}_{0,0} + \widehat{\theta}_{0,1} L + \widehat{\theta}_{0,2}/\widehat{f}(a = 0 \mid L))$ 取值也相同。
+
+\begin{supderiv}[补充推导：为什么把权重作为协变量就得到双重稳健]
+以 $a = 1$ 为例，记 $\hat{b}(L) = b(1, L; \widehat{\theta})$。在 $A = 1$ 的个体中按极大似然拟合 $b$ 时，$\hat{W}^1$ 的系数 $\theta_{1,2}$ 的得分方程为
+\begin{align*}
+\sum_i I(A_i = 1)\, \hat{W}^1_i \{Y_i - \hat{b}(L_i)\} &= 0 \tag*{\small （logistic 或线性模型的得分方程）}\\
+\Longrightarrow\quad P_n\Bigl[\hat{b}(L) + \frac{I(A = 1)}{\widehat{f}(1 \mid L)}\{Y - \hat{b}(L)\}\Bigr] &= P_n[\hat{b}(L)] \tag*{\small （左边增广项的样本均值为 0）}
+\end{align*}
+左边是增广 IP 加权估计量，右边是代入估计量，两者在每个样本中都相等。若治疗模型正确，对任意函数 $b$ 有 $\E\bigl[I(A = 1)\{Y - b(L)\}/f(1 \mid L)\bigr] = \E[Y^{a=1}] - \E[b(L)]$，左边相合于 $\E[Y^{a=1}]$；若结局模型正确，增广项的期望为 0，右边相合于 $\E[Y^{a=1}]$。所以估计量只需两个模型之一正确。预测时对所有人都代入 $\hat{W}^1 = 1/\widehat{f}(1 \mid L)$，而不是按各人实际接受的治疗取权重，正是因为要估计的是“人人接受治疗”下的均值。
+\end{supderiv}
+
+下面将这一双重稳健估计量推广到时变治疗的情形，此时我们关心的是比较两种治疗策略 $\bar{a}$ 与 $\bar{a}'$ 下的反事实均值 $\E[Y^{\bar{a}}]$ 和 $\E[Y^{\bar{a}'}]$。针对时变治疗估计 $\E[Y^{\bar{a}}]$ 的双重稳健过程，与针对固定治疗估计 $\E[Y^a]$ 的过程遵循相同的 3 个步骤。不过，如我们将看到的，第二步会略微复杂一些，因为需要拟合\term{序贯回归模型}{sequential regression model}。为简化记号，我们展示如何在“始终治疗”策略——即 $\bar{a} = \bar{1}$，其中 $\bar{1} = \bar{1}_K$ 是由 $K + 1$ 个 $1$ 组成的向量——下求得 $\E[Y^{\bar{a}}]$ 的双重稳健估计量。
+\mnote{这一双重稳健估计量由 Bang 与 Robins（2005）提出，并与一个更早期的估计量（Robins，2000）密切相关。按照后来由 van der Laan 与 Rubin（2006）以及 van der Laan 与 Gruber（2012）引入的命名体系，该估计量是一种\term{目标最小损失估计量}{targeted minimum loss-based estimator}（TMLE），亦称目标极大似然估计量。}
+
+第一步需要合并所有个体与全部时点 $k$，对 $\pi_k(\bar{L}_k) = \Pr[A_k = 1 \mid \bar{A}_{k-1} = \bar{1}_{k-1}, \bar{L}_k]$ 拟合回归模型 $\pi_k(\bar{L}_k; \alpha)$。只有截至时点 $k - 1$ 一直（持续）接受治疗的个体，即满足 $\bar{A}_{k-1} = \bar{1}_{k-1}$ 的个体，才会参与时点 $k$ 的模型拟合。随后，利用该模型给出的预测值 $\pi_k(\bar{L}_k; \widehat{\alpha})$，为截至时点 $m$ 一直接受治疗的个体（$\bar{A}_m = \bar{1}_m$）估计时变 IP 权重 $W^{\bar{A}_m} = \prod_{k=0}^{m} \frac{1}{f(A_k \mid \bar{A}_{k-1}, \bar{L}_k)}$，该权重等于 $W^{\bar{1}_m} = \prod_{k=0}^{m} \frac{1}{\pi_k(\bar{L}_k)}$。也就是说，对于满足 $\bar{A}_K = \bar{1}_K$ 的始终接受治疗个体，我们为每个时点 $m$ 分别赋予不同的权重 $W^{\bar{1}_m}$，而不是像上一节那样只在随访结束时赋予单一权重 $W^{\bar{1}_K}$。例如，若对 $\Pr[A_k = 1 \mid \bar{A}_{k-1} = \bar{1}, \bar{L}_k]$ 拟合参数模型 $\pi_k(\bar{L}_k; \alpha) = \operatorname{expit}(\alpha_{0,k} + \alpha_2 L_k)$，则在表 21.1 包含两个时点（$K = 1$）的例子中，预测值 $\widehat{\Pr}[A_1 = 1 \mid A_0 = 1, \bar{L}_1]$ 和 $\widehat{\Pr}[A_0 = 1 \mid L_0]$ 分别为 $\widehat{\pi}_1 = \operatorname{expit}(\widehat{\alpha}_{0,1} + \widehat{\alpha}_2 L_1)$ 和 $\widehat{\pi}_0 = \operatorname{expit}(\widehat{\alpha}_{0,0} + \widehat{\alpha}_2 L_0)$（因为 $A_{-1} \equiv 0$）。此处用 $\widehat{\pi}_k$ 简记 $\pi_k(\bar{L}_k; \widehat{\alpha})$。接着，为截至时点 $m$ 一直接受治疗的个体计算时变 IP 权重估计值 $\hat{W}^{\bar{1}_m} = \prod_{k=0}^{m} \frac{1}{\widehat{\pi}_k}$。第 1 步至此结束。
+
+第二步需要在每个时点 $m$ 上分别拟合一个结局模型 $b_m(\bar{L}_m; \beta_m)$，从最后一个时点 $K$ 开始，到 $m = 0$ 结束。时点 $m$ 的回归模型仅对截至时点 $m$ 一直接受治疗的个体拟合，并将 $\hat{W}^{\bar{1}_m} = \hat{W}^{\bar{A}_m}$ 作为协变量纳入。时点 $K$ 的模型以 $Y$ 为因变量。对于 $m < K$，时点 $m$ 的模型以时点 $m + 1$ 模型拟合得到的预测结局为因变量，即 $\widehat{B}_{m+1} = b_{m+1}(\bar{L}_{m+1}; \widehat{\beta}_{m+1})$。得到预测值 $\widehat{B}_0 = b_0(\bar{L}_0; \widehat{\beta}_0)$ 后，第 2 步即完成。
+\mnote{对于二分类 $Y$，可以拟合 logistic 模型 $b_m(\bar{L}_m; \beta_m) = \operatorname{expit}[\gamma_m X_m + \varsigma_m \hat{W}^{\bar{1}_m}]$，其中 $X_m$ 是协变量 $\bar{L}_m$ 的向量函数，且 $\beta_m = (\gamma_m, \varsigma_m)$。尽管 $\widehat{B}_K$ 不是整数，但它必然落在 $[0, 1]$ 内，因而可以作为 logistic 模型中的结局变量。对于连续 $Y$，可以拟合线性回归模型 $\gamma_m X_m + \varsigma_m \hat{W}^{\bar{1}_m}$。}
+
+在第 3 步，我们以所有个体 $\widehat{B}_0$ 的样本均值计算得到估计值 $\widehat{\E}[Y^{\bar{a}=\bar{1}}]$。如果（i）结局模型 $b_m(\bar{L}_m; \beta_m)$ 对所有 $m$ 均设定正确，或者（ii）治疗模型 $\pi_k(\bar{L}_k; \alpha)$ 对所有 $k$ 均设定正确，那么 $\widehat{\E}[Y^{\bar{a}=\bar{1}}]$ 就是 $\E[Y^{\bar{a}=\bar{1}}]$ 的（渐近）无偏估计量。在这种情况下，称 $\widehat{\E}[Y^{\bar{a}=\bar{1}}]$ 是双重稳健的。然而，$\widehat{\E}[Y^{\bar{a}=\bar{1}}]$ 实际上是多重稳健的：只要对 $\{0, 1, \dots, K - 1\}$ 中的任一 $m$，治疗模型在时点 $0$ 至 $m$ 正确，且结局模型在时点 $m + 1$ 至 $K$ 正确，它同样是 $\E[Y^{\bar{a}=\bar{1}}]$ 的（渐近）无偏估计量。我们将该估计量的这一性质称为\term{$K + 2$ 重稳健性}{$K + 2$ robustness}。在技术要点 21.4 和 21.5 中，我们解释这些稳健性质为何成立，并说明存在比 $\widehat{\E}[Y^{\bar{a}=\bar{1}}]$ 具有更强稳健性质的估计量。事实上，我们会给出一个 $2^{K+1}$ 重稳健的 $\E[Y^{\bar{a}=\bar{1}}]$ 估计量。
+\mnote{Molina 等（2017）指出，这一估计量实际上是 $K + 2$ 重稳健的。Rotnitzky 等（2017）研究了当使用非参数估计量与机器学习估计量估计治疗回归函数和结局回归函数时，该估计量及其他多重稳健估计量的渐近偏倚。}
+
+\begin{techpoint}{21.4}{$K + 2$ 重稳健的增广 IP 加权估计量}
+我们考虑 $K = 1$ 的情形，因为这一论证可推广到任意 $K$。g 公式 $\psi$ 的 ICE 代入估计量为 $\widehat{\psi}_{gfor} = P_n[\widehat{b}_0(L_0)]$，其中 $P_n$ 表示样本均值，$\widehat{b}_0(L_0) = \widehat{\E}[\widehat{b}_1(L_0, L_1) \mid A_0 = 1, L_0]$，且 $\widehat{b}_1(L_0, L_1) = \widehat{\E}[Y \mid L_0, A_0 = 1, L_1, A_1 = 1]$。$\psi$ 的 IP 加权估计量 $\widehat{\psi}_{IPW}$ 为 $P_n[A_0 A_1 Y / (\widehat{\pi}_0 \widehat{\pi}_1)]$，其中 $\widehat{\pi}_0$ 和 $\widehat{\pi}_1$ 分别是 $\pi_0 = \Pr(A_0 = 1 \mid L_0)$ 和 $\pi_1 = \Pr(A_1 = 1 \mid L_0, L_1, A_0 = 1)$ 的估计值。Robins 等（1994）导出了 $\psi$ 的一种增广 IP 加权估计量 $\widehat{\psi}_{TR} = P_n[\widehat{U}_{TR}]$，其中
+\[
+  \widehat{U}_{TR} = A_0 A_1 Y / (\widehat{\pi}_0 \widehat{\pi}_1) - \frac{A_0}{\widehat{\pi}_0}\left\{\frac{A_1}{\widehat{\pi}_1} - 1\right\}\widehat{b}_1(L_0, L_1) - \left\{\frac{A_0}{\widehat{\pi}_0} - 1\right\}\widehat{b}_0(L_0)
+\]
+
+下面证明 $\widehat{\psi}_{TR}$ 是三重（即 $K + 2$ 重）稳健的。第一，如果 $\widehat{\pi}_0$ 和 $\widehat{\pi}_1$ 相合，则 $\widehat{\psi}_{TR}$ 对 $\psi$ 相合（单重稳健），因为此时 $\widehat{U}_{TR}$ 中后 2 项的样本均值对 $0$ 相合，而第一项的样本均值恰好是 $\widehat{\psi}_{IPW}$。第二，$\widehat{\psi}_{TR}$ 是双重稳健的，因为当 $\widehat{\E}[Y \mid L_0, A_0 = 1, L_1, A_1 = 1]$ 和 $\widehat{\E}[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 分别对 $\E(Y \mid L_0, A_0 = 1, L_1, A_1 = 1)$ 和 $\E[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 相合时，$\widehat{\psi}_{TR}$ 是相合的。这里，$\widehat{\E}[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 对真实的 $b_1(L_0, L_1)$ 应用了同一回归算法——即此前应用于 $\widehat{b}_1(L_0, L_1)$ 以求得 $\widehat{b}_0(L_0)$ 的算法。为说明这一点，将各项整理为 $\widehat{U}_{TR} = \widehat{b}_0(L_0) + \frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}(Y - \widehat{b}_1(L_0, L_1)) + \frac{A_0}{\widehat{\pi}_0}(\widehat{b}_1(L_0, L_1) - \widehat{b}_0(L_0))$。后 2 项的样本均值对 $0$ 相合，而第一项的样本均值是 $\widehat{\psi}_{gfor}$。第三，$\widehat{\psi}_{TR}$ 是三重稳健的，因为当 $\widehat{b}_1(L_0, L_1)$ 和 $\widehat{\pi}_0$ 均相合时，它是相合的（Molina 等，2017）。这是因为 $\widehat{U}_{TR}$ 可以改写为 $A_0 \widehat{b}_1(L_0, L_1)/\widehat{\pi}_0 + \frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}(Y - \widehat{b}_1(L_0, L_1)) - \left(\frac{A_0}{\widehat{\pi}_0} - 1\right)\widehat{b}_0(L_0)$。因此，后 2 项的样本均值收敛于 0，第一项的样本均值收敛于 $\E[b_0(L_0)]$。不过，当仅有 $\widehat{\pi}_1$ 和 $\widehat{\E}[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 相合时，它并不相合。
+
+通过改进估计量 $\widehat{\psi}_{TR}$，可以构造出一个四重（即 $2^{K+1}$ 重）稳健的估计量 $\widehat{\psi}_{QR}$，使得在仅有 $\widehat{\pi}_1$ 和 $\widehat{\E}[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 相合时它仍然相合（Tchetgen Tchetgen，2009）。令
+\[
+  \widetilde{b}_0(L_0) = \widehat{\E}\left[\frac{A_1 Y}{\widehat{\pi}_1} - \left(\frac{A_1}{\widehat{\pi}_1} - 1\right)\widehat{b}_1(L_0, L_1) \mid A_0 = 1, L_0\right]
+\]
+则 $\widehat{\psi}_{QR} = P_n[\widehat{U}_{QR}]$，其中 $\widehat{U}_{QR}$ 与 $\widehat{U}_{TR}$ 相同，只是将其中的 $\widehat{b}_0(L_0)$ 替换为 $\widetilde{b}_0(L_0)$。$\widetilde{b}_0(L_0)$ 相比 $\widehat{b}_0(L_0)$ 的优势在于，$\widetilde{b}_0(L_0)$ 本身具有双重稳健性：只要 $\widehat{\E}[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 对 $b_0(L_0)$ 相合，并且 $\widehat{\pi}_1$ 或 $\widehat{b}_1(L_0, L_1) = \widehat{\E}[Y \mid L_0, A_0 = 1, L_1, A_1 = 1]$ 两者之一相合，$\widetilde{b}_0(L_0)$ 就对 $b_0(L_0) = \E[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 相合；由此推知 $\widehat{\psi}_{QR}$ 是四重稳健的。
+\end{techpoint}
+\begin{supnote}[补充理解：$K = 1$ 时哪些模型组合足够]
+两个时点共有四个模型：治疗模型 $\pi_0$、$\pi_1$，结局模型 $b_1$、$b_0$（$b_0$ 是对 $b_1$ 再作一次回归）。按技术要点 21.4，下面四种“正确的组合”中，$\widehat{\psi}_{TR}$（即正文的估计量）覆盖前三种，$\widehat{\psi}_{QR}$ 覆盖全部四种：
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+正确的模型 & $\widehat{\psi}_{TR}$ & $\widehat{\psi}_{QR}$\\
+\midrule
+$\pi_0$、$\pi_1$（全部治疗模型） & 相合 & 相合\\
+$b_1$、$b_0$（全部结局模型） & 相合 & 相合\\
+$\pi_0$、$b_1$（前段治疗模型、后段结局模型） & 相合 & 相合\\
+$\pi_1$、$b_0$（前段结局模型、后段治疗模型） & 不一定 & 相合\\
+\bottomrule
+\end{tabular}
+\end{center}
+前三种就是 $K + 2 = 3$ 重稳健：在某个时点之前用治疗模型、之后用结局模型，切点可以取在时点 0 之前、0 与 1 之间、1 之后。第四种是反过来的切法，需要 $\widetilde{b}_0$ 自身的双重稳健性才能覆盖。
+\end{supnote}
+
+\begin{techpoint}{21.5}{$K + 2$ 重稳健的代入估计量}
+技术要点 21.4 中估计量 $\widehat{\psi}_{TR}$ 的一个潜在缺陷在于，对于二分类 $Y$，$\widehat{\psi}_{TR}$ 在给定样本中可能落在 $\psi$ 的支集 $[0, 1]$ 之外。相比之下，$\widehat{\psi}_{gfor} = P_n[\widehat{b}_0(L_0)]$ 是 $\psi$ 的代入估计量，若使用（参数或非参数）logistic 回归模型估计 $\E[Y \mid L_0, A_0 = 1, L_1, A_1 = 1]$ 和 $b_0(L_0) = \E[b_1(L_0, L_1) \mid A_0 = 1, L_0]$，它总落在 $[0, 1]$ 内。如果对于
+\[
+  \widehat{U}_{TR} = \widehat{b}_0(L_0) + \frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}(Y - \widehat{b}_1(L_0, L_1)) + \frac{A_0}{\widehat{\pi}_0}(\widehat{b}_1(L_0, L_1) - \widehat{b}_0(L_0))
+\]
+能够保证在每个样本中 $P_n\left[\frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}(Y - \widehat{b}_1(L_0, L_1))\right]$ 和 $P_n\left[\frac{A_0}{\widehat{\pi}_0}(\widehat{b}_1(L_0, L_1) - \widehat{b}_0(L_0))\right]$ 均为零，就可以得到同样三重稳健的代入估计量 $\widehat{\psi}_{TR,plug} = P_n[\widehat{b}_0(L_0)]$。例如，要实现 $P_n\left[\frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}(Y - \widehat{b}_1(L_0, L_1))\right] = 0$，可以在关于 $b_1(L_0, L_1) = \E[Y \mid L_0, A_0 = 1, L_1, A_1 = 1]$ 的线性 logistic 模型中加入单变量项 $\theta_1\left\{\frac{A_0 A_1}{\widehat{\pi}_0 \widehat{\pi}_1}\right\}$，以 $Y$ 为因变量，对 $A_0 = A_1 = 1$ 的个体用极大似然法拟合。接着，要实现 $P_n\left[\frac{A_0}{\widehat{\pi}_0}(\widehat{b}_1(L_0, L_1) - \widehat{b}_0(L_0))\right] = 0$，可以在关于 $b_0(L_0) \equiv \E[b_1(L_0, L_1) \mid A_0 = 1, L_0]$ 的 logistic 模型中加入项 $\theta_0 \frac{A_0}{\widehat{\pi}_0}$，以 $\widehat{b}_1(L_0, L_1)$ 为因变量，对 $A_0 = 1$ 的个体通过最大化 logistic 似然拟合。正文给出的估计量 $\widehat{\E}[Y^{\bar{a}=\bar{1}}]$ 即为 $\widehat{\psi}_{TR,plug}$ 的一个实例。
+\end{techpoint}
+
+要估计“从不治疗”策略下的反事实均值 $\E[Y^{\bar{a}=\bar{0}}]$，只需用 $\bar{a} = \bar{0}$ 重复上述步骤，其中 $\bar{0} = \bar{0}_K$ 是由 $K + 1$ 个 $0$ 组成的向量。在两种策略下分别估计得到的均值之差，就是平均因果效应 $\E[Y^{\bar{a}=\bar{1}}] - \E[Y^{\bar{a}=\bar{0}}]$ 的多重稳健估计量。
+
+这里介绍的多重稳健估计量只能用于估计静态治疗策略 $\bar{a}$ 下的反事实均值 $\E[Y^{\bar{a}}]$。技术要点 21.6 介绍了一种适用于治疗策略 $g$ 下反事实均值 $\E[Y^g]$ 的多重稳健估计量，其中策略 $g$ 既可以是静态的也可以是动态的，既可以是确定性的也可以是随机的。该估计量有时称为目标最小损失估计量（TMLE）。
+
+历史上，由于计算限制和缺乏易于使用的软件，多重稳健估计量的实际应用一直受到阻碍，在基于危险率的生存分析中尤为如此。我们预计，在不久的将来会有相应软件问世，在研究复杂治疗策略对失效时间结局的效应时，这类多重稳健估计量（采用机器学习与样本拆分拟合）将会更加常见。关于 g 公式的不同表示形式及其与上述估计量的联系，参见细节要点 21.2。
+
+\begin{rcheck}[R 复现：几种 g 方法与真值]
+\begin{RCode}[code/S21\_gmethods.R（运行结果，第 2 部分）]
+共用模拟数据（50000 人 × 5 个时段）：“始终用药”与“从不用药”下 Y 的均值
+遵从“始终用药” 7286 人，遵从“从不用药” 10085 人
+                  always  never    差
+真值              25.266 16.165 9.101
+未调整            22.588 19.758 2.830
+参数g公式         25.279 15.988 9.291
+ICE               25.238 16.125 9.113
+IP加权            25.268 16.217 9.051
+双稳健            25.245 16.133 9.113
+IP加权_治疗模型错 22.554 19.922 2.631
+ICE_结局模型错    22.989 18.727 4.262
+双稳健_治疗模型错 25.238 16.125 9.113
+双稳健_结局模型错 25.274 16.010 9.264
+双稳健_两者都错   22.989 18.727 4.262
+自然过程检查：观测均值 20.576，参数 g 公式（自然过程）20.576
+\end{RCode}
+本卷共用模拟数据（治疗有效，连续结局，无失访）。治疗模型在每个时点按数据生成机制设定；ICE 和双稳健估计在每一步对全部 $L$ 历史和 $V$ 作线性回归；参数 g 公式对 $L_k$ 用 logistic 模型、对 $Y$ 用线性模型，再作蒙特卡罗模拟。“治疗模型错”指漏掉 $L_k$，“结局模型错”指每步只用当期 $L$。几点观察：
+\begin{itemize}
+  \item 四种 g 方法都接近真值 9.10，未调整的比较只有 2.83。
+  \item 双稳健估计在只有一个模型错时仍接近真值，两个都错时与错设的 ICE 一样偏。
+  \item 治疗模型漏掉 $L_k$ 时，权重只依赖二分的 $V$，作为结局模型的协变量不提供新信息，所以“双稳健：治疗模型错”与 ICE 完全相同。
+  \item 参数 g 公式按自然过程模拟的 $Y$ 均值与观测均值一致，但它对“从不用药”的估计仍偏低 0.18：自然过程检查通过并不保证模型正确。
+\end{itemize}
+\end{rcheck}
+
+\begin{supfig}{同一份数据，各种 g 方法的估计}
+\begin{center}
+\includegraphics[width=0.92\linewidth]{figures/sup/S21-estimates.pdf}
+\end{center}
+上框表中“差”一列的图示，虚线为真值。（图由 \texttt{code/supfig\_S21.py} 绘制）
+\end{supfig}
+
+\begin{supnote}[补充理解：与其他部分的联系]
+固定治疗的双重稳健估计见卷二第 13 章细节要点 13.2；配套译读 Ding 第 12 章给出了增广 IP 加权估计量的推导和方差。本节的“加权作协变量、再求标准化均值”与第 12 章边际结构模型的估计方程同属一类：都是让某个得分方程在样本中恰好成立。
+\end{supnote}

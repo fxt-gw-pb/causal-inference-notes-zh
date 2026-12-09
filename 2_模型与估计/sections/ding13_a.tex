@@ -1,0 +1,351 @@
+% Ding 第 13 章（13.1–13.4 节）配套译读
+% 原书范围：PDF 第 207–214 页（印刷页 181–188 页，至 13.5 Homework Problems 之前）
+\compstart{Ding 第 13 章}{处理组平均因果效应与其他估计目标}{The Average Causal Effect on the Treated Units and Other Estimands}
+
+\begin{supnote}[导读]
+\textbf{为什么读这两章。} 第 15 章正文指出，倾向评分匹配估计的效应对应哪些人并不清楚（15.4 节和细节要点 15.2）。Ding 第 13 章说明，除了全部研究对象中的平均因果效应，还可以明确地以接受处理者、未接受处理者或“重叠总体”为目标，并给出相应的权重。Ding 第 15 章介绍匹配估计量，包括 What If 没有展开的偏倚校正和方差估计。
+
+\textbf{与主线的对应。}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+内容 & What If & Ding\\
+\midrule
+接受处理者中的效应 & $\E[Y^{a=1}-Y^{a=0}\mid A=1]$（技术要点 4.1） & $\tau_T$，常称 ATT\\
+未接受处理者中的效应 & $\E[Y^{a=1}-Y^{a=0}\mid A=0]$ & $\tau_C$，常称 ATC\\
+全体中的效应 & $\E[Y^{a=1}-Y^{a=0}]$ & $\tau$，常称 ATE\\
+重叠总体中的效应 & 没有介绍 & $\tau_O$，常称 ATO\\
+处理的比值 & 没有专门的记号 & $o(X)=e(X)/\{1-e(X)\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{怎样读。} 第 13 章的核心是 13.4 节末尾的表，它把四种目标总体的权重放在一起。第 15 章可以先读 15.1、15.2 节的思路和 15.5 节的实例，15.3、15.4 节的公式第一遍可以略读，只需记住匹配估计量可以看作一种加权估计量（命题 15.2）。
+\end{supnote}
+
+Ding 第 10--12 章重点讨论了在可忽略性与重叠性假定下，平均因果效应 $\tau = \E\{Y(1) - Y(0)\}$ 的识别与估计。从概念上讲，这一讨论可以自然推广到处理组与对照组的平均因果效应：
+\begin{align*}
+  \tau_{\mathrm{T}} &= \E\{Y(1) - Y(0) \mid Z = 1\}, \\
+  \tau_{\mathrm{C}} &= \E\{Y(1) - Y(0) \mid Z = 0\}.
+\end{align*}
+若 $\tau_{\mathrm{T}}$ 和 $\tau_{\mathrm{C}}$ 与 $\tau$ 不同，则平均因果效应在处理组与对照组之间存在异质性。究竟应当估计 $\tau_{\mathrm{T}}$、$\tau_{\mathrm{C}}$ 还是 $\tau$，取决于所关注的实际问题。
+
+由于对称性，本章聚焦于 $\tau_{\mathrm{T}}$。13.4 节还将讨论向其他估计目标的推广。
+
+\compsub{Ding 13.1}{$\tau_{\mathrm{T}}$ 的非参数识别}
+
+处理组平均因果效应等于
+\[
+  \tau_{\mathrm{T}} = \E(Y \mid Z = 1) - \E\{Y(0) \mid Z = 1\},
+\]
+其中第一项 $\E(Y \mid Z = 1)$ 可直接由数据识别，第二项 $\E\{Y(0) \mid Z = 1\}$ 是反事实量。识别第二项的关键在于如下可忽略性与重叠性假定。
+
+\paragraph{假定 13.1}
+$Z \indep Y(0) \mid X$ 且 $e(X) < 1$。
+
+由于关键在于识别 $\E\{Y(0) \mid Z = 1\}$，因此只需“单侧”可忽略性与重叠性假定。在假定 13.1 下，可得 $\tau_{\mathrm{T}}$ 的如下识别结果。
+
+\paragraph{定理 13.1}
+在假定 13.1 下，有
+\begin{align*}
+  \E\{Y(0) \mid Z = 1\} &= \E\{\E(Y \mid Z = 0, X) \mid Z = 1\} \\
+  &= \int \E(Y \mid Z = 0, X = x) f(x \mid Z = 1)\,\mathrm{d}x.
+\end{align*}
+
+由定理 13.1，反事实均值 $\E\{Y(0) \mid Z = 1\}$ 等于对照组观测结局的条件均值在处理组协变量分布上的平均。由此可得，$\tau_{\mathrm{T}}$ 非参数识别为
+\begin{equation}
+  \tau_{\mathrm{T}} = \E(Y \mid Z = 1) - \E\{\E(Y \mid Z = 0, X) \mid Z = 1\} \tag{Ding 13.1}
+\end{equation}
+
+\paragraph{定理 13.1 的证明}
+有
+\begin{align*}
+  \E\{Y(0) \mid Z = 1\} &= \E[\E\{Y(0) \mid Z = 1, X\} \mid Z = 1] \\
+  &= \E[\E\{Y(0) \mid Z = 0, X\} \mid Z = 1] \\
+  &= \E\{\E(Y \mid Z = 0, X) \mid Z = 1\} \\
+  &= \int \E(Y \mid Z = 0, X = x) f(x \mid Z = 1)\,\mathrm{d}x.
+\end{align*}
+证毕。
+
+当 $X$ 为离散变量时，定理 13.1 中的识别公式简化为
+\[
+  \E\{Y(0) \mid Z = 1\} = \sum_{k=1}^{K} \E(Y \mid Z = 0, X = k)\Pr(X = k \mid Z = 1),
+\]
+由此导出 $\tau_{\mathrm{T}}$ 的如下分层估计量：
+\[
+  \hat{\tau}_{\mathrm{T}} = \hat{\bar{Y}}(1) - \sum_{k=1}^{K} \hat{\pi}_{[k]|1} \hat{\bar{Y}}_{[k]}(0),
+\]
+其中 $\hat{\pi}_{[k]|1} = n_{[k]1} / n_1$ 是处理组中 $X$ 取第 $k$ 类的比例。
+
+当 $X$ 为连续变量时，需要利用对照组个体对 $\E(Y \mid Z = 0, X)$ 拟合结局模型。若对照潜在结局的拟合值为 $\hat{\mu}_0(X_i)$，则结局回归估计量为
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{reg}} = \hat{\bar{Y}}(1) - n_1^{-1} \sum_{i=1}^{n} Z_i \hat{\mu}_0(X_i) = n_1^{-1} \sum_{i=1}^{n} Z_i \{Y_i - \hat{\mu}_0(X_i)\}.
+\]
+
+\paragraph{例 13.1}
+若对所有个体设定线性模型
+\[
+  \E(Y \mid Z, X) = \beta_0 + \beta_z Z + \beta_x^{\mathsf{T}} X,
+\]
+则
+\begin{align*}
+  \tau_{\mathrm{T}} &= \E\{\E(Y \mid Z = 1, X) - \E(Y \mid Z = 0, X) \mid Z = 1\} \\
+  &= \beta_z.
+\end{align*}
+用 OLS 拟合得到 $(\hat{\beta}_0, \hat{\beta}_z, \hat{\beta}_x)$ 后，可用 $\hat{\beta}_z$ 估计 $\tau_{\mathrm{T}}$。Ding 10.4.2 节表明 $\hat{\beta}_z$ 是 $\tau$ 的估计量，本例进一步表明 $\hat{\beta}_z$ 也是 $\tau_{\mathrm{T}}$ 的估计量。这并不奇怪，因为该线性模型假定不同个体的因果效应恒定。
+
+\paragraph{例 13.2}
+上述识别公式仅依赖于 $\E(Y \mid Z = 0, X)$，因此只需为对照组个体设定模型。当该模型为线性模型
+\[
+  \E(Y \mid Z = 0, X) = \beta_{0|0} + \beta_{x|0}^{\mathsf{T}} X
+\]
+时，有
+\begin{align*}
+  \tau_{\mathrm{T}} &= \E(Y \mid Z = 1) - \E(\beta_{0|0} + \beta_{x|0}^{\mathsf{T}} X \mid Z = 1) \\
+  &= \E(Y \mid Z = 1) - \beta_{0|0} - \beta_{x|0}^{\mathsf{T}} \E(X \mid Z = 1).
+\end{align*}
+若仅用对照组个体运行 OLS 得到 $(\hat{\beta}_{0|0}, \hat{\beta}_{x|0})$，则估计量为
+\[
+  \hat{\tau}_{\mathrm{T}} = \hat{\bar{Y}}(1) - \hat{\beta}_{0|0} - \hat{\beta}_{x|0}^{\mathsf{T}} \hat{\bar{X}}(1).
+\]
+利用 OLS 的性质（见 Ding 附录 B 式 (B.5)），有
+\[
+  \hat{\bar{Y}}(0) = \hat{\beta}_{0|0} + \hat{\beta}_{x|0}^{\mathsf{T}} \hat{\bar{X}}(0).
+\]
+因此，上述估计量简化为
+\[
+  \hat{\tau}_{\mathrm{T}} = \left\{\hat{\bar{Y}}(1) - \hat{\bar{Y}}(0)\right\} - \hat{\beta}_{x|0}^{\mathsf{T}} \left\{\hat{\bar{X}}(1) - \hat{\bar{X}}(0)\right\},
+\]
+这与 Ding 式 (6.12) 类似，只是协变量均值差前的系数不同。
+
+作为一个代数事实，将协变量中心化为 $X_i - \hat{\bar{X}}(1)$ 后，用结局对处理、协变量及它们的交互项作 OLS 拟合，所得 $Z$ 的系数恰好等于上述估计量。详见习题 13.2。
+
+\compsub{Ding 13.2}{$\tau_{\mathrm{T}}$ 的逆概率加权与双重稳健估计}
+
+\paragraph{定理 13.2}
+在假定 13.1 下，有
+\begin{equation}
+  \E\{Y(0) \mid Z = 1\} = \E\left\{\frac{e(X)}{e} \frac{1 - Z}{1 - e(X)} Y\right\} \tag{Ding 13.2}
+\end{equation}
+与
+\begin{equation}
+  \tau_{\mathrm{T}} = \E(Y \mid Z = 1) - \E\left\{\frac{e(X)}{e} \frac{1 - Z}{1 - e(X)} Y\right\}, \tag{Ding 13.3}
+\end{equation}
+其中 $e = \Pr(Z = 1)$ 是处理的边际概率。
+
+\paragraph{定理 13.2 的证明}
+式 (13.2) 的左边等于
+\begin{align*}
+  \E\{Y(0) \mid Z = 1\} &= \E\{ZY(0)\} / e \\
+  &= \E[\E(Z \mid X)\E\{Y(0) \mid X\}] / e \\
+  &= \E[e(X)\E\{Y(0) \mid X\}] / e.
+\end{align*}
+式 (13.2) 的右边等于
+\begin{align*}
+  \E\left\{\frac{e(X)}{e} \frac{1 - Z}{1 - e(X)} Y\right\} &= \E\left[\E\left\{\frac{e(X)}{e} \frac{1 - Z}{1 - e(X)} Y(0) \mid X\right\}\right] \\
+  &= \E\left[\frac{e(X)}{e\{1 - e(X)\}} \E\{(1 - Z)Y(0) \mid X\}\right] \\
+  &= \E\left[\frac{e(X)}{e\{1 - e(X)\}} \E(1 - Z \mid X)\E\{Y(0) \mid X\}\right] \\
+  &= \E[e(X)\E\{Y(0) \mid X\}] / e.
+\end{align*}
+因此式 (13.2) 成立。证毕。
+
+由此得到两个 IPW 估计量：
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{ht}} = \hat{\bar{Y}}(1) - n_1^{-1} \sum_{i=1}^{n} \hat{o}(X_i)(1 - Z_i) Y_i
+\]
+和
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{hajek}} = \hat{\bar{Y}}(1) - \frac{\sum_{i=1}^{n} \hat{o}(X_i)(1 - Z_i) Y_i}{\sum_{i=1}^{n} \hat{o}(X_i)(1 - Z_i)},
+\]
+其中 $\hat{o}(X_i) = \hat{e}(X_i) / \{1 - \hat{e}(X_i)\}$ 是给定协变量下处理的拟合比值。
+
+同样，结合倾向评分模型与结局模型，可以得到 $\E\{Y(0) \mid Z = 1\}$ 的双重稳健估计量。定义
+\begin{equation}
+  \tilde{\mu}_{0\mathrm{T}}^{\mathrm{dr}} = \E\left[o(X, \alpha)(1 - Z)\{Y - \mu_0(X, \beta_0)\} + Z\mu_0(X, \beta_0)\right] / e, \tag{Ding 13.4}
+\end{equation}
+其中 $o(X, \alpha) = e(X, \alpha) / \{1 - e(X, \alpha)\}$。
+
+\paragraph{定理 13.3}
+在假定 13.1 下，若 $e(X, \alpha) = e(X)$ 或 $\mu_0(X, \beta_0) = \mu_0(X)$ 之一成立，则 $\tilde{\mu}_{0\mathrm{T}}^{\mathrm{dr}} = \E\{Y(0) \mid Z = 1\}$。
+
+\paragraph{定理 13.3 的证明}
+有如下分解：
+\begin{align*}
+  & e\left[\tilde{\mu}_{0\mathrm{T}}^{\mathrm{dr}} - \E\{Y(0) \mid Z = 1\}\right] \\
+  ={}& \E\left[o(X, \alpha)(1 - Z)\{Y(0) - \mu_0(X, \beta_0)\} + Z\mu_0(X, \beta_0)\right] - \E\{ZY(0)\} \\
+  ={}& \E\left[o(X, \alpha)(1 - Z)\{Y(0) - \mu_0(X, \beta_0)\} - Z\{Y(0) - \mu_0(X, \beta_0)\}\right] \\
+  ={}& \E\left[\{o(X, \alpha)(1 - Z) - Z\}\{Y(0) - \mu_0(X, \beta_0)\}\right] \\
+  ={}& \E\left[\frac{e(X, \alpha) - Z}{1 - e(X, \alpha)}\{Y(0) - \mu_0(X, \beta_0)\}\right] \\
+  ={}& \E\left[\E\left\{\frac{e(X, \alpha) - Z}{1 - e(X, \alpha)} \mid X\right\} \times \E\{Y(0) - \mu_0(X, \beta_0) \mid X\}\right] \\
+  ={}& \E\left[\frac{e(X, \alpha) - e(X)}{1 - e(X, \alpha)} \times \{\mu_0(X) - \mu_0(X, \beta_0)\}\right].
+\end{align*}
+因此，若 $e(X, \alpha) = e(X)$ 或 $\mu_0(X, \beta_0) = \mu_0(X)$ 之一成立，就有 $\tilde{\mu}_{0\mathrm{T}}^{\mathrm{dr}} - \E\{Y(0) \mid Z = 1\} = 0$。证毕。
+
+基于式 (13.4) 中 $\tilde{\mu}_{0\mathrm{T}}^{\mathrm{dr}}$ 的总体版本，可以取其样本版本来构造 $\tau_{\mathrm{T}}$ 的双重稳健估计量。
+
+\paragraph{定义 13.1（$\tau_{\mathrm{T}}$ 的双重稳健估计量）}
+基于数据 $(X_i, Z_i, Y_i)_{i=1}^n$，可通过以下步骤求得 $\tau_{\mathrm{T}}$ 的双重稳健估计量：
+\begin{enumerate}
+  \item 求倾向评分的拟合值 $e(X_i, \hat{\alpha})$，进而求比值的拟合值 $o(X_i, \hat{\alpha}) = e(X_i, \hat{\alpha}) / (1 - e(X_i, \hat{\alpha}))$；
+  \item 求对照下结局均值的拟合值 $\mu_0(X_i, \hat{\beta}_0)$；
+  \item 构造双重稳健估计量：$\hat{\tau}_{\mathrm{T}}^{\mathrm{dr}} = \hat{\bar{Y}}(1) - \hat{\mu}_{0\mathrm{T}}^{\mathrm{dr}}$，其中
+  \[
+    \hat{\mu}_{0\mathrm{T}}^{\mathrm{dr}} = \frac{1}{n_1} \sum_{i=1}^{n} \left[o(X_i, \hat{\alpha})(1 - Z_i)\{Y_i - \mu_0(X_i, \hat{\beta}_0)\} + Z_i \mu_0(X_i, \hat{\beta}_0)\right].
+  \]
+\end{enumerate}
+
+由定义 13.1，可将 $\hat{\tau}_{\mathrm{T}}^{\mathrm{dr}}$ 改写为
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{dr}} = \hat{\tau}_{\mathrm{T}}^{\mathrm{reg}} - \frac{1}{n_1} \sum_{i=1}^{n} o(X_i, \hat{\alpha})(1 - Z_i)\{Y_i - \mu_0(X_i, \hat{\beta}_0)\}
+\]
+或
+\[
+  \hat{\tau}_{\mathrm{T}}^{\mathrm{dr}} = \hat{\tau}_{\mathrm{T}}^{\mathrm{ht}} + \frac{1}{n_1} \sum_{i=1}^{n} \{o(X_i, \hat{\alpha})(1 - Z_i) - Z_i\}\mu_0(X_i, \hat{\beta}_0).
+\]
+
+与 $\hat{\tau}^{\mathrm{dr}}$ 的讨论类似，可以通过自助法对 $(Z_i, X_i, Y_i)_{i=1}^n$ 重抽样来估计 $\hat{\tau}_{\mathrm{T}}^{\mathrm{dr}}$ 的方差。关于 $\tau_{\mathrm{T}}$ 的估计，可参阅 Hahn（1998）、Mercatanti 和 Li（2014）、Shinozaki 和 Matsuyama（2015）以及 Yang 和 Ding（2018b）。
+
+\compsub{Ding 13.3}{一个例子}
+
+下面的 R 函数实现了 $\tau_{\mathrm{T}}$ 的两个结局回归估计量、两个 IPW 估计量以及双重稳健估计量。为避免估计的倾向评分过于极端，也可以对其作上截断。
+\begin{RCode}[ATT.est：处理组平均因果效应的点估计量]
+ATT.est = function(z, y, x, out.family = gaussian, Utruncps = 1)
+{
+  ## sample size
+  nn  = length(z)
+  nn1 = sum(z)
+
+  ## fitted propensity score
+  pscore = glm(z ~ x, family = binomial)$fitted.values
+  pscore = pmin(Utruncps, pscore)
+  odds   = pscore/(1 - pscore)
+
+  ## fitted potential outcomes
+  outcome0 = glm(y ~ x, weights = (1 - z),
+                 family = out.family)$fitted.values
+
+  ## outcome regression estimator
+  ace.reg0 = lm(y ~ z + x)$coef[2]
+  ace.reg  = mean(y[z==1]) - mean(outcome0[z==1])
+  ## propensity score weighting estimator
+  ace.ipw0 = mean(y[z==1]) -
+                  mean(odds*(1 - z)*y)*nn/nn1
+  ace.ipw  = mean(y[z==1]) -
+                  mean(odds*(1 - z)*y)/mean(odds*(1 - z))
+  ## doubly robust estimator
+  res0     = y - outcome0
+  ace.dr   = ace.reg - mean(odds*(1 - z)*res0)*nn/nn1
+
+  return(c(ace.reg0, ace.reg, ace.ipw0, ace.ipw, ace.dr))
+}
+\end{RCode}
+
+下面的 R 函数进一步实现了自助法方差估计量。
+\begin{RCode}[OS\_ATT：点估计量与自助法标准误]
+OS_ATT = function(z, y, x, n.boot = 10^2,
+                  out.family = gaussian, Utruncps = 1)
+{
+  point.est = ATT.est(z, y, x, out.family, Utruncps)
+
+  ## nonparametric bootstrap
+  n        = length(z)
+  x        = as.matrix(x)
+  boot.est = replicate(n.boot, {
+    id.boot = sample(1:n, n, replace = TRUE)
+    ATT.est(z[id.boot], y[id.boot], x[id.boot, ],
+            out.family, Utruncps)
+  })
+
+  boot.se = apply(boot.est, 1, sd)
+
+  res           = rbind(point.est, boot.se)
+  rownames(res) = c("est", "se")
+  colnames(res) = c("reg0", "reg", "HT", "Hajek", "DR")
+
+  return(res)
+}
+\end{RCode}
+
+现在重新分析 Ding 第 10 章例 10.3 中的数据以估计 $\tau_{\mathrm{T}}$。不对估计的倾向评分作截断时，得到
+\begin{verbatim}
+     reg0    reg     HT  Hajek     DR
+est 0.061 -0.351 -1.992 -0.351 -0.187
+se  0.227  0.258  0.705  0.328  0.287
+\end{verbatim}
+将估计的倾向评分在 0.9 处作上截断后，得到
+\begin{verbatim}
+     reg0    reg     HT  Hajek     DR
+est 0.061 -0.351 -0.597 -0.192 -0.230
+se  0.223  0.255  0.579  0.302  0.276
+\end{verbatim}
+如预期所示，HT 估计量对截断敏感。例 13.1 中的回归估计量与其他估计量差异较大，它施加了一个不必要的假定，即处理组与对照组的回归函数中 $X$ 的系数相同。例 13.2 中的回归估计量则与 Hájek 估计量和双重稳健估计量接近得多。上述估计值与 Ding 12.3.3 节的结果略有不同，提示 $\tau_{\mathrm{T}}$ 与 $\tau$ 之间存在处理效应异质性。
+
+\compsub{Ding 13.4}{其他估计目标}
+
+Li 等（2018a）对观察性研究中的因果估计目标作了统一讨论。从条件平均因果效应 $\tau(X)$ 出发，他们提出了一类由权重函数 $h(X)$（满足 $\E\{h(X)\} \neq 0$）标定的一般估计目标：
+\[
+  \tau^h = \frac{\E\{h(X)\tau(X)\}}{\E\{h(X)\}}.
+\]
+分母中的归一化是为了保证当因果效应恒为 $\tau(X) = \tau$ 时，加权平均结果仍等于同一个 $\tau$。
+
+在可忽略性假定下，
+\[
+  \tau^h = \frac{\E[h(X)\{\mu_1(X) - \mu_0(X)\}]}{\E\{h(X)\}},
+\]
+由此导出结局回归估计量
+\[
+  \hat{\tau}^h = \frac{\sum_{i=1}^{n} h(X_i)\{\hat{\mu}_1(X_i) - \hat{\mu}_0(X_i)\}}{\sum_{i=1}^{n} h(X_i)}.
+\]
+此外，可以证明 $\tau^h$ 具有如下加权形式：
+
+\paragraph{定理 13.4}
+在可忽略性与重叠性假定下，有
+\[
+  \tau^h = \E\left\{\frac{ZYh(X)}{e(X)} - \frac{(1 - Z)Yh(X)}{1 - e(X)}\right\} / \E\{h(X)\}.
+\]
+
+定理 13.4 的证明与 Ding 定理 11.2 及定理 13.2 类似，留作习题 13.9。基于定理 13.4，可以构造 $\tau^h$ 对应的 IPW 估计量。
+
+由定理 13.4，每个个体同时带有两类权重：一类来自估计目标的定义，另一类来自倾向评分的倒数。最终，处理组个体的权重为 $h(X)/e(X)$，对照组个体的权重为 $h(X)/\{1 - e(X)\}$。Li 等（2018a，表 1）汇总了若干估计目标，下面列出其中一部分：
+% 原书无编号表（PDF 第 214 页，印刷页第 188 页，节选自 Li et al., 2018a, Table 1）
+\begin{center}
+  \begin{tabular}{cccc}
+    \toprule
+    总体 & $h(X)$ & 估计目标 & 权重 \\
+    \midrule
+    合并 & $1$ & $\tau$ & $1/e(X)$ 与 $1/\{1 - e(X)\}$ \\
+    处理 & $e(X)$ & $\tau_{\mathrm{T}}$ & $1$ 与 $e(X)/\{1 - e(X)\}$ \\
+    对照 & $1 - e(X)$ & $\tau_{\mathrm{C}}$ & $\{1 - e(X)\}/e(X)$ 与 $1$ \\
+    重叠 & $e(X)\{1 - e(X)\}$ & $\tau_{\mathrm{O}}$ & $1 - e(X)$ 与 $e(X)$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+重叠总体及其对应的估计目标
+\[
+  \tau_{\mathrm{O}} = \frac{\E[e(X)\{1 - e(X)\}\tau(X)]}{\E[e(X)\{1 - e(X)\}]}
+\]
+对我们而言是新的。该估计目标对 $e(X) = 1/2$ 的个体赋予最大权重，并降低倾向评分极端个体的权重。它的一个良好性质是，其 IPW 估计量的分母中不含可能极小的 $e(X)$ 与 $1 - e(X)$，因而较为稳定。若 $e(X) \indep \tau(X)$（包括 $\tau(X) = \tau$ 这一特例），参数 $\tau_{\mathrm{O}}$ 退化为 $\tau$。然而在一般情况下，估计目标 $\tau_{\mathrm{O}}$ 可能引发争议，因为它改变了初始总体，且依赖于实际中可能误设的倾向评分。Li 等（2018a）和 Li 等（2019）给出了一些论证与数值证据。该估计目标将在 Ding 第 14 章再次出现。
+
+\begin{supfig}{四种目标总体的权重}
+\supgraphic[0.97]{C07-weights.pdf}
+左图是 $h(X)$，表示倾向评分为各个值的人在目标总体中占多大分量。中图和右图是相应的个体权重。以全部、处理组或对照组为目标时，倾向评分接近 0 或 1 的人可能有极大的权重；以重叠总体为目标时，权重始终在 0 与 1 之间，所以估计最稳定。代价是重叠总体难以描述：它由倾向评分定义，不是临床上可以辨认的一群人，与第 15 章 15.4 节对匹配的批评相同。
+\end{supfig}
+
+我们也可以构造 $\tau^h$ 的双重稳健估计量，细节留作习题 13.10。
+
+\begin{rcheck}[R 复现：戒烟数据的四种估计目标]
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+目标总体 & 平均年龄 & 平均每日支数 & 加权估计（kg） & 标准误\\
+\midrule
+全部（$\tau$） & 43.7 & 20.5 & 3.44 & 0.51\\
+戒烟者（$\tau_T$） & 46.2 & 18.6 & 3.34 & 0.51\\
+未戒烟者（$\tau_C$） & 42.8 & 21.2 & 3.48 & 0.55\\
+重叠总体（$\tau_O$） & 45.2 & 19.5 & 3.46 & 0.48\\
+\bottomrule
+\end{tabular}
+\end{center}
+代码见 \texttt{code/C07\_att.R}。四种目标总体的人群特征不同，但效应几乎一样，说明本例的效应修饰较弱（参见习题 13.1：$\tau_T-\tau$ 与 $e(X)$ 和 $\tau(X)$ 的协方差成正比）。重叠总体的标准误最小。WeightIt 包的 \texttt{weightit(..., estimand = "ATO")} 可以直接得到重叠权重。
+\end{rcheck}

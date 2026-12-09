@@ -1,0 +1,49 @@
+\begin{rcheck}[R 复现：换一次随机划分，结论会不会改变]
+对 401(k) 数据和主线的 NHEFS 数据，各作 200 次随机划分：60\% 用来拟合因果森林，40\% 用来验证（\texttt{code/M07\_valid.R}）。
+\begin{RCode}[code/M07\_valid.R（节选）]
+library(grf)
+cf <- causal_forest(X[tr, ], y[tr], w[tr])        # 训练集
+t1 <- predict(cf, X[te, ])$predictions            # 验证集的预测值
+ce <- causal_forest(X[te, ], y[te], w[te])        # 验证集的多余函数
+s  <- get_scores(ce)                              # 正交信号
+lm(s ~ I(t1 - mean(t1)))                          # 斜率为 beta1
+rank_average_treatment_effect.fit(s, t1, target = "AUTOC")
+\end{RCode}
+\supgraphic[0.98]{M07-split.pdf}
+黑线为 $\beta_1$ 的估计值，竖线为 95\% 置信区间（超出纵轴的部分截去），虚线为 $\beta_1=1$。
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & 401(k) & NHEFS\\
+\midrule
+$\beta_1$：中位数（5\%--95\% 分位数） & 0.27（$-0.56$，1.01） & 0.71（$-0.44$，2.44）\\
+$\beta_1$ 单侧 $P<0.05$ 的划分 & 18\% & 8\%\\
+AUTOC 单侧 $P<0.05$ 的划分 & 32\% & 10\%\\
+Qini 系数单侧 $P<0.05$ 的划分 & 41\% & 10\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{结论依赖划分。}同一份 401(k) 数据，有的划分得出显著的异质性，多数划分得不出。只报告一次划分时，读者无法知道它处在哪个位置。随机种子应事先确定；更好的做法是多次划分，报告中位数和变动范围。
+  \item \textbf{NHEFS 没有明确的证据。}没有异质性时，单侧检验约有 5\% 的划分显著，这里为 8\%--10\%。这与第 28 章用全部数据得到的结果一致。
+  \item \textbf{未达到显著不等于没有异质性。}第 28 章按事先指定的收入分组分析 401(k) 数据，最高组与最低组的效应相差 1.5 万美元（标准误 0.5 万美元）。这里由森林在十个协变量中寻找差别，再用 40\% 的数据检验；净资产的分布很偏，正交信号的变异很大，单次验证的效能不足。
+\end{itemize}
+\end{rcheck}
+
+\begin{extbox}[延伸：临床研究中“获益预测”的评价]
+临床上常用随机试验的数据预测每名患者从治疗中得到的绝对获益，与本章的 CATE 是同一个量。
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{两类做法。}PATH 声明（Kent 等，2020）区分风险模型和效应模型。风险模型先预测结局风险，再比较不同风险层的治疗效应，建模时不使用治疗分组与协变量的乘积项；效应模型直接纳入这些乘积项或使用 CATE 方法，更灵活，也更容易过拟合。
+  \item \textbf{尺度。}该声明认为绝对风险差与临床决策的关系最直接。即使风险比对所有人相同，基线风险高的患者绝对获益也较大，此时用风险模型已能区分获益的大小。
+  \item \textbf{区分度指标 c-for-benefit。}把两组中预测获益相近的患者配成对，以对内结局之差作为“观察到的获益”，再计算各对之间预测与观察次序一致的比例（van Klaveren 等，2018）。Xia 等（2023）指出，它受配对方式的影响，还取决于两个潜在结局之间不能由数据估计的相关，在一些情形下会偏向不正确的模型。
+  \item \textbf{报告内容。}可以同时报告校准图、$\beta_1$、TOC 或 Qini 曲线，并写明这些结果来自未参与建模的数据。把模型用于治疗决策时，再按第 30 章的方法估计相应规则的价值。
+\end{enumerate}
+\end{extbox}
+
+\begin{selftest}
+\begin{enumerate}
+  \item 有 8 个候选 CATE 模型，都在训练集上拟合。应当用哪份数据的双重稳健损失来选择？为什么选出后还需要第三份数据？
+  \item 某模型在测试集上 $\beta_1=0.3$（95\% CI：0.1，0.5），AUTOC 显著大于 0。应怎样描述和使用这个模型？
+  \item 某论文按模型预测的获益把全部患者分成四组，最高组的风险差为 8\%，最低组为 1\%，模型和分组使用同一份数据。能否据此认为模型找到了获益大的患者？
+\end{enumerate}
+\end{selftest}

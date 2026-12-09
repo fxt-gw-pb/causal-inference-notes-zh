@@ -1,0 +1,82 @@
+% 由 board.py build 生成 errata.tex 的模板：各任务的行写在 errata.d/<任务>.tex，不要直接改 errata.tex。
+\section*{附录\quad 与原书的差异说明}
+\phantomsection\addcontentsline{toc}{section}{附录\quad 与原书的差异说明}
+
+下列各处原书有误或可疑，已用推导、代码或上下文核对。“本讲义”一栏是正文的写法；写“照译”的保留原文，未作改动。
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{2.8cm} p{4.0cm} p{3.0cm} p{4.4cm}@{}}
+\toprule
+位置 & 原书 & 本讲义 & 说明\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+% ---- errata.d/S19.tex ----
+19.2 节（原书第 256 页） & 组合数与策略数 $2^K$（三处） & $2^{K+1}$ & $k$ 从 0 取到 $K$，共 $K+1$ 个时点\\
+技术要点 19.1 & $g_k[g'_k(\bar{l}_{k-1}), \bar{l}_k]$ & $g_k[\bar{g}'_{k-1}(\bar{l}_{k-1}), \bar{l}_k]$ & 第一个参数是到 $k-1$ 为止的治疗历史\\
+19.3 节（原书第 259 页） & 高 CD4 记作 $L_k = 1$，低 CD4 记作 $L_k = 0$ & 高 CD4 为 $L_k = 0$，低 CD4 为 $L_k = 1$ & 与 19.2 节的定义（$L_k = 1$ 表示 CD4 低）一致\\
+19.3 节（原书第 258 页） & previous month $k$ ($A_{k-1} = 1$) & 前一个月 & 删去多余的 $k$\\
+技术要点 19.3 & $\bar{A}_{k-1} = g(\bar{A}_{k-1}, \bar{L}_k)$ & $\bar{A}_{k-1} = g(\bar{A}_{k-2}, \bar{L}_{k-1})$ & 与 19.4 节的写法一致\\
+技术要点 19.3 & 全部 $2^K$ 种静态策略 & $2^{K+1}$ & 同 19.2 节\\
+细节要点 19.3 & $\E[Y \mid A = \bar{a}]$ 等三处 & $\bar{A} = \bar{a}$ & 与 19.3、19.4 节的记号一致\\
+% ---- errata.d/S20.tex ----
+20.2 节（原书第 270 页） & the 16,000 individuals treated at time 0 & 时点 0 未治疗的 16000 人 & 所指为 $A_0 = 0$ 者\\
+20.4 节（原书第 273 页） & treated at time 1 only or at time 2 only & 只在时点 0 或只在时点 1 治疗 & 本例的两个时点是 $k = 0, 1$\\
+% ---- errata.d/S21.tex ----
+章首（原书第 277 页） & g-estimation of structural nested models in Chapter 15 & 第 14 章 & 结构嵌套模型的 g 估计在第 14 章\\
+21.1 节边注（原书第 279 页） & $\Pr[L_1^{a=0} = l_1]$ & $\Pr[L_1^{a_0} = l_1]$ & 与同一边注的其余式子一致\\
+21.1 节（原书第 279 页） & the mean of $Y^a$ & $Y^{\bar{a}}$ 的均值 & 治疗是时变的\\
+21.1 节（原书第 280 页） & sequential exchangeability for $Y^{\bar{a}}$ given $(\bar{L}_k, \bar{A}_k)$ & 给定 $(\bar{L}_k, \bar{A}_{k-1})$ & 时点 $k$ 的条件中不含当期治疗\\
+21.2 节（原书第 282 页） & individuals with $\bar{A} = (A_0, A_1)$ & $\bar{A} = (a_0, a_1)$ 的个体 & 应为给定的治疗取值\\
+21.2 节（原书第 284 页） & $2^K$ different unknown quantities（两处） & $2^{K+1}$ & $k$ 从 0 取到 $K$\\
+21.2 节（原书第 285 页） & cumulative treatment only in the final 5 months $\sum_{k=K-5}^{K} a_k$ & $\sum_{k=K-4}^{K} a_k$ & 原式含 6 个月\\
+21.3 节（原书第 287--288 页） & $\widehat{b}_{m+1}(\bar{L}_{m+1}; \beta_{m+1})$，$b_0(\bar{L}_0; \widehat{\beta})$；（ii）中 for all $m$ & $b_{m+1}(\bar{L}_{m+1}; \widehat{\beta}_{m+1})$，$b_0(\bar{L}_0; \widehat{\beta}_0)$；对所有 $k$ & 记号统一\\
+技术要点 21.4、21.5（原书第 288--289 页） & $A_0 = a_0$、$A_1 = a_1$（21.4 两处，21.5 四处） & $A_0 = 1$、$A_1 = 1$ & 两个要点估计的都是“始终治疗”下的均值\\
+技术要点 21.5（原书第 289 页） & the estimator $\widehat{\psi}_{TR}$ of Technical Point 21.12 & 技术要点 21.4 & $\widehat{\psi}_{TR}$ 定义在技术要点 21.4\\
+21.3 节（原书第 289 页） & where $\bar{a} = \bar{0}_K$ & $\bar{0} = \bar{0}_K$ & 与第 287 页 $\bar{1} = \bar{1}_K$ 的写法对应\\
+% ---- errata.d/S21b.tex ----
+细节要点 21.3（原书第 293 页） & the mean of $H_0(\psi)$ in Table 21.2；the mean of $H_0(\psi)$ was equal to the mean of $Y$；structural equation model & $H_1(\psi)$（两处）；结构嵌套模型 & 表 21.2 列的是 $H_1(\psi)$\\
+技术要点 21.7（原书第 294 页） & where $a_0 = \E[Y^{\bar{0}_K}]$ & $\alpha_0$ & 与上式的常数项一致\\
+21.4 节（原书第 294 页） & effects of the treatments from time $j$ through $K$ & 从时点 $k$ 到 $K$ & 对应 $H_k$\\
+21.4 节（原书第 295--296 页） & $\{A_i - \operatorname{expit}(\cdot)\}$（两个估计方程）；(iii) $\alpha_0 + \alpha_0 W_k$ & $A_{i,k}$；$\alpha_0 + \alpha_2 W_k$ & 下标与系数笔误\\
+技术要点 21.8（原书第 296 页） & $\sum A_{i,k} X_{i,k} Q_{i,k} S_{i,k}^T$（两处），$S_{i,k} = \sum_{i=1, j=k}^{i=N, j=K} R_{i,j}$；estimator of $\psi$ & 去掉 $A_{i,k}$，$S_{i,k} = \sum_{j=k}^{K} A_{i,j} R_{i,j}$；$\beta$ & 由估计方程直接解出，见补充推导与 R 复现\\
+技术要点 21.9（原书第 297 页） & $a_{v,j} = g_j(\bar{l}_{v,j-1})$ & $g_j(\bar{l}_{v,j})$ & 与步骤 3(b) 及动态策略的定义一致\\
+技术要点 21.10（原书第 299 页） & IP 加权法所拟合的危险率 $\Pr[D_{k+1} = 1 \mid \bar{A}_k = \bar{a}_k, \bar{L}_k = \bar{l}_k, D_k = C_{k+1} = 0]$；$W_k^{\bar{C}}$ 连乘到 $m = k$ & 去掉 $\bar{L}_k = \bar{l}_k$；连乘到 $k + 1$ & 加权模型是边际结构模型，不以时变 $L$ 为条件；时点 $k$ 的记录以 $C_{k+1} = 0$ 为条件，见补充框\\
+21.5 节边注（原书第 298 页） & $\Pr(C_k = 0 \mid \bar{A}_{k-1}, C_{k-1} = 0, \bar{L}_k)$ & $\bar{L}_{k-1}$ & 与正文的分母一致，$C_k$ 先于 $L_k$\\
+21.5 节（原书第 299 页） & Regardless of the type of IP weights used, \dots\ no arrows from $L_k$ and $A_k$ into future $C_m$ & 两种权重都去掉 $L_k \to C_m$；只有非稳定化权重也去掉 $A_k \to C_m$ & 稳定化权重的分子含 $\bar{A}_{k-1}$，与 12.6 节一致，见补充框与 R 复现\\
+技术要点 21.12（原书第 302 页） & $C^a = (M^{a'}, A)$；the non-collider $M^{a'}$ & $M^a$（两处） & SWIG $G^a$ 中的节点是 $M^a$\\
+技术要点 21.13（原书第 303 页） & Zahn et al. (2022) & Shahn 等（2022） & 与下一段一致\\
+% ---- errata.d/S22.tex ----
+细节要点 22.4（原书第 309 页） & the intention-to-treat risk ratio was greater than 1 & 布洛芬组相对于昂贵药物组的意向性治疗风险比大于 1 & 按前文 $Z = 1$ 比 $Z = 0$ 的写法，该比值应小于 1；补明比较方向\\
+22.2 节（原书第 310 页），意向性治疗效应的两个策略 & $\bar{c}_K = \bar{0}$ & $\bar{c}_{K+1} = \bar{0}$ & $C_k$ 的下标为 $k = 1, \dots, K+1$，留在研究中直至随访结束即 $\bar{c}_{K+1} = \bar{0}$\\
+技术要点 22.2（原书第 312 页），主层直接效应的等价式 & $\E[Y^{a=0} = 1 \mid \cdot]$ & $\E[Y^{a=0} \mid \cdot]$ & 期望内多出“$= 1$”\\
+细节要点 22.5（原书第 317 页），克隆删失的例子 & the clone assigned to ``start after 3 months'' & 分配至“从不启动治疗”的克隆 & 前文已把两种策略重新定义为“时间零点后 3 个月内启动治疗”与“从不启动治疗”；在第 3 个月启动治疗者偏离的是后者\\
+细节要点 22.8（原书第 322 页） & $g^*(x)$ & $g^*(v)$ & 同句前文把治疗前协变量记为 $V$，$x$ 未定义\\
+% ---- errata.d/C10.tex ----
+\ifshowcomp
+TARGET 3（原文 TARGET Checklist 一节首段） & items 6a-g、items 7a-g & 条目 6a--6h、7a--7h & 清单中条目 6、7 都有子条目 h（数据分析计划），原文下文亦作 6a-h\\
+\fi
+% ---- errata.d/S23.tex ----
+技术要点 23.2（原书第 326 页） & determinism between $N, O$ and $L$ & $N$、$O$ 与 $A$ & 图 23.2 中没有 $L$\\
+23.2 节（原书第 327 页） & NPSEM-IE associated with the DAG in Figure 22.1 & 图 23.1 & \\
+23.2 节（原书第 327 页） & $\E[Y^{n=1,o=1}] - \E[Y^{n=1,o=0}]$ is the pure direct effect & $\E[Y^{n=0,o=1}] - \E[Y^{n=0,o=0}]$ & 原式等于总直接效应 $\E[Y^{a=1}] - \E[Y^{a=0,M^{a=1}}]$；改后与总间接效应相加才等于总效应\\
+23.3 节（原书第 328 页） & the corresponding arrow to Figure 22.3 & 图 23.3 & 对应的 SWIG\\
+细节要点 23.2（原书第 330 页） & c) faithfulness violation in Figure 23.4；d) $N$ and $O$ are not conditionally independent & c) 图 23.5；d) $N$ 与 $Y$ & 所讨论的是图 23.5 中给定 $(M, O)$ 时 $N$ 与 $Y$ 的独立性\\
+23.4 节（原书第 331 页） & Our causal diagram in Figure 23 & 图 23.1 & \\
+23.2 节（原书第 325 页），六臂试验之前 & If N and O are separable effects of A & 若 $N$ 与 $O$ 是 $A$ 的可分组分 & $N$、$O$ 是治疗的组分，“可分效应”指它们对 $Y$ 的效应\\
+% ---- errata.d/C11.tex ----
+\ifshowcomp
+Ding 26.2 节脚注 1（原书第 351 页） & $Z \nindep U$ & $Z \nindep U \mid M$ & 随机化保证的是 $Z \indep U$；以 $M$ 为条件后才不独立，原书漏了条件\\
+Ding 26.4.2 节（原书第 356 页） & $\hat{E}(Y \mid Z = 1, M = 1) = 54/302 = 0.168$ & $54/322 = 0.168$ & 表 26.1 中处理组存活者为 322 人；$54/302 = 0.179$\\
+Ding 26.4.2 节（原书第 356 页），$E\{Y(1) \mid M(1) = 1, M(0) = 1\}$ 的界 & 两个分式的分母均为 0.101 & 分母为 0.646 & 按定理 26.1 分母为 $\hat{\pi}_{(1,1)}$；原书给出的 $[0.037, 0.194]$ 正是按 0.646 算出的\\
+\fi
+% ---- errata.d/C12.tex ----
+\ifshowcomp
+Ding 假定 27.5（原书第 370 页） & There is no cross-world independence between the potential outcomes and potential mediators & 潜在结局与潜在中介变量之间满足跨世界独立性 & 上一句说“最后一条假定是跨世界独立性”，下面的公式也是独立性；“no”是笔误\\
+Ding 27.3 节定理 27.1 之后（原书第 372 页） & the conditional mean of the mediator; these two conditional means & 中介变量的条件分布；这两个条件量 & 定理 27.1 用到的是 $\Pr(M = m \mid Z = z', X = x)$，即中介变量的条件分布；只有 $M$ 为二分类时它才由条件均值决定\\
+Ding 推论 27.3 的证明（原书第 375 页） & $E(M = m \mid Z = 1, X = x) - E(M = m \mid Z = 0, X = x)$ & $\E(M \mid Z = 1, X = x) - \E(M \mid Z = 0, X = x)$ & $m$ 已在上一行求和消去，这里是 $M$ 的条件均值\\
+\fi
+\end{longtable}
+}

@@ -1,0 +1,309 @@
+% Ding 第 20 章（20.1–20.2 节，PDF p. 293–302 / 印刷页 p. 267–276）
+\section{观察性研究中的重叠性：困难与机遇}
+
+%%box:guide
+\begin{supnote}[导读]
+本章正文译自 Ding 的教材第 20 章（20.1、20.2 节），后面的配套译读取自第 24 章。第 20 章先讨论重叠性假定在协变量很多时的含义，再介绍处理完全由一个变量的截断点决定时的因果推断，即断点回归。第 24 章讨论截断点只改变处理概率的情形，即模糊断点回归。
+
+\textbf{与主线的关系。}主线要求正性：在协变量的每个取值上，接受和不接受治疗的概率都大于零（主线第 3 章）。精确断点回归中，$X\ge x_0$ 的人全部接受处理，$X<x_0$ 的人全部不接受，正性完全不成立，标准化和 IP 加权都不能使用。断点回归改用连续性假定，只识别截断点处的效应。模糊断点回归把“是否越过截断点”用作工具变量，所需的条件和结果的解释与主线第 16 章类似，但只针对截断点处的依从者。
+
+\textbf{记号。}
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & 本章（Ding） & 主线（What If）\\
+\midrule
+协变量 & $X$；断点回归中为驱动变量 & $L$\\
+潜在结局 & $Y(z)$ & $Y^a$\\
+分配的处理 & $Z$；断点回归中 $Z=I(X\ge x_0)$ & 工具变量 $Z$\\
+实际接受的处理 & 第 20 章为 $Z$，第 24 章为 $D$ & $A$\\
+倾向评分 & $e(X)$ & $\pi(L)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{supnote}
+%%endbox
+
+\subsection{重叠性的含义}
+
+在 Ding 第三部分中，观察性研究的因果推断依赖于两条关键假定：可忽略性
+\[
+  Z \indep \{Y(1), Y(0)\} \mid X
+\]
+与重叠性
+\[
+  0 < e(X) < 1.
+\]
+D'Amour 等（2021）指出了这两条假定之间的张力：通常情况下，纳入更多协变量会使可忽略性假定更合理（暂不考虑 Ding 16.3.1 节讨论的 M-偏倚，见卷一配套译读），但同时也会使重叠性假定更难成立，因为给定更多协变量后，处理分配更容易预测。
+
+如果部分个体满足 $e(X) = 0$ 或 $e(X) = 1$，我们在思考反事实潜在结局时就会面临哲学层面的困难（King 和 Zeng，2006）。具体而言，若某个体确定性地接受处理，设想其在对照下的潜在结局可能没有意义；若某个体确定性地接受对照，设想其在处理下的潜在结局也可能没有意义。即使真实的倾向评分并非恰好等于 0 或 1，在有限样本中估计出的倾向评分也可能非常接近 0 或 1，从而导致基于 IPW 的估计量在数值上不稳定。这一问题已在 Ding 第 11 章（未收入本讲义）讨论过。
+
+许多统计分析实际上需要重叠性的严格版本：
+
+\paragraph{假定 20.1（严格重叠性）}
+存在某个 $\eta \in (0, 1/2)$，使得 $\eta \leq e(X) \leq 1 - \eta$。
+
+然而，D'Amour 等（2021，推论 1）表明，当协变量数量较大时，假定 20.1 具有非常强的含义。为简便起见，这里仅介绍其中的一条结果。记 $X_k$（$k = 1, \ldots, p$）为协变量 $X = (X_1, \ldots, X_p)$ 的第 $k$ 个分量，并记
+\[
+  e = \Pr(Z = 1)
+\]
+为处理组个体的比例。
+
+\paragraph{定理 20.1}
+假定 20.1 蕴含 $\eta \leq e \leq 1 - \eta$，且
+\begin{align}
+  & p^{-1} \sum_{k=1}^{p} \bigl|\E(X_k \mid Z = 1) - \E(X_k \mid Z = 0)\bigr| \nonumber \\
+  \leq{} & p^{-1/2} C^{1/2} \bigl\{ e\lambda_1^{1/2} + (1 - e)\lambda_0^{1/2} \bigr\}, \tag{Ding 20.1}
+\end{align}
+其中
+\[
+  C = \frac{(e - \eta)(1 - e - \eta)}{e^2 (1 - e)^2 \eta (1 - \eta)}
+\]
+是仅依赖于 $(e, \eta)$ 的正常数，$\lambda_1$ 与 $\lambda_0$ 分别为协方差矩阵 $\Cov(X \mid Z = 1)$ 与 $\Cov(X \mid Z = 0)$ 的最大特征值。
+
+%%box:thm
+\begin{supderiv}[定理 20.1 的推导]
+记 $\mu_z=\E(X\mid Z=z)$，$f_z$ 为 $Z=z$ 组中 $X$ 的密度（离散时为概率），$r=f_1/f_0$。由 Bayes 公式，
+\[
+r(X)-1=\frac{e(X)(1-e)}{\{1-e(X)\}e}-1=\frac{e(X)-e}{e\{1-e(X)\}}.
+\]
+对任意单位向量 $u$，$u'(\mu_1-\mu_0)=\E\{(r-1)\,u'(X-\mu_0)\mid Z=0\}$。由 Cauchy--Schwarz 不等式，
+\[
+\|\mu_1-\mu_0\|_2\le\lambda_0^{1/2}\bigl[\E\{(r-1)^2\mid Z=0\}\bigr]^{1/2},\quad
+\E\{(r-1)^2\mid Z=0\}=\frac{1}{e^2(1-e)}\,\E\biggl[\frac{\{e(X)-e\}^2}{1-e(X)}\biggr].
+\]
+$(t-e)^2/(1-t)$ 是 $t$ 的凸函数，而 $e(X)$ 在 $[\eta,1-\eta]$ 内，均值为 $e$，所以右边的期望在 $e(X)$ 只取 $\eta$ 和 $1-\eta$ 时最大。代入整理，得 $\E\{(r-1)^2\mid Z=0\}\le(1-e)^2C$，即 $\|\mu_1-\mu_0\|_2\le C^{1/2}(1-e)\lambda_0^{1/2}$。交换两组，同理得 $\|\mu_1-\mu_0\|_2\le C^{1/2}e\lambda_1^{1/2}$。式 (20.1) 左边不超过 $p^{-1/2}\|\mu_1-\mu_0\|_2$，因而不超过这两个上界中的任何一个，也就不超过两者之和。
+
+\textbf{数值。}设 $p=100$，各协变量在两组内都互不相关、方差为 1，$e=0.5$，$\eta=0.1$，则 $C=28.4$，两个上界都是 $0.1\times5.33\times0.5=0.27$，式 (20.1) 的右边是两者之和 0.53。也就是说，100 个协变量的标准化均值差取绝对值后，平均不能超过 0.27；$p=1000$ 时不能超过 0.085。
+\end{supderiv}
+%%endbox
+
+定理 20.1 中最大特征值的阶是多少？D'Amour 等（2021）表明，除非 $X$ 的各分量高度相关，否则该阶通常小于 $O(p)$。如果 $X$ 的各分量高度相关，那么在纳入其他分量之后，部分分量就是冗余的。如果 $X$ 的各分量并非高度相关，那么右端收敛于 0。因此，协变量的平均均值差接近于 0，即在协变量所有维度上取平均时，处理组与对照组的均值近似平衡。从数学上看，式 (20.1) 左端收敛于 0 排除了 $X$ 的所有维度在处理组与对照组之间均存在不趋于零的均值差的可能性。在包含大量协变量的观察性研究中，这是一项很强的要求。
+
+\subsubsection{有限重叠下的修剪}
+
+当假定 20.1 不成立时，常见做法是根据估计的倾向评分对个体作修剪（Crump 等，2009；Yang 和 Ding，2018b）。修剪会剔除重叠极少区域内的个体，从而改变总体与估计目标。假定 20.1 中重叠性的强约束含义表明，在高维情形下，人们必须更频繁地使用修剪，而且可能需要剔除很大比例的个体才能获得理想的重叠性。
+
+\subsubsection{有限重叠下的结局建模}
+
+D'Amour 等（2021）这些偏负面的结果也凸显了在有限重叠下仅关注倾向评分的局限性。这在某种程度上挑战了 Rubin（2008）的观点，即“在客观的因果推断中，设计胜过分析”。Rubin（2008）极力强调观察性研究中“设计”阶段的作用。“设计”阶段关注的是倾向评分，而当协变量众多时，倾向评分可能并不满足重叠性条件。
+
+面对高维协变量，结局建模变得更加重要。特别地，如果结局均值仅依赖于原始协变量的某个函数，即
+\[
+  \E\{Y(z) \mid X\} = f_z(r(X)), \qquad (z = 0, 1)
+\]
+那么只需控制原始协变量的低维汇总 $r(X)$ 即可。详见 Ding 习题 20.1（未收入本讲义）。由于实现了降维，施加在 $r(X)$ 上的严格重叠性条件可能远弱于施加在 $X$ 上的严格重叠性条件。这一想法在概念上很直接，但相应的理论与方法仍然缺失。
+
+\subsection{无重叠下的因果推断：断点回归}
+
+下面从单变量 $X$ 的简单情形开始。一种极端的处理分配机制是确定性机制：
+\[
+  Z = I(X \geq x_0),
+\]
+其中 $x_0$ 是预先设定的阈值。这种分配机制有一个有趣的结果，即可忽略性假定自动成立：
+\[
+  Z \indep \{Y(1), Y(0)\} \mid X
+\]
+因为 $Z$ 是 $X$ 的确定性函数，而常数独立于任何随机变量。然而，这一机制按定义违背了重叠性假定：
+\[
+  e(X) = \Pr(Z = 1 \mid X) = 1(X \geq x_0) =
+  \begin{cases}
+    1 & \text{若}\ X \geq x_0, \\
+    0 & \text{若}\ X < x_0.
+  \end{cases}
+\]
+因此，我们在 Ding 第三部分讨论的分析策略在此不再适用（译注：原书作第四部分，应为第三部分），需要采用另一种思路。
+
+上述讨论采用确定性的处理分配，看似人为构造。有趣的是，它在实际中有许多应用，称为\term{断点回归}{regression discontinuity}。下面先回顾几个经典例子，再给出这类研究的数学表述。
+
+\subsubsection{例子与图形诊断}
+
+\paragraph{例 20.1}
+Thistlethwaite 和 Campbell（1960）最早提出了断点回归分析的思想。他们的启发案例是研究学生获得荣誉证书（Certificate of Merit）对日后职业规划的影响，其中能否获得荣誉证书取决于奖学金资格考试（Scholarship Qualifying Test）的分数是否高于某一阈值。他们最初的分析主要依靠图形方法。图 32.1 展示了他们论文中的一幅图。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding20-1.pdf} % book: Figure 20.1
+  \caption{Thistlethwaite 和 Campbell（1960）中的一幅图，对原文不清晰的文字作了少许修改}
+\end{figure}
+
+\paragraph{例 20.2}
+Bor 等（2014）利用断点回归研究了 HIV 患者何时启动抗逆转录病毒治疗对其死亡率的影响，其中处理取决于患者的 CD4 计数是否低于 $200\ \mathrm{cells}/\mu\mathrm{L}$（注：CD4 细胞是抗感染的白细胞）。
+
+\paragraph{例 20.3}
+Carpenter 和 Dobkin（2009）研究了饮酒对死亡率的影响，该研究利用最低合法饮酒年龄作为饮酒行为的断点。他们从国家卫生统计中心（National Center for Health Statistics）获取死亡数据，其中包括死者的出生日期与死亡日期。他们计算了每 100,000 人年死亡数随年龄的分布，结局由以下九个变量度量：
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+\texttt{all} & 全部死亡，即 \texttt{internal} 与 \texttt{external} 之和 \\
+\texttt{internal} & 内因所致死亡 \\
+\texttt{external} & 外因所致死亡，即其余各项之和 \\
+\texttt{homicide} & 他杀 \\
+\texttt{suicide} & 自杀 \\
+\texttt{mva} & 机动车事故 \\
+\texttt{alcohol} & 死因中提到饮酒的死亡 \\
+\texttt{drugs} & 死因中提到使用药物或毒品的死亡 \\
+\texttt{externalother} & 其他外因所致死亡 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+（译注：数据中 \texttt{external} 略小于其余六项之和，平均相差 0.6，可能是因为一例死亡可以同时计入“提到饮酒”或“提到药物”和另一类。）
+
+图 32.2 基于 Angrist 和 Pischke（2014）所用的数据，绘制了这九项指标每 100,000 人年的死亡数。从 21 岁处的跳跃来看，21 岁时的死亡率似乎明显上升，主要源于机动车事故。正式分析留作 Ding 习题 20.4。（译注：结果见下面的补充图。）
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding20-2.pdf} % book: Figure 20.2
+  \caption{Carpenter 和 Dobkin（2009）的最低合法饮酒年龄示例}
+\end{figure}
+
+%%box:mlda
+\begin{supfig}{法定饮酒年龄与死亡率}
+\supgraphic[0.98]{Q02-mlda.pdf}
+原书把例 20.3 的分析留作习题，这里给出结果（\texttt{code/Q02\_rd.R}）。每点为约 30 天的一个年龄组，共 48 组；直线为两侧分别拟合的线性回归，图题为 21 岁处的跳跃（每 10 万人年）和 95\% 置信区间。全部死因增加 7.7，相当于 21 岁前水平 93.6 的 8\%；其中机动车事故增加 4.5。内因死亡没有明显变化，这与饮酒的短期影响主要是外伤和事故一致，也可作为一项阴性对照。
+
+\textbf{稳健性。}改用二次函数，全部死因的估计为 9.6（5.6，13.5）。21 岁后的第一个年龄组死亡率特别高（105.3），可能与庆祝生日有关；去掉这一组后估计为 6.9（4.5，9.3）。以 19.75 至 22.25 岁之间的其他年龄作为假想的截断点，6 次估计在 $-3.2$ 至 2.6 之间，区间都包含 0。这里估计的是“可以合法饮酒”的效应，不是饮酒本身的效应；21 岁前也有人饮酒。
+\end{supfig}
+%%endbox
+
+\subsubsection{断点回归的数学表述}
+
+决定处理的变量 $X$ 的专业术语是\term{驱动变量}{running variable}。直观上，断点回归能够识别截断点 $x_0$ 处的\term{局部平均因果效应}{local average causal effect}：
+\[
+  \tau(x_0) = \E\{Y(1) - Y(0) \mid X = x_0\}.
+\]
+具体而言，对于处理下的潜在结局，有
+\begin{align}
+  \E\{Y(1) \mid X = x_0\} &= \lim_{\varepsilon \to 0+} \E\{Y(1) \mid X = x_0 + \varepsilon\} \tag{Ding 20.2} \\
+                          &= \lim_{\varepsilon \to 0+} \E\{Y(1) \mid Z = 1, X = x_0 + \varepsilon\} \tag{Ding 20.3} \\
+                          &= \lim_{\varepsilon \to 0+} \E(Y \mid Z = 1, X = x_0 + \varepsilon), \tag{Ding 20.4}
+\end{align}
+其中若 $\E\{Y(1) \mid X = x\}$ 在 $x_0$ 处右连续，则式 (20.2) 成立；式 (20.3) 由 $Z$ 的定义得到。类似地，对于对照下的潜在结局，若 $\E\{Y(0) \mid X = x\}$ 在 $x_0$ 处左连续，则有
+\[
+  \E\{Y(0) \mid X = x_0\} = \lim_{\varepsilon \to 0+} \E(Y \mid Z = 0, X = x_0 - \varepsilon).
+\]
+因此，$x_0$ 处的局部平均因果效应可以由这两个极限之差来识别。下面总结这一关键识别结果。
+
+\paragraph{定理 20.2}
+假设处理由 $Z = I(X \geq x_0)$ 决定，其中 $x_0$ 为预先设定的阈值。假设 $\E\{Y(1) \mid X = x\}$ 在 $x_0$ 处右连续，且 $\E\{Y(0) \mid X = x\}$ 在 $x_0$ 处左连续。那么 $X = x_0$ 处的局部平均处理效应可由下式识别：
+\[
+  \tau(x_0) = \lim_{\varepsilon \to 0+} \E(Y \mid Z = 1, X = x_0 + \varepsilon) - \lim_{\varepsilon \to 0+} \E(Y \mid Z = 0, X = x_0 - \varepsilon).
+\]
+
+由于上式右端仅涉及可观测变量，参数 $\tau(x_0)$ 是非参数识别的。然而，该识别公式的形式与我们此前推导的完全不同。具体而言，该识别公式涉及两个条件期望函数的极限。
+
+%%box:ident
+\begin{supfig}{断点回归识别了什么}
+\supgraphic[0.96]{Q02-ident.pdf}
+实线可以观察到，虚线是反事实。左图：两个潜在结局的均值都在 $x_0$ 处连续，所以左侧实线的端点等于 $\E\{Y(0)\mid X=x_0\}$，右侧实线的端点等于 $\E\{Y(1)\mid X=x_0\}$，两者之差就是 $\tau(x_0)$。离开 $x_0$ 后，每一侧只有一条实线，效应要靠外推。右图：另有一个影响结局的因素也在 $x_0$ 处改变，例如同一年龄还取得了其他法定权利，潜在结局的均值不再连续，观察到的跳跃包含两者的作用。
+\end{supfig}
+%%endbox
+
+\subsubsection{边界附近的回归}
+
+在较理想的情况下，图形诊断可以清楚地显示截断点处的因果效应。然而，许多结局变量噪声较大，因而在有限样本中仅靠图形诊断并不够。图 32.3 展示了两个在截断点处有明显跳跃的模拟示例，以及两个跳跃不明显的示例，尽管背后的数据生成过程都存在不连续性。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding20-3.pdf} % book: Figure 20.3
+  \caption{断点回归示例。黑点表示观测结局，灰点表示未观测的反事实结局。在第一列中，数据生成过程在截断点处产生了肉眼可见的跳跃；在第二列中，跳跃不那么明显。在第一行中，数据生成过程具有常数 $\tau(x)$；在第二行中，$\tau(x)$ 随 $x$ 变化。}
+\end{figure}
+
+假设 $\E(Y \mid Z = 1, X = x) = \gamma_1 + \beta_1 x$ 与 $\E(Y \mid Z = 0, X = x) = \gamma_0 + \beta_0 x$ 关于 $x$ 呈线性关系。我们可以分别基于处理组和对照组数据拟合 OLS，得到拟合直线 $\hat{\gamma}_1 + \hat{\beta}_1 x$ 与 $\hat{\gamma}_0 + \hat{\beta}_0 x$。由此可将 $X = x_0$ 处的平均因果效应估计为
+\[
+  \hat{\tau}(x_0) = (\hat{\gamma}_1 - \hat{\gamma}_0) + (\hat{\beta}_1 - \hat{\beta}_0) x_0.
+\]
+在数值上，$\hat{\tau}(x_0)$ 等于如下 OLS 中 $Z_i$ 的系数：
+\begin{equation}
+  Y_i \sim \{1, Z_i, X_i - x_0, Z_i(X_i - x_0)\}, \tag{Ding 20.5}
+\end{equation}
+并且也等于如下 OLS 中 $Z_i$ 的系数：
+\begin{equation}
+  Y_i \sim \{1, Z_i, R_i, L_i\}, \tag{Ding 20.6}
+\end{equation}
+其中
+\[
+  R_i = \max(X_i - x_0, 0), \qquad L_i = \min(X_i - x_0, 0)
+\]
+分别表示 $X_i - x_0$ 的右侧部分和左侧部分。代数细节留作 Ding 习题 20.2（未收入本讲义）。
+
+然而，这种方法可能对线性模型假定的违背较为敏感。理论建议仅使用截断点附近的局部观测拟合回归\footnote{这在非参数统计学中称为\term{局部线性回归}{local linear regression}，它属于更广泛的\term{局部多项式回归}{local polynomial regression}（Fan 和 Gijbels，1996）。}。不过，选择“局部点”的规则相当复杂。幸运的是，R 语言 \texttt{rdrobust} 包中的 \texttt{rdrobust} 函数实现了多种“局部点”的选择方案。由于选择“局部点”是断点回归的关键，基于多种“局部点”选择报告估计值与置信区间似乎更为合理。这可以视为断点回归的一种敏感性分析。
+
+%%box:bw
+\begin{supfig}{带宽的选择}
+\supgraphic[0.98]{Q02-bw.pdf}
+模拟数据，1000 人，$X$ 在 $[-1,1]$ 上均匀分布，真实的回归函数是弯曲的（黑线），截断点处的效应为 0.3。每个带宽重复 2000 次，只用 $|X|\le h$ 的数据作两侧的线性回归。带宽为 1 时，直线不能拟合弯曲的函数，平均估计为 0.86，置信区间几乎从不包含真值。带宽为 0.05 时偏倚很小，但标准差为 0.18。均方根误差在 $h=0.3$ 附近最小，此时覆盖率为 93\%；再增大到 0.5，覆盖率降到 64\%。带宽越大，区间越窄，也越可能不包含真值，所以不能按区间的宽窄选择带宽。对同样的模拟，\texttt{rdrobust}（默认对离截断点近的观测加较大的权重）选择的带宽平均为 0.28，稳健区间的覆盖率为 97\%（300 次）。
+\end{supfig}
+%%endbox
+
+\subsubsection{一个示例}
+
+Lee（2008）给出了一个著名示例，利用断点回归研究美国众议院的在任优势。他写道：“按定义，在任者就是上一届选举中获胜的政治家。如果促使他们获胜的因素在时间上具有一定持续性，那么预计他们在竞选连任时也会更成功一些。”因此，这从根本上说是一个很困难的因果推断问题，而断点回归是研究这一问题的巧妙设计。
+
+驱动变量是上一届选举的得票（以 0 为中心），结局是本届选举的得票，分析单位为国会选区。处理为二分类变量，表示该党是否为选区当前的在任政党，由上一届的得票决定。下面的 R 代码生成展示原始数据的图 32.4。
+
+\begin{RCode}[绘制 Lee（2008）原始数据散点图]
+house = read.csv("house.csv")[, -1]
+plot(y ~ x, data = house, pch = 19, cex = 0.1)
+abline(v = 0, col = "grey")
+\end{RCode}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.52]{ding20-4.pdf} % book: Figure 20.4
+  \caption{Lee（2008）的原始数据}
+\end{figure}
+
+\Needspace{16\baselineskip}\texttt{rdrobust} 函数给出了三组点估计值与置信区间，它们都显示存在正的在任优势。
+
+\begin{RCode}[使用 rdrobust 估计断点回归效应]
+> library(rdrobust)
+> RDDest = rdrobust(house$y, house$x)
+Warning message:
+In rdrobust(house$y, house$x) :
+  Mass points detected in the running variable.
+> cbind(RDDest$coef, RDDest$ci)
+                    Coeff   CI Lower   CI Upper
+Conventional   0.06372533 0.04224798 0.08520269
+Bias-Corrected 0.05937028 0.03789292 0.08084763
+Robust         0.05937028 0.03481238 0.08392818
+\end{RCode}
+
+我们也可以通过下面的 R 代码，对 $|X| < h$ 所定义的不同局部点选择拟合 OLS，从而得到点估计值与置信区间。
+
+\begin{RCode}[不同 h 取值下的局部线性 OLS 估计]
+house$z = (house$x >= 0)
+hh = seq(0.05, 1, 0.01)
+local.lm = sapply(hh, function(h){
+  Greg = lm(y ~ z + x + z*x, data = house,
+            subset = (abs(x)<=h))
+  cbind(coef(Greg)[2], confint(Greg, 'zTRUE'))
+})
+plot(local.lm[1, ] ~ hh, type = "p",
+     pch = 19, cex = 0.3,
+     ylim = range(local.lm),
+     xlab = "h",
+     ylab = "point and interval estimates",
+     main = "subset linear regression: |X|<h")
+lines(local.lm[2, ] ~ hh, type = "p",
+      pch = 19, cex = 0.1)
+lines(local.lm[3, ] ~ hh, type = "p",
+      pch = 19, cex = 0.1)
+\end{RCode}
+
+图 32.5 展示了作为 $h$ 函数的点估计值与置信区间。尽管点估计值和置信区间对 $h$ 的选择较为敏感，但定性结论与上述结果保持一致。（译注：图中 $h=1$ 处的估计由 0.084 突然升到 0.118。代码用的是 $|x|\le h$，只有 $h=1$ 时才包含 $x=\pm1$ 的 609 条记录，即一方得到全部选票的选区。）
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding20-5.pdf} % book: Figure 20.5
+  \caption{基于局部线性回归的估计值与置信区间}
+\end{figure}
+
+\subsubsection{断点回归的问题}
+
+断点回归分析可能出现哪些问题？技术上的挑战在于确定截断点附近的邻域。这一问题上文已经讨论过。
+
+此外，定理 20.2 依赖于连续性条件，该条件在实践中可能遭到违背。例如，如果死亡率在 21 岁处发生跳跃，那么我们未必能将图 32.2 中的跳跃归因于合法饮酒年龄引起的饮酒行为变化。然而，从经验数据中检验连续性条件是否遭到违背十分困难。
+
+McCrary（2008）提出了一种检验断点回归有效性的间接方法。他建议检查驱动变量在截断点处的密度。驱动变量在截断点处的密度若存在不连续性，可能提示部分个体能够完全操纵自己的处理状态。R 语言 \texttt{rdd} 包中的 \texttt{DCdensity} 函数实现了这一检验。此处略去细节。（译注：\texttt{rdd} 包已于 2025 年 7 月从 CRAN 归档，可改用 \texttt{rddensity} 包。）

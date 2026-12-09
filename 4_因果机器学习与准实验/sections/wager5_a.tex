@@ -1,0 +1,279 @@
+% Wager 第 5 章（Policy Learning）译稿
+% 原书范围：PDF 第 58–69 页（印刷页 57–68 页）
+\section{策略学习}
+
+%%box:guide
+\begin{supnote}[导读]
+本章译自 Wager 的讲义第 5 章。第 28、29 章估计处理效应怎样随个体特征变化，本章讨论怎样据此决定谁应接受处理，以及怎样评价一条给定的规则。
+
+\textbf{与主线的关系。}策略 $\pi(x)$ 是一种治疗策略，单时点治疗时只依赖基线协变量。它的价值 $V(\pi)=\E[Y_i(\pi(X_i))]$ 就是主线中所有人都遵循该策略时的平均反事实结局，识别条件同样是一致性、可交换性和正性。主线第 19--21 章讨论随时间变化的策略，本章只有一个时点，但策略是从数据中学习的。
+
+\textbf{记号。}
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & 本章（Wager） & 主线（What If）\\
+\midrule
+处理；协变量 & $W$；$X$ & $A$；$L$\\
+倾向评分 & $e(x)$ & $\pi(l)$\\
+策略 & $\pi(x)$ & $g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+注意 $\pi$ 在两处的含义不同。$\widehat\Gamma_i$ 为第 26 章的 AIPW 得分，与第 28 章的正交信号是同一个量。
+
+\textbf{三个量。}价值 $V(\pi)$ 是采用策略后的平均结局；收益 $\Delta(\pi)$ 是与所有人都不处理相比增加的部分；遗憾 $R(\pi)$ 是与策略类中的最优策略相比损失的部分。结局越大越好时，前两者越大越好，遗憾越小越好。
+\end{supnote}
+%%endbox
+
+到目前为止，我们关注的都是估计处理效应的方法。然而，在许多应用领域中，开展因果分析的根本目的并非估计处理效应，而是指导决策：我们希望理解处理效应，从而有效地制定处理方案并配置有限资源。
+
+学习最优处理分配策略的问题，与估计处理效应异质性的问题密切相关，但存在微妙差别。一方面，策略学习似乎更容易：我们只关心将个体分配至处理组还是对照组，除此之外并不关心处理效应估计得是否精确。另一方面，学习策略时必须考虑单纯估计处理效应时并不存在的因素：任何真正打算投入使用的策略都必须足够简单以便实际部署，不得基于受保护特征产生歧视，也不应依赖可被操纵的特征，等等。
+
+\paragraph{策略价值}
+就本章目的而言，处理分配\term{策略}{policy} $\pi(x)$ 是一个映射\footnote{在一些应用中（例如需要精确满足预算约束时），考虑随机化策略 $\pi : \mathcal{X} \to [0, 1]$ 会很有帮助，此时 $\pi(x)$ 的非整数取值解释为处理概率。本章讨论的结论可直接推广到这一设定。}
+\begin{equation}
+  \pi : \mathcal{X} \to \{0, 1\}, \tag{Wager 5.1}
+\end{equation}
+使得特征为 $X_i = x$ 的个体接受处理当且仅当 $\pi(x) = 1$。在潜在结局设定下，按策略 $\pi$ 选择处理时的期望实现结局为
+\begin{equation}
+  V(\pi) = \E\bigl[Y_i\bigl(\pi(X_i)\bigr)\bigr]. \tag{Wager 5.2}
+\end{equation}
+我们将 $V(\pi)$ 称为策略 $\pi$ 的\term{价值}{value}，并假定决策者希望利用数据学得一个策略 $\hat{\pi}$，使 $V(\hat{\pi})$ 较大。这一框架隐含着如下假定：结局 $Y_i$ 刻画了决策者希望优化的有关获益或回报，且决策者是功利主义的，即其目标是最大化所有个体的平均回报。
+
+\paragraph{工作流程}
+从概念上看，策略学习的工作流程包含三个关键阶段。首先，需要收集处理分配 $W_i$ 为随机或准随机的数据，以\textbf{学习}策略 $\hat{\pi}$；贯穿本章，我们假定第一阶段的处理分配满足无混杂性，且数据按第 26 章的基本设定抽取。在第二阶段（可选）中，可能需要\textbf{评估}所学策略的质量，即估计 $V(\hat{\pi})$。这需要第二份处理分配同样为随机或准随机的数据集（常称为测试集）。最后，完成学习后进入第三阶段，此时可以选择\textbf{部署}所学策略，即设定 $W_i = \hat{\pi}(X_i)$，期望通过 $Y_i = Y_i(\hat{\pi}(X_i))$ 得到的期望结局 $\E[Y_i]$ 较大。在这一阶段中，处理分配不再包含任何随机性，因此无法再（非参数地）学习任何关于因果效应的信息。
+
+如第 28 章配套译读的命题 4.1 所述，如果不对 $\pi$ 施加任何限制，则 $V(\pi)$ 的极大值点就是对 CATE 取阈值的策略：
+\begin{equation}
+  \pi^* \in \operatorname{argmax}_{\pi} \{V(\pi)\}, \qquad \pi^*(x) = 1\bigl(\{\tau(x) > 0\}\bigr). \tag{Wager 5.3}
+\end{equation}
+因此，学习策略的一种可行途径是对式 (5.3) 应用代入原则：先用第 28 章配套译读讨论的方法得到 CATE 的估计 $\hat{\tau}(\cdot)$，再令 $\hat{\pi}(x) = 1(\{\hat{\tau}(x) > 0\})$。这种方法在某些应用中或许合理，但得到的策略可能难以解释，或无法满足具体应用所需的其他实际约束。本章的重点是发展能够满足这类约束的策略学习方法；下面先介绍策略评估的基础知识，随后在 30.2 节给出这些方法。
+
+\paragraph{例 5（续）}
+在第 28 章配套译读中，我们介绍了 Kitagawa 和 Tetenov（2018）的一个例子，其中作者希望依据受教育程度和收入来定向分配 JTPA 参与资格。无约束的最优定向规则只需对 CATE 取阈值。但出于可行性考虑，作者最感兴趣的是如下形式的线性处理规则\footnote{我们认识到此处的 CATE 很可能是非线性的，但出于实际原因，我们仍寻求福利最大化的线性阈值规则（其学习方式允许 CATE 存在非线性）。}：
+\[
+  \pi_{\alpha, c}(x) = 1\bigl(\{\text{先前收入} \cdot \alpha_1 + \text{受教育程度} \cdot \alpha_2 > c\}\bigr).
+\]
+学习这类福利最大化规则需要借助本章引入的新方法。
+
+\subsection{策略评估}
+
+本章的核心关注点是策略学习工作流程中的第一部分“学习”，即如何利用数据选择一个好的策略 $\hat{\pi}$。但从方法论上讲，我们首先需要讨论工作流程中的第二部分“评估”：如果给定一个策略 $\hat{\pi}$，如何估计 $V(\hat{\pi})$？
+
+在本节中，我们假定可以获得一个包含 $n$ 个样本的\term{测试集}{test set}，其处理分配如第 26 章的基本设定那样满足无混杂性，且该测试集独立于用于学习候选策略 $\hat{\pi}$ 的数据——即\term{训练集}{training set}。随后我们在给定训练集的条件下讨论对 $\hat{\pi}$ 的评估：这里并非要估计 $\E[V(\hat{\pi})]$（即对 $\hat{\pi}$ 中的随机性积分），而只是针对手头这一具体的实现值 $\hat{\pi}$ 估计 $V(\hat{\pi})$。由于测试集与训练集相互独立，这一任务等价于利用测试集对任意固定策略 $\pi$ 估计 $V(\pi)$；为简便起见，本节其余部分将按后一种表述展开。
+
+\paragraph{逆概率加权}
+考虑在无混杂性下评估给定的确定性策略 $\pi$。若进一步已知处理倾向 $e(x)$，则可通过逆概率加权（IPW）得到 $V(\pi)$ 的一个简单估计：
+\begin{equation}
+  \widehat{V}_{\mathrm{IPW}}(\pi) = \frac{1}{n} \sum_{i=1}^{n} \frac{1\bigl(\{W_i = \pi(X_i)\}\bigr)\, Y_i}{\Pr\bigl[W_i = \pi(X_i) \mid X_i\bigr]}, \tag{Wager 5.4}
+\end{equation}
+其中，当 $\pi(x) = 1$ 时 $\Pr[W_i = \pi(X_i) \mid X_i = x] = e(x)$，否则为 $1 - e(x)$。从定性上看，这一方法对样本处理 $W_i$ 与策略建议 $\pi(X_i)$ 一致的观测求结局平均，并利用逆概率加权校正部分有关潜在结局未能观测到的情况。
+
+当处理倾向已知时，可以采用与 Wager 定理 2.2（未收入本讲义）相同的论证来验证：对任意给定策略 $\pi$，IPW 估计 $\widehat{V}_{\mathrm{IPW}}(\pi)$ 对 $V(\pi)$ 是无偏的，即
+\begin{equation}
+  \begin{aligned}
+    \E\bigl[\widehat{V}_{\mathrm{IPW}}(\pi)\bigr] &= \E\!\left[\frac{1\bigl(\{W_i = \pi(X_i)\}\bigr)\, Y_i}{\Pr\bigl[W_i = \pi(X_i) \mid X_i\bigr]}\right] \\
+    &= \E\!\left[\frac{1\bigl(\{W_i = \pi(X_i)\}\bigr)\, Y_i\bigl(\pi(X_i)\bigr)}{\Pr\bigl[W_i = \pi(X_i) \mid X_i\bigr]}\right] \\
+    &= \E\!\left[\E\!\left[\frac{1\bigl(\{W_i = \pi(X_i)\}\bigr)}{\Pr\bigl[W_i = \pi(X_i) \mid X_i\bigr]} \,\middle|\, X_i\right] \E\bigl[Y_i\bigl(\pi(X_i)\bigr) \mid X_i\bigr]\right] \\
+    &= \E\bigl[Y_i\bigl(\pi(X_i)\bigr)\bigr] = V(\pi),
+  \end{aligned} \tag{Wager 5.5}
+\end{equation}
+其中第二个等式由潜在结局的一致性推出，第三个等式由无混杂性推出。
+
+\paragraph{增广 IPW}
+在第 26 章中，我们讨论了 Wager 第 2 章引入的基于 IPW 的平均处理效应估计量通常是非有效（inefficient）的（至少在使用真实倾向评分时如此），且对 $e(x)$ 的估计误差不稳健；同时讨论了如何利用增广 IPW（AIPW）构造来克服这两个缺陷。类似的考虑同样适用于策略评估。为简洁起见，这里不再重复第 26 章的推导过程，而是直接给出 AIPW 估计量及其主要性质。
+
+与通常做法一样，构造 AIPW 需要条件响应函数的估计 $\hat{\mu}_w(x)$ 和倾向评分的估计 $\hat{e}(x)$。给定这些估计后，对遵循策略 $\pi$ 所得到的预测值求平均，即可得到 $V(\pi)$ 的代入非参数回归估计量：
+\begin{equation}
+  \widehat{V}_{\mathrm{REG}}(\pi) = \frac{1}{n} \sum_{i=1}^{n} \hat{\mu}_{\pi(X_i)}(X_i). \tag{Wager 5.6}
+\end{equation}
+通过用 IPW 从回归残差中提取剩余信号来为该估计量去偏，即得 AIPW 估计量：
+\begin{equation}
+  \widehat{V}_{\mathrm{AIPW}}(\pi) = \frac{1}{n} \sum_{i=1}^{n} \left\{\hat{\mu}_{\pi(X_i)}(X_i) + \frac{1\bigl(\{W_i = \pi(X_i)\}\bigr)}{\widehat{\Pr}\bigl[W_i = \pi(X_i) \mid X_i\bigr]}\,\bigl(Y_i - \hat{\mu}_{\pi(X_i)}(X_i)\bigr)\right\}, \tag{Wager 5.7}
+\end{equation}
+其中 $\widehat{\Pr}$ 由 $\hat e(X_i)$ 得到。与所有 AIPW 型估计量一样，构造该估计量时建议使用交叉拟合。如果采用交叉拟合，且所用的 $\hat{\mu}_w(x)$ 与 $\hat{e}(x)$ 估计以 第 26 章定理 3.2 所假定的速度收敛，则
+\begin{equation}
+  \begin{aligned}
+    &\sqrt{n}\Bigl(\widehat{V}_{\mathrm{AIPW}}(\pi) - V(\pi)\Bigr) \\
+    &\qquad \Rightarrow \mathcal{N}\!\left(0,\, \Var\bigl[\mu_{\pi(X_i)}(X_i)\bigr] + \E\!\left[\frac{\sigma_{\pi(X_i)}^2(X_i)}{\Pr\bigl[W_i = \pi(X_i) \mid X_i\bigr]}\right]\right),
+  \end{aligned} \tag{Wager 5.8}
+\end{equation}
+且该 AIPW 估计量是有效（efficient）的。这些结论的证明与第 26 章所用的论证完全平行。
+
+\paragraph{策略比较}
+实际中往往希望通过估计两个策略 $\pi_1$ 与 $\pi_2$ 的价值之差来比较它们：
+\begin{equation}
+  \Delta(\pi_1, \pi_2) = V(\pi_1) - V(\pi_2). \tag{Wager 5.9}
+\end{equation}
+例如，若 $\pi_0$ 是现状处理分配规则，而 $\hat{\pi}$ 是新提出的数据驱动规则，则差值 $\Delta(\hat{\pi}, \pi_0)$ 直接量化了相较于现状采用该数据驱动规则所带来的收益。
+
+基于上述讨论，估计两个策略价值之差的一种自然做法是取它们 AIPW 价值估计的差值。通过直接代数运算，可将所得估计量改写为如下紧凑形式：
+\begin{equation}
+  \begin{aligned}
+    \widehat{\Delta}_{\mathrm{AIPW}}(\pi_1, \pi_2) &= \frac{1}{n} \sum_{i=1}^{n} \bigl(\pi_1(X_i) - \pi_2(X_i)\bigr)\, \widehat{\Gamma}_i, \\
+    \widehat{\Gamma}_i &= \hat{\mu}_{(1)}(X_i) - \hat{\mu}_{(0)}(X_i) + \frac{W_i}{\hat{e}(X_i)}\bigl(Y_i - \hat{\mu}_{(1)}(X_i)\bigr) \\
+    &\qquad\qquad - \frac{1 - W_i}{1 - \hat{e}(X_i)}\bigl(Y_i - \hat{\mu}_{(0)}(X_i)\bigr),
+  \end{aligned} \tag{Wager 5.10}
+\end{equation}
+且在 第 26 章定理 3.2 的条件下有
+\begin{equation}
+  \begin{aligned}
+    &\sqrt{n}\Bigl(\widehat{\Delta}_{\mathrm{AIPW}}(\pi_1, \pi_2) - \Delta(\pi_1, \pi_2)\Bigr) \\
+    &\qquad \Rightarrow \mathcal{N}\Biggl(0,\, \Var\bigl[\bigl(\pi_1(X_i) - \pi_2(X_i)\bigr)\,\tau(X_i)\bigr] \\
+    &\qquad\qquad + \E\!\left[1\bigl(\{\pi_1(X_i) \neq \pi_2(X_i)\}\bigr)\left(\frac{\sigma_0^2(X_i)}{1 - e(X_i)} + \frac{\sigma_1^2(X_i)}{e(X_i)}\right)\right]\Biggr).
+  \end{aligned} \tag{Wager 5.11}
+\end{equation}
+当 $\pi_1$ 与 $\pi_2$ 经常给出相同的行动建议时，$\widehat{\Delta}_{\mathrm{AIPW}}(\pi_1, \pi_2)$ 只需考虑两者建议不同的较小区域内的结局，从而显著提高精度。
+
+%%box:diff
+\begin{supderiv}[补充推导：式 (5.10)]
+记 $\widehat\Gamma_i^{(1)}=\hat\mu_{(1)}(X_i)+\dfrac{W_i}{\hat e(X_i)}\{Y_i-\hat\mu_{(1)}(X_i)\}$，$\widehat\Gamma_i^{(0)}=\hat\mu_{(0)}(X_i)+\dfrac{1-W_i}{1-\hat e(X_i)}\{Y_i-\hat\mu_{(0)}(X_i)\}$。式 (5.7) 中个体 $i$ 的一项，在 $\pi(X_i)=1$ 时为 $\widehat\Gamma_i^{(1)}$，在 $\pi(X_i)=0$ 时为 $\widehat\Gamma_i^{(0)}$，即
+\[
+\widehat V_{\mathrm{AIPW}}(\pi)=\frac1n\sum_{i=1}^n\bigl[\widehat\Gamma_i^{(0)}+\pi(X_i)\{\widehat\Gamma_i^{(1)}-\widehat\Gamma_i^{(0)}\}\bigr],\qquad \widehat\Gamma_i=\widehat\Gamma_i^{(1)}-\widehat\Gamma_i^{(0)} .
+\]
+两个策略相减，第一项消去，得到式 (5.10)。两个策略决定相同的个体贡献为零，他们的结局变异不进入方差。因此应直接计算 $\widehat\Delta_{\mathrm{AIPW}}$ 及其标准误，而不是分别计算两个价值的区间再作比较。取 $\pi_2=1-\pi_1$，即得后文的式 (5.23)。
+\end{supderiv}
+%%endbox
+
+一个常受关注的特定策略对比，是将给定策略 $\pi$ 与从不处理策略相比较。我们用简记 $\Delta(\pi) = \Delta(\pi, 0)$ 表示这一量，并称之为策略 $\pi$ 的\term{收益}{benefit}。同时注意到，始终处理策略的收益 $\Delta(1)$ 恰好对应于平均处理效应；作为合理性检验，可以验证在此情形下式 (5.11) 正是 第 26 章定理 3.2 结论的重述。
+
+\paragraph{附注：处理优先排序规则}
+实践中常见的一类策略是处理优先排序规则。这类策略从一个\term{优先度函数}{priority function} $S : \mathcal{X} \to \mathbb{R}$ 出发，按优先度 $S(X_i)$ 排序，将处理分配给排名前 $q$ 比例的个体：
+\begin{equation}
+  \pi_S^q(x) = 1\bigl(\{S(x) \geq F_S^{-1}(1 - q)\}\bigr), \tag{Wager 5.12}
+\end{equation}
+其中 $F_S$ 是优先度 $S(X_i)$ 的累积分布函数。这里的优先度函数可以是利用独立训练集得到的 CATE 估计，可以是量化不处理时谁最容易出现不良结局的风险度量，也可以是其他与具体应用有关的优先度概念。
+
+我们可以利用策略评估来量化优先度函数在多大程度上成功将处理分配给了最能从中获益的个体。\term{Qini 曲线}{QINI curve}估计不同 $q$ 取值下处理前 $q$ 比例个体的收益 $\Delta(\pi_S^q)$，并以 $q$ 为横轴（$X$ 轴）、$\Delta(\pi_S^q)$ 为纵轴（$Y$ 轴）作图。在每个个体的处理成本恒定的设定下，Qini 曲线相当于一项成本收益分析，衡量收益如何随投入增加而变化。
+
+与此同时，\term{处理工作特征（TOC）曲线}{TOC curve}考察 $q^{-1}\Delta(\pi_S^q) - \Delta(1)$，并将该量对 $q$ 作图。该曲线量化了按 $S(\cdot)$ 优先排序的前 $q$ 比例个体相比随机抽取的个体从处理中多获益的程度。Yadlowsky 等（2025）讨论了这些量；该文还主张，在按估计 CATE 对个体排序时，将 TOC 曲线下面积作为衡量总体已检出处理效应异质性的有用指标。
+
+处理优先排序规则的收益同样可以用双重稳健方法估计：
+\begin{equation}
+  \widehat{\Delta}_{\mathrm{AIPW}}\bigl(\pi_S^q\bigr) = \frac{1}{n} \sum_{k=1}^{\lfloor qn \rfloor} \widehat{\Gamma}_{i(k)}, \qquad S\bigl(X_{i(1)}\bigr) \geq S\bigl(X_{i(2)}\bigr) \geq \dots \geq S\bigl(X_{i(n)}\bigr). \tag{Wager 5.13}
+\end{equation}
+研究该估计量的大样本性质时，一项统计挑战在于它依赖于 $S(X_i)$ 的经验 $1-q$ 分位数，从而导致其渐近方差相对于式 (5.11) 有所膨胀。Yadlowsky 等（2025）为式 (5.13) 中的收益估计以及由此导出的 Qini 和 TOC 曲线估计的曲线下面积指标给出了中心极限定理，并讨论了适用于这些量的基于重抽样的方法。
+
+\subsection{经验福利最大化}
+
+现在我们回到策略学习任务，即利用试验或准实验数据选择一个好的处理分配规则 $\hat{\pi}(\cdot)$。贯穿本节，我们假定政策制定者只能从某个可接受策略类 $\Pi$ 中选择策略 $\pi$；例如，$\Pi$ 可以编码策略所允许的函数形式限制，或者策略允许使用哪些变量的限制。可以考虑的简单策略类包括线性阈值规则类 $\pi(x) = 1(\{a \cdot x \geq c\})$（其中 $a$ 为向量、$c$ 为阈值），或固定深度的决策树类。
+
+在这一设定下，最优策略（可能不止一个）是在所有可接受策略中最大化策略价值的策略：
+\begin{equation}
+  \pi^* \in \operatorname{argmax}\bigl\{V(\pi') : \pi' \in \Pi\bigr\}. \tag{Wager 5.14}
+\end{equation}
+任何非最优（但可接受）的策略 $\pi$ 均低于这一最佳可能策略价值，并承受如下\term{遗憾}{regret}：
+\begin{equation}
+  R(\pi) = \sup_{\pi'}\bigl\{V(\pi') : \pi' \in \Pi\bigr\} - V(\pi). \tag{Wager 5.15}
+\end{equation}
+
+我们的目标是学得一个对遗憾 $R(\hat{\pi})$ 具有最坏情况保证界的策略。我们将这一任务称为学习任务（而非估计任务），是因为 $\hat{\pi}$ 的表现仅以其遗憾来衡量，并不要求 $\hat{\pi}$ 在函数形式上收敛到 $\pi^*$（事实上也不假定最优策略 $\pi^*$ 唯一）。
+
+既然最优策略 $\pi^*$ 是真实价值函数 $V(\pi)$ 在 $\pi \in \Pi$ 上的极大值点，那么自然可以尝试通过最大化估计价值函数来学习 $\hat{\pi}$：
+\begin{equation}
+  \hat{\pi} = \operatorname{argmax}\bigl\{\widehat{V}(\pi) : \pi \in \Pi\bigr\}. \tag{Wager 5.16}
+\end{equation}
+这一方法由 Kitagawa 和 Tetenov（2018）命名为经验福利最大化。上一节已经讨论了利用随机化或无混杂处理分配数据估计 $V(\pi)$ 的两个估计量，即 IPW 估计量和 AIPW 估计量，两者都可用于按式 (5.16) 学习。我们将 $\widehat{V}_{\mathrm{IPW}}(\pi)$ 在 $\pi \in \Pi$ 上的极大值点记为 $\hat{\pi}_{\mathrm{IPW}}$，将 $\widehat{V}_{\mathrm{AIPW}}(\pi)$ 的极大值点记为 $\hat{\pi}_{\mathrm{AIPW}}$。
+
+\paragraph{遗憾界}
+证明经验福利最大化方法能够达到低遗憾超出本书范围；但这里我们先勾勒这一论证的出发点。设 $\pi^*$ 为任意达到最大策略价值的策略，$\hat{\pi}$ 为如式 (5.16) 所示的估计价值极大值点。于是，
+\begin{equation}
+  \begin{aligned}
+    R(\hat{\pi}) &= V(\pi^*) - V(\hat{\pi}) \\
+    &= V(\pi^*) - \widehat{V}(\pi^*) + \widehat{V}(\pi^*) - \widehat{V}(\hat{\pi}) + \widehat{V}(\hat{\pi}) - V(\hat{\pi}).
+  \end{aligned} \tag{Wager 5.17}
+\end{equation}
+由于 $\hat{\pi}$ 是估计价值的极大值点，有 $\widehat{V}(\pi^*) - \widehat{V}(\hat{\pi}) \leq 0$，从而进一步得到
+\begin{equation}
+  \begin{aligned}
+    R(\hat{\pi}) &\leq V(\pi^*) - \widehat{V}(\pi^*) + \widehat{V}(\hat{\pi}) - V(\hat{\pi}) \\
+    &\leq 2 \sup\Bigl\{\bigl|\widehat{V}(\pi) - V(\pi)\bigr| : \pi \in \Pi\Bigr\},
+  \end{aligned} \tag{Wager 5.18}
+\end{equation}
+特别地，
+\begin{equation}
+  \E\bigl[R(\hat{\pi})\bigr] \leq 2\,\E\!\left[\sup\Bigl\{\bigl|\widehat{V}(\pi) - V(\pi)\bigr| : \pi \in \Pi\Bigr\}\right]. \tag{Wager 5.19}
+\end{equation}
+因此，为任何经验福利最大化方法证明遗憾界，都归结为对 $\widehat{V}(\pi)$ 的误差证明同时适用于所有可接受策略 $\pi \in \Pi$ 的一致界。
+
+可以借助经验过程理论的工具来界定式 (5.19) 右端项；不过，这依赖于超出本章讲解范围的技术结果。为给出沿此思路得到的一个具体结论，记 $\mathrm{VC}(\Pi)$ 为 $\Pi$ 的\term{Vapnik--Chervonenkis（VC）维}{Vapnik-Chervonenkis dimension}（在许多实际情形中，大致可以将 $\mathrm{VC}(\Pi)$ 理解为刻画 $\Pi$ 中一个元素所需的参数个数），并假定 $\mathrm{VC}(\Pi)$ 有限。于是，Athey 和 Wager（2021）证明，在 第 26 章定理 3.2 的条件及进一步正则条件下，通过最大化 AIPW 价值估计 (5.7) 学得的策略满足
+\begin{equation}
+  \begin{aligned}
+    &\limsup_{n}\, \sqrt{n}\,\E\bigl[R(\hat{\pi}_{\mathrm{AIPW}})\bigr] \\
+    &\qquad \leq 60 \sqrt{\mathrm{VC}(\Pi)\left(\Var\bigl[\tau(X_i)\bigr] + \E\!\left[\frac{\sigma_0^2(X_i)}{1 - e(X_i)} + \frac{\sigma_1^2(X_i)}{e(X_i)}\right]\right)}.
+  \end{aligned} \tag{Wager 5.20}
+\end{equation}
+这一界的意义在于，它将经验福利最大化的最坏情况遗憾如何随各类问题基本要素变化联系了起来。具体而言，该界随 $\Pi$ 的维数的平方根增大（策略空间越大，学习越困难），随 AIPW 得分方差的平方根增大（ATE 估计越困难，策略学习也越困难），并随样本量的平方根减小（数据越多越有利）。不过，此处的常数 60 可能较为宽松\footnote{作者证明，界 (5.20) 对问题基本要素的函数依赖关系已是最优的，而常数项至多宽松 200 倍。}。
+
+%%box:regret
+\begin{supfig}{经验福利最大化的遗憾}
+\supgraphic[0.96]{M08-regret.pdf}
+模拟总体与本节后面的补充图“策略类的限制”相同，$\tau(x)=0.4+x_1-1.2x_2^2$，另加三个无关协变量，倾向评分随 $x_1$ 变化，结局的残差标准差为 2。在深度为 2 的决策树中学习策略，每种样本量重复 200 次（\texttt{code/M08\_sim.R}）。
+
+左图为平均遗憾，两个坐标轴都取对数。样本量由 250 增加到 8000 时，AIPW 的遗憾由 0.11 降到 0.009，IPW 略大。遗憾下降得比 $1/\sqrt n$ 快。$1/\sqrt n$ 是对所有分布都成立的上界；本例只有少数人的效应接近零，次优策略与最优策略的价值有明显差距，样本增加后较容易排除。
+
+右图比较所学策略的两个收益。样本量为 250 时，用学习数据估计的收益为 0.59，真实收益只有 0.15，策略类中的最优值为 0.26。选出的策略是在这份数据上估计值最高的一个，因此估计偏高；样本量为 8000 时，两者仍相差约 0.04。评价所学的策略应使用另一份数据，或用交叉验证。
+\end{supfig}
+%%endbox
+
+\paragraph{作为加权分类的策略学习}
+上述关于遗憾的讨论表明，经验福利最大化在原则上是一种很有前景的策略学习方法。然而，要在实践中使用这一方法，就必须能够以计算上可行的方式求解优化问题 (5.16)。一般而言，这是一个颇具挑战性的（非凸）优化问题；但好在经验福利最大化问题在许多情形下等价于一个加权分类问题，从而使我们能够借鉴该文献中的计算思路。
+
+这里我们聚焦于最大化 AIPW 价值估计 (5.7)。作为第一步有益的变形，定义如下对称化目标：
+\begin{equation}
+  \widehat{A}_{\mathrm{AIPW}}(\pi) = \widehat{V}_{\mathrm{AIPW}}(\pi) - \widehat{V}_{\mathrm{AIPW}}(1 - \pi), \tag{Wager 5.21}
+\end{equation}
+即遵循 $\pi$ 相对于始终采取与 $\pi$ 相反行动的估计改进量。显然，$\pi$ 是 $\widehat{V}_{\mathrm{AIPW}}(\pi)$ 的极大值点当且仅当它是 $\widehat{A}_{\mathrm{AIPW}}(\pi)$ 的极大值点；因此可以等价地写作
+\begin{equation}
+  \hat{\pi}_{\mathrm{AIPW}} = \operatorname{argmax}\bigl\{\widehat{A}_{\mathrm{AIPW}}(\pi) : \pi \in \Pi\bigr\}. \tag{Wager 5.22}
+\end{equation}
+此外，由前文关于策略比较的讨论，可以验证
+\begin{equation}
+  \widehat{A}_{\mathrm{AIPW}}(\pi) = \frac{1}{n} \sum_{i=1}^{n} \bigl(2\pi(X_i) - 1\bigr)\, \widehat{\Gamma}_i, \tag{Wager 5.23}
+\end{equation}
+其中 $\widehat{\Gamma}_i$ 如式 (5.10) 所定义。
+
+就优化而言，由此得到的关键结论是，我们可以将经验福利最大化问题改写为如下加权分类问题：
+\begin{equation}
+  \hat{\pi}_{\mathrm{AIPW}} = \operatorname{argmax}\left\{\frac{1}{n} \sum_{i=1}^{n} \underbrace{\bigl(2\pi(X_i) - 1\bigr)\,\operatorname{sign}\!\bigl(\widehat{\Gamma}_i\bigr)}_{\text{分类目标}} \underbrace{\bigl|\widehat{\Gamma}_i\bigr|}_{\text{样本权重}} : \pi \in \Pi\right\}. \tag{Wager 5.24}
+\end{equation}
+从定性上看，这里的直觉是：策略学习等价于尽量选择一个与 AIPW 得分符号相匹配的策略，其权重对应于 AIPW 得分的绝对值大小。在实践中，这一结果意味着我们可以调用任意加权分类软件包来优化目标函数并学得 $\hat{\pi}_{\mathrm{AIPW}}$。
+
+加权分类表述 (5.24) 在计算角度很有价值，但不宜对其过度解读。在典型的信噪比情形下，AIPW 得分 $\widehat{\Gamma}_i$ 的符号往往相当随机，实际上不可能可靠地预测这些符号。即便是最优策略 $\pi^*$，按分类表述来看也会犯许多“错误”；试图在分类指标上追求高准确率只会导致过拟合。完全可能出现这样的情形：经验福利最大化运行得非常出色（就相对于现状提高策略价值而言），但将标准分类诊断指标用于表述 (5.24) 时却显示表现不佳\footnote{再补充一点警示：我们已经证明，基于经验福利最大化的策略学习在计算上等价于分类目标的加权优化。然而，在许多应用中，实践者并非直接优化原始分类目标，而是优化代理目标（例如使用合页损失或 logistic 损失），因而可能很想对式 (5.24) 也采用类似近似。但本章给出的理论保证一般并不能推广到代理目标。例如，可以构造这样的情形：对式 (5.24) 采用“logistic”代理目标来学习，反而会使我们优先处理从处理中获益最少（而非最多）的人群；相关讨论见 Wager（2019）。}。
+
+%%box:sign
+\begin{supnote}[补充理解：分类准确率为什么很低]
+在上面的模拟中（样本量为 500），真正的最优策略与 AIPW 得分符号一致的比例只有 55\%，接近随机猜测；从数据学到的策略在同一批数据上为 59\%，反而更高。原因是得分的符号主要由残差决定，拟合这些符号就是拟合噪声。因此不应以分类准确率比较策略，应在未参与学习的数据中估计策略的价值。
+\end{supnote}
+%%endbox
+
+\paragraph{策略类 $\Pi$ 的作用}
+我们采用非参数模型（即 $\mu_{(w)}(x)$ 与 $e(x)$ 可以是一般函数），其中使福利最大化的无约束处理分配规则就是 $\pi_{\mathrm{unrestr}}^*(x) = 1(\{\tau(x) > 0\})$。然而，本章的目标并非寻找某种方式去逼近 $\pi_{\mathrm{unrestr}}^*(\cdot)$；相反，给定预先指定的策略类 $\Pi$，我们力图从 $\Pi$ 中学得一个近似遗憾最优的策略。例如，$\Pi$ 可以由线性决策规则、$k$-稀疏决策规则、深度为 $\ell$ 的决策树等组成。特别地，注意到我们从未假定 $\pi_{\mathrm{unrestr}}^*(\cdot) \in \Pi$。
+
+这一问题设定乍看之下或许令人意外。但在许多应用中，考虑在受限策略类上学习十分重要。一个关键原因在于，策略学习问题中的特征 $X_i$ 可以承担多种不同角色。首先，可能需要借助 $X_i$ 来实现无混杂性：
+\[
+  \{Y_i(0), Y_i(1)\} \indep W_i \mid X_i.
+\]
+一般而言，能够获取的处理前变量越多，无混杂性就越可信。为了得到关于真实世界的可信模型，应当利用广泛的特征为 $e(x)$ 和 $\mu_{(w)}(x)$ 建立灵活的非参数模型。
+
+另一方面，在部署策略 $\pi(\cdot)$ 时，我们对决策所用的特征和策略 $\pi(\cdot)$ 的形式应当谨慎得多。视具体应用而定，某些特征为实现无混杂性所必需，但用于处理选择时却会带来问题。这类特征包括在已部署系统中难以测量的特征、可被系统参与者操纵的特征，以及对应于受法律保护类别的特征。在此类情形下，这些特征必须保留在数据集中以识别因果效应，但集合 $\Pi$ 只应包含不依赖它们的策略 $\pi$。此外，许多应用对可合理部署的 $\pi(\cdot)$ 还有函数形式约束（例如，策略需要以非电子形式传达给员工，或需要采用非定量方法审查）。因此，学习策略时必须能够响应由应用驱动的约束，而这正是通过采用受限的允许策略类 $\Pi$ 来加以刻画的。
+
+%%box:class
+\begin{supfig}{策略类的限制}
+\supgraphic[0.98]{M08-class.pdf}
+模拟总体，$\tau(x)=0.4+x_1-1.2x_2^2$，$x_1$、$x_2$ 在 $[-1,1]$ 上均匀分布。颜色表示 CATE，斜线区域为建议处理的人群。左图不受限制，边界就是 $\tau(x)=0$。中图和右图分别是总体中最优的线性规则和深度为 2 的决策树，都不能重现弯曲的边界，但收益仍达到最优值的 89\% 和 92\%。误判的人大多在边界附近，效应接近零，损失很小。所有人都处理时收益为 0。
+\end{supfig}
+%%endbox
+
+\subsection*{文献注记}
+
+本章讨论背后的核心思路是：学习策略时自然应当关注的量是遗憾，而不是例如条件平均处理效应函数上的平方误差损失。Manski（2004）论证了这一观点。Stoye（2009）讨论了离散协变量下的精确极小极大遗憾策略学习，而 Hirano 和 Porter（2009）在试验极限框架下开展了渐近分析。
+
+无混杂性下的策略学习可以表述为加权分类问题——并且可以借用经验风险最小化的熟知结论来导出有用的遗憾界——这一洞见似乎在统计学（Zhao 等，2012）、计算机科学（Swaminathan 和 Joachims，2015）和经济学（Kitagawa 和 Tetenov，2018）领域各自独立发现。采用双重稳健评分规则的策略学习性质由 Athey 和 Wager（2021）导出。该文还考察了更一般设定下的策略学习，例如对连续处理的“助推”干预，以及利用工具变量识别内生处理效应的情形。Mbakop 和 Tabord-Meehan（2021）研究了经验福利最大化中的模型选择，以处理具有无穷 VC 维的策略类；Zhou、Athey 和 Wager（2023）则研究了存在多种可能行动时的结构化处理选择问题。
+
+本章讨论了按 $\sqrt{\mathrm{VC}(\Pi)/n}$ 缩放的收敛速度。若寻求对 $\tau(x)$ 一致成立的保证，这是所能达到的最优收敛速度；并且当处理效应的强度随样本量按 $1/\sqrt{n}$ 速度衰减时，该速度是紧的。然而，若针对固定的 $\tau(x)$ 考察渐近性质，则会出现超效率现象，能够获得快于 $1/\sqrt{n}$ 的收敛速度（Luedtke 和 Chambaz，2020）；这一现象与基于经验风险最小化的分类问题中“大间隔”对遗憾界的改进密切相关。
+
+用于评估处理优先排序规则的 Qini 曲线最早引入于营销学文献，用以量化定向营销活动的价值。Imai 和 Li（2023）在 Neyman 模型下对随机对照试验中的 Qini 曲线给出了现代统计学的分析。Yadlowsky 等（2025）在能够容纳去偏机器学习的一般观察性研究设定下，对包括 Qini 曲线和 TOC 曲线在内的不同处理优先排序规则评估方法给出了统一分析。Kalashnov 等（2026）在处理成本同样未知且需要估计的设定下，用 Qini 曲线作成本收益分析；Sverdrup 等（2025）则针对允许多个行动的处理优先排序规则开展了同类研究。
+
+策略学习是一个活跃的研究领域，近年来取得了许多新进展。例如，Bertsimas 和 Kallus（2020）将通过优化特定问题的经验价值函数来学习策略的原则推广到库存管理等广泛场景；Luedtke 和 van der Laan（2016）讨论了最优策略价值的统计推断；Kallus 和 Zhou（2021）则研究了如何以对无混杂性可能失效具有稳健性的方式学习策略。

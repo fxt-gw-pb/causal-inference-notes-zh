@@ -1,0 +1,227 @@
+% Wager 第 4 章（4.1–4.2 节与文献注记）配套译读
+% 原书范围：PDF 第 45–57 页（印刷页 44–56 页）
+\compstart{Wager 第 4 章}{估计异质性处理效应}{Estimating Heterogeneous Treatment Effects}
+
+在许多应用领域中，人们希望超越平均效应，进一步理解处理效应如何在不同个体之间变化。在个体化医疗中，我们可能希望识别比其他患者更可能从某种药物中获益（或更不容易出现副作用）的患者群体；在在线营销中，则可能希望识别更有可能对某项优惠作出响应的客户群体。本章介绍并比较多种用于估计异质性处理效应的方法。
+
+\paragraph{条件平均处理效应}
+贯穿本章，我们将沿用第 26 章所考虑的同一“基本设定”，即假定 SUTVA、无混杂性与重叠性成立；不过，我们不再聚焦于平均处理效应，而是着力于估计、理解并最终利用不同个体对处理响应的异质性。乍看之下，人们或许认为估计处理效应异质性应当以针对单个个体 $i$ 的个体处理效应（ITE）$\Delta_i = Y_i(1) - Y_i(0)$ 为目标。然而，即便在很强的假定下，ITE 通常也无法点识别，因此直接以 ITE 本身为目标的方法往往并不实用。
+
+在无混杂性下，量化处理效应异质性的一种更实用的途径是借助\term{条件平均处理效应}{conditional average treatment effect}（CATE）
+\begin{equation}
+  \tau(x) = \E\bigl[Y_i(1) - Y_i(0) \mid X_i = x\bigr]. \tag{Wager 4.1}
+\end{equation}
+
+CATE 仍是平均效应，但现在我们考察的是：在对潜在的效应修饰因素 $X_i$ 取条件时，这一效应如何变化。注意到 CATE 的定义取决于式 (4.1) 中所用的处理前协变量：如果对更丰富的协变量集合取条件，CATE 函数就会具有更强的表达能力（并捕获底层 ITE 方差中更高的比例）。
+
+将 CATE 作为统计目标有许多理由。它易于理解和处理，而且与 ITE 不同，它是点识别的。此外，关注 CATE 还有严格的决策论理由。例如，下面的结论（此处略去证明）表明，功利主义定向规则可以表示为基于 CATE 的阈值规则。
+
+\paragraph{命题 4.1}
+在第 26 章所述包含 SUTVA、无混杂性与重叠性的基本设定下，设决策者对个体 $i$ 采用处理 $w$ 可获得回报 $Y_i(w)$，且每次给予处理均需支付成本 $C$（对照没有成本）。那么，在所有关于已观测处理前协变量 $X_i$ 可测的决策规则中，对 CATE 大于成本 $C$ 的个体施加处理的决策规则，即 $1(\{\tau(X_i) > C\})$，能够最大化期望回报。
+
+\paragraph{例 5}
+Kitagawa 和 Tetenov（2018）讨论了《国家职业培训伙伴关系法》（JTPA）下培训与求职援助资格的最优定向问题。在此问题中，处理 $W_i$ 为项目参与资格，结局 $Y_i$ 为处理分配后 30 个月内的收入，可用于定向的处理前协变量为 $X_i = \{\text{受教育程度},\, \text{收入}\}$。福利最大化定向规则随之将 CATE 与处理成本相比较\footnote{与前面一样，CATE 的取值取决于定义它所用的协变量集合 $X_i$。在这一应用中，也可以尝试对更大的协变量集合取条件来估计处理效应，例如 $X_i = \{\text{受教育程度},\, \text{收入},\, \text{年龄},\, \text{家庭状况},\, \text{过往经历},\, \dots\}$，从而得到表达能力更强的 CATE。命题 4.1 表明，给定一组可用于定向的已测处理前协变量，从福利最大化的角度看，使用基于这些协变量的 CATE 是最优的。不过在实际应用中，还可能需要考虑其他因素；关于这一主题的进一步讨论见第 30 章。}。
+
+\paragraph{正则化偏倚}
+在介绍 CATE 的估计方法之前，先回顾一种简单基准方法所面临的问题会很有帮助。在无混杂性下，CATE 可以写作条件响应曲面之差：
+\begin{equation}
+  \tau(x) = \mu_{(1)}(x) - \mu_{(0)}(x), \qquad \mu_{(w)}(x) = \E\bigl[Y_i \mid X_i = x, W_i = w\bigr]. \tag{Wager 4.2}
+\end{equation}
+
+因此，只要分别在对照组和处理组上各自做相合的非参数回归以拟合 $\hat{\mu}_{(0)}(\cdot)$ 与 $\hat{\mu}_{(1)}(\cdot)$，再以两者之差估计 CATE，就能直接得到 $\tau(\cdot)$ 的一个相合估计量。沿用 Künzel 等（2019）的命名，这一估计量通常称为\term{T-学习器}{T-learner}：
+\begin{equation}
+  \hat{\tau}_T(x) = \hat{\mu}_{(1)}(x) - \hat{\mu}_{(0)}(x). \tag{Wager 4.3}
+\end{equation}
+
+然而，尽管 T-学习器是相合的，但在有限样本下，它可能因一种称为正则化偏倚的现象而表现不佳：由于 $\hat{\mu}_{(0)}(\cdot)$ 与 $\hat{\mu}_{(1)}(\cdot)$ 是分别拟合的，这两个函数最终可能受到不同方式的正则化，从而使 CATE 的估计 $\hat{\tau}_T(x)$ 出现虚假的变化。若所采用的估计方法中正则化强度依赖样本量，且对照组个体远多于处理组个体（或反之），这一问题会尤为突出\footnote{在以下讨论中，我们假定读者已熟悉统计学习中关于偏倚、方差、正则化、交叉验证等的标准结论。有关这些主题的优秀参考资料见 Hastie、Tibshirani 和 Friedman（2009）第 5 章。}。
+
+Wager 图 4.1 说明了这一问题。该例中不存在处理效应，即 $\mu_{(0)}(x) = \mu_{(1)}(x)$ 且 $\tau(x) = 0$，但两条回归曲面都随 $x$ 振荡。数据采集自 $\pi = 0.1$ 的随机试验，因此对照组个体远多于处理组个体。于是对照组有足够样本使 $\hat{\mu}_{(0)}(\cdot)$ 得到良好估计，并捕获条件响应函数底层的振荡。另一方面，处理组个体很少，对 $\hat{\mu}_{(1)}(\cdot)$ 所能做的最好选择只能是施加强正则化，从而得到一条关于 $x$ 几乎为常数的估计曲线。单看各自本身，估计值 $\hat{\mu}_{(0)}(\cdot)$ 与 $\hat{\mu}_{(1)}(\cdot)$ 都是合理的；然而，一旦如式 (4.3) 那样取两者之差，就会在 $\hat{\tau}_T(x)$ 中看到强烈的表观异质性——这令人担忧，因为在此例中真实的 $\tau(x)$ 处处为 0。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{wager4-1.pdf} % book: Figure 4.1
+  \caption*{\textbf{Wager 图 4.1}\quad 正则化偏倚示意图。对照组（蓝色）与处理组（红色）个体抽自同一分布。数据生成自 $\pi = 0.1$ 的随机对照试验（RCT），因此对照组个体多于处理组个体。样条回归为 $\mu_{(0)}(x)$ 学得振荡较明显的模型，而为 $\mu_{(1)}(x)$ 学得平坦的模型。这导致 CATE 估计（图中阴影所示）呈现振荡，而此处真实的 CATE 恒为 0。}
+\end{figure}
+
+T-学习器的第二个隐患是\term{正则化诱发的混杂}{regularization-induced confounding}，它源于 T-学习器没有显式考虑倾向评分的变化。若 $e(x)$ 变化幅度较大，那么 $\hat{\mu}_{(0)}(\cdot)$ 将主要由对照组个体较多的区域（即 $e(x)$ 更接近 0 的区域）的数据驱动，而 $\hat{\mu}_{(1)}(\cdot)$ 则主要由处理组个体较多的区域（即 $e(x)$ 更接近 1 的区域）驱动。如果用于学习 $\hat{\mu}_{(0)}(\cdot)$ 与 $\hat{\mu}_{(1)}(\cdot)$ 的数据之间存在协变量偏移，就可能给两者之差 $\hat{\tau}_T(x)$ 带来偏倚。
+
+\compsub{Wager 4.1}{半参数建模}
+
+我们对正则化偏倚的分析清楚地表明，任何优秀的 CATE 估计方法都应当“聚焦”于准确估计 CATE $\tau(x)$——而在灵活的统计学习设定下，这与同时准确估计 $\mu_{(0)}(x)$ 和 $\mu_{(1)}(x)$ 未必是一回事。为了理解成功针对 CATE 展开估计需要具备什么条件，从如下半参数设定出发会很有帮助\footnote{我们几乎总是希望构造的基 $\psi(\cdot)$ 包含截距项，即 $\psi(\cdot)$ 的某个分量为常数。通常可以隐含保留这一点而不致歧义；但在使用惩罚回归时，就有必要将截距项单独列出。}：
+\begin{equation}
+  \tau(x) = \psi(x) \cdot \beta, \qquad \psi : \mathcal{X} \to \mathbb{R}^d, \qquad \beta \in \mathbb{R}^d. \tag{Wager 4.4}
+\end{equation}
+
+例如，在例 5 的语境下，如果 $\mathcal{X}$ 包含关于收入与受教育程度的非结构化数据，就可以令 $\psi(x) = \{\text{上一年收入},\, \text{是否具有高中学历},\, \text{是否具有大学学历}\}$。
+
+我们将这一设定称为半参数的，是因为整体设定是非参数的（特别地，$\mu_{(0)}(x)$ 与 $e(x)$ 均为任意函数），而我们在所关注的核心成分上施加了参数设定。在模型 (4.4) 下，估计 CATE 归结为估计 $\beta$。在第 26 章的基本设定下，记 $\varepsilon_i(w) = Y_i(w) - \mu_{(w)}(X_i)$，加上参数约束 (4.4) 后，可以将数据生成分布改写为如下\term{部分线性模型}{partially linear model}：
+\begin{equation}
+  Y_i(w) = \mu_{(0)}(X_i) + w\,\psi(X_i) \cdot \beta + \varepsilon_i(w). \tag{Wager 4.5}
+\end{equation}
+
+Robinson（1988）研究了这类问题，并指出为了估计 $\beta$，将式 (4.5) 改写为如下形式十分有益：
+\begin{equation}
+  \begin{aligned}
+    &Y_i - m(X_i) = \bigl(W_i - e(X_i)\bigr)\,\psi(X_i) \cdot \beta + \varepsilon_i, \quad \text{其中} \\
+    &m(x) = \E\bigl[Y_i \mid X_i = x\bigr] = \mu_{(0)}(x) + e(x)\,\psi(x) \cdot \beta
+  \end{aligned} \tag{Wager 4.6}
+\end{equation}
+表示对 $W_i$ 取边际后观测值 $Y_i$ 的条件期望，且 $\varepsilon_i = \varepsilon_i(W_i)$。
+
+式 (4.6) 表明，如果已知 $m(x)$ 和 $e(x)$，就可以通过一个简单的回归算法来估计 $\beta$：首先定义 $\widetilde{Y}_i^* = Y_i - m(X_i)$ 与 $\widetilde{Z}_i^* = \psi(X_i)(W_i - e(X_i))$，再通过运行\term{残差对残差回归}{residual-on-residual regression} $\widetilde{Y}_i^* \sim \widetilde{Z}_i^*$ 来估计 $\hat{\beta}^*$。当然，在实际应用中 $e(x)$ 未必已知，而 $m(x)$ 几乎从不已知，因此上述做法并不可行。
+
+不过，第 26 章的讨论启发我们借助去偏机器学习框架尝试一种代入方法：先用任选的机器学习方法估计未知成分 $m(x)$ 与 $e(x)$，再通过交叉拟合将它们代入式 (4.6)：
+\begin{enumerate}
+  \item 采用任选的方法分别运行非参数回归 $Y \sim X$ 与 $W \sim X$，得到 $\hat{m}(x)$ 与 $\hat{e}(x)$。
+  \item 利用交叉拟合残差定义变换后的特征 $\widetilde{Y}_i = Y_i - \hat{m}^{(-k(i))}(X_i)$ 与 $\widetilde{Z}_i = \psi(X_i)\bigl(W_i - \hat{e}^{(-k(i))}(X_i)\bigr)$。
+  \item 运行线性回归 $\widetilde{Y}_i \sim \widetilde{Z}_i$ 估计 $\hat{\beta}$。
+\end{enumerate}
+
+如下文所证明，这一残差对残差回归估计量具有类似于第 26 章定理 3.2 为 AIPW 所建立的特殊性质：只要非参数成分的估计达到合理精度，$\hat{\beta}$ 便与理想（oracle）估计量 $\hat{\beta}^*$ 渐近等价，并在 $1/\sqrt{n}$ 尺度上满足中心极限定理\footnote{这一性质十分特殊：对大多数估计量而言，在有实用价值的条件下，其交叉拟合代入版本并不会与理想版本渐近等价。一般而言，这一性质要求估计量是“Neyman 正交”的；特别地，AIPW 与残差对残差回归均满足 Neyman 正交性。对 Neyman 正交性及其成立条件给出抽象刻画超出本书范围；关于这一主题的深入研究见 Chernozhukov 等（2022a）。}。
+
+\paragraph{定理 4.2}
+在第 26 章所述包含 SUTVA、无混杂性与重叠性的基本设定下，设式 (4.4) 成立，回归特征有界 $\|\psi(X_i)\|_\infty \leq M$，且我们按上述方式采用 $K$ 折交叉拟合版本的残差对残差回归来估计 $\beta$。进一步假设，我们对非参数成分所用的估计量对所有折 $k = 1, \dots, K$ 均满足
+\begin{equation}
+  \begin{aligned}
+    &n^{2\alpha_m} \frac{1}{|\{i : k(i) = k\}|} \sum_{\{i : k(i) = k\}} \bigl(\hat{m}^{(-k)}(X_i) - m(X_i)\bigr)^2 \to_p 0, \\
+    &n^{2\alpha_e} \frac{1}{|\{i : k(i) = k\}|} \sum_{\{i : k(i) = k\}} \bigl(\hat{e}^{(-k)}(X_i) - e(X_i)\bigr)^2 \to_p 0,
+  \end{aligned} \tag{Wager 4.7}
+\end{equation}
+其中存在满足 $\alpha_m \geq 0$、$\alpha_e \geq 1/4$ 与 $\alpha_m + \alpha_e \geq 1/2$ 的常数。那么，记 $\widetilde{Y}_i^*$ 与 $\widetilde{Z}_i^*$ 为式 (4.6) 下方定义的理想残差，只要 $\Var[\widetilde{Z}_i^*]$ 满秩，就有
+\begin{equation}
+  \sqrt{n}\bigl(\hat{\beta} - \beta\bigr) \Rightarrow \mathcal{N}(0, V_\beta), \qquad V_\beta = \Var\bigl[\widetilde{Z}_i^*\bigr]^{-1} \E\Bigl[\bigl(\varepsilon_i \widetilde{Z}_i^*\bigr)^{\otimes 2}\Bigr] \Var\bigl[\widetilde{Z}_i^*\bigr]^{-1}. \tag{Wager 4.8}
+\end{equation}
+
+\begin{proof}
+在我们的基本设定与式 (4.4) 下，式 (4.6) 可以视为一个设定正确且具异方差误差的线性模型。因此，关于异方差下线性回归的标准分析（White，1980）立即推出，理想残差对残差回归估计量 $\hat{\beta}^*$ 满足极限结论 (4.8)。于是只需证明 $\sqrt{n}(\hat{\beta} - \hat{\beta}^*) \to_p 0$。
+
+我们可以将可行与理想残差对残差回归估计量显式写出：
+\begin{equation}
+  \hat{\beta} = \left(\frac{1}{n}\sum_{i=1}^n \widetilde{Z}_i^{\otimes 2}\right)^{-1} \frac{1}{n}\sum_{i=1}^n \widetilde{Z}_i \widetilde{Y}_i, \qquad \hat{\beta}^* = \left(\frac{1}{n}\sum_{i=1}^n \widetilde{Z}_i^{*\otimes 2}\right)^{-1} \frac{1}{n}\sum_{i=1}^n \widetilde{Z}_i^* \widetilde{Y}_i^*. \tag{Wager 4.9}
+\end{equation}
+
+我们先证明，对每一折 $k$，均有
+\[
+  \sqrt{n}\left(\frac{1}{n}\sum_{\{i : k(i) = k\}} \widetilde{Z}_i \widetilde{Y}_i - \frac{1}{n}\sum_{\{i : k(i) = k\}} \widetilde{Z}_i^* \widetilde{Y}_i^*\right) \to_p 0.
+\]
+为此，将 $\widetilde{Y}_i$、$\widetilde{Z}_i$ 等展开写出：
+\begin{align*}
+  &\sum_{\{i : k(i) = k\}} \psi(X_i)\bigl(W_i - \hat{e}^{(-k)}(X_i)\bigr)\bigl(Y_i - \hat{m}^{(-k)}(X_i)\bigr) - \psi(X_i)\bigl(W_i - e(X_i)\bigr)\bigl(Y_i - m(X_i)\bigr) \\
+  &\quad = \sum_{\{i : k(i) = k\}} \psi(X_i)\bigl(W_i - e(X_i)\bigr)\bigl(m(X_i) - \hat{m}^{(-k)}(X_i)\bigr) \\
+  &\qquad + \sum_{\{i : k(i) = k\}} \psi(X_i)\bigl(e(X_i) - \hat{e}^{(-k)}(X_i)\bigr)\bigl(Y_i - m(X_i)\bigr) \\
+  &\qquad + \sum_{\{i : k(i) = k\}} \psi(X_i)\bigl(e(X_i) - \hat{e}^{(-k)}(X_i)\bigr)\bigl(m(X_i) - \hat{m}^{(-k)}(X_i)\bigr).
+\end{align*}
+接下来，完全按照第 26 章定理 3.2 的证明方式界定这三项：对前两项利用交叉拟合；对最后一项则使用 Cauchy–Schwarz 不等式（依托我们的假定 $\alpha_m + \alpha_e \geq 1/2$ 与 $\|\psi(X_i)\|_\infty \leq M$）。
+
+同样地，结论
+\[
+  \sqrt{n}\left(\frac{1}{n}\sum_{\{i : k(i) = k\}} \widetilde{Z}_i^{\otimes 2} - \frac{1}{n}\sum_{\{i : k(i) = k\}} \widetilde{Z}_i^{*\otimes 2}\right) \to_p 0
+\]
+可由相同论证得到，只是此处需要在 Cauchy–Schwarz 界中用到 $2\alpha_e \geq 1/2$。最后，将各部分合并，借助 Slutsky 引理、如下事实
+\[
+  \frac{1}{n}\sum_{i=1}^n \widetilde{Z}_i^{*\otimes 2} \to_p \Var\bigl[\widetilde{Z}_i^*\bigr] \succ 0,
+\]
+以及矩阵求逆在满秩矩阵邻域内的连续性，即得证。
+\end{proof}
+
+\paragraph{常效应模型}
+半参数建模的一个有趣特例是常处理效应模型
+\begin{equation}
+  \mu_{(1)}(x) - \mu_{(0)}(x) = \tau, \tag{Wager 4.10}
+\end{equation}
+即断言处理效应不随协变量变化；这是式 (4.4) 在 $\psi(x) = 1$ 时的特例。因此，我们也可以将上文发展的残差对残差回归方法应用于这一设定，从而得到如下结果：
+
+\paragraph{推论 4.3}
+在第 26 章包含 SUTVA、无混杂性与重叠性的基本设定下，设常处理效应模型 (4.10) 成立，并采用非参数成分满足式 (4.7) 的交叉拟合代入残差对残差估计量来估计 $\tau$。则
+\begin{equation}
+  \begin{aligned}
+    &\sqrt{n}(\hat{\tau} - \tau) \Rightarrow \mathcal{N}(0, V_\tau), \\
+    &V_\tau = \frac{\E\Bigl[e(X_i)\bigl(1 - e(X_i)\bigr)\bigl((1 - e(X_i))\sigma_{(1)}^2(X_i) + e(X_i)\sigma_{(0)}^2(X_i)\bigr)\Bigr]}{\E\bigl[e(X_i)(1 - e(X_i))\bigr]^2}.
+  \end{aligned} \tag{Wager 4.11}
+\end{equation}
+
+注意到，在模型 (4.10) 下，也可以用估计平均处理效应的方法（例如 AIPW）来估计参数 $\tau$（因为当处理效应恒为常数 $\tau$ 时，平均处理效应也等于 $\tau$）。然而，在此情形下，AIPW 通常不如残差对残差回归估计量准确。特别地，在式 (4.10) 成立且 $\sigma_{(0)}^2(x) = \sigma_{(1)}^2(x) = \sigma^2$ 的特例下，有\footnote{此处由于 CATE 为常数，第 26 章式 (3.5) 中 $V_{\mathrm{AIPW}}$ 里的项 $\Var[\tau(X_i)]$ 消失。}
+\begin{equation}
+  V_\tau = \frac{\sigma^2}{\E\bigl[e(X_i)(1 - e(X_i))\bigr]} \leq \sigma^2\,\E\left[\frac{1}{e(X_i)(1 - e(X_i))}\right] = V_{\mathrm{AIPW}}, \tag{Wager 4.12}
+\end{equation}
+其中上述不等式由 Jensen 不等式得到。这一观察凸显出一个事实：针对特定目标，估计量的效率密切依赖于所作的假定。我们在第 26 章中证明了 AIPW 在一般非参数设定下是有效（efficient）的；然而，一旦加入像式 (4.10) 这样的额外约束，利用该约束的估计量就可以表现得更好\footnote{使用残差对残差估计量的一个风险当然在于常处理效应模型 (4.10) 可能存在误设。原书习题 5 考察了模型误设时残差对残差估计量的表现。（译注：习题未收入本讲义，相应的结论见第 25 章注 9.3.3。）}。
+
+\compsub{Wager 4.2}{处理效应异质性的损失函数}
+
+如果我们相信半参数设定 (4.4)，上文发展的残差对残差回归估计量便十分有用。不过，为了实现我们在一般无混杂性设定下估计 CATE 的最初目标，还需要将这一估计量推广到完全非参数的设定。
+
+作为如何实现这一推广的背景，先看这一推广在简单预测问题（即由特征 $X_i$ 预测实值结局 $Y_i$）中是如何完成的。做预测的经典方法是线性回归，而如今决策树、boosting 和神经网络等方法提供了极具吸引力的非参数替代方案。这一演进中的核心思路包括：采用灵活的基展开来表达更复杂的信号；引入惩罚机制，使得即便采用高维基展开也能控制学得预测函数的复杂度；通过交叉验证调节惩罚强度；以及利用决策树和神经网络等算法技术，自适应地生成契合手头任务的基展开。Hastie、Tibshirani 和 Friedman（2009）对这些概念作了详尽的专著阐述，其中第 3、5、7 章与下文讨论尤为相关。
+
+我们此处的任务是将这些概念全部运用到 CATE 估计中。为此，我们首先把上文的残差对残差回归改写为一个损失最小化问题。回顾简单预测情形：基于 $n$ 个样本将 $Y_i$ 对 $\psi(X_i)$ 回归所得的普通最小二乘解 $\hat{\beta}$，可以通过最小化平方误差损失来刻画：
+\begin{equation}
+  \hat{\beta} = \operatorname{argmin}_\beta \left\{\frac{1}{n}\sum_{i=1}^n \ell_{\mathrm{reg}}\bigl(Y_i;\, \psi(X_i) \cdot \beta\bigr)\right\}, \qquad \ell_{\mathrm{reg}}(y;\, z) = (y - z)^2. \tag{Wager 4.13}
+\end{equation}
+
+按同样的论证，可以验证我们的残差对残差回归算法也在最小化某个最小二乘目标函数，即\footnote{如果已知真实倾向评分 $e(x)$，可以（也应当）直接用它替代交叉拟合估计值 $\hat{e}^{(-k)}(x)$。}
+\begin{equation}
+  \begin{aligned}
+    &\hat{\beta} = \operatorname{argmin}_\beta \left\{\frac{1}{n}\sum_{i=1}^n \hat{\ell}^{(-k(i))}\bigl(X_i, Y_i, W_i;\, \psi(X_i) \cdot \beta\bigr)\right\} \\
+    &\hat{\ell}^{(-k)}(x, y, w;\, z) = \Bigl(\bigl(y - \hat{m}^{(-k)}(x)\bigr) - \bigl(w - \hat{e}^{(-k)}(x)\bigr) z\Bigr)^2.
+  \end{aligned} \tag{Wager 4.14}
+\end{equation}
+
+式 (4.13) 与式 (4.14) 的一个关键差异在于，在我们的设定中，“损失”函数 $\hat{\ell}^{(-k)}$ 依赖于数据，并以我们对 $m(\cdot)$ 和 $e(\cdot)$ 的交叉拟合预测作为输入。损失函数以这种方式依赖数据，会在后续带来技术挑战；但这并不妨碍我们继续推进算法设计。
+
+现在我们可以将统计学习的路线图应用于 CATE 估计。我们仍从半参数设定 (4.4) 出发，但改为考虑特征映射 $\psi : \mathcal{X} \to \mathbb{R}^{d_n}$，它随样本量增大将输入协变量 $X_i$ 映射到维数越来越高的表示中。例如，$\psi$ 可以由项数不断增加的多项式基函数或三角基函数组成。这一思路的动机在于，只要纳入足够多的基函数，就能用这组基准确表示任何合理的 CATE 函数，即存在某个 $\beta \in \mathbb{R}^{d_n}$ 使得 $\tau(x) \approx \psi(x) \cdot \beta$（Chen，2007）。
+
+统计学习路线图的第二步是引入惩罚以控制学得的 CATE 函数的复杂度，因为当 $d_n$ 相对 $n$ 较大时，直接以协变量 $\psi(x)$ 运行残差对残差回归可能会不稳定。此处的一种选择是使用 lasso 惩罚（Tibshirani，1996），即对 $\beta$ 的绝对值之和施加惩罚\footnote{我们把截距单独列出，以明确表明不对它施加惩罚。这保证了 lasso 惩罚将估计值向“无处理效应异质性”正则化，而不是向“零处理效应”正则化。}：
+\begin{equation}
+  \begin{aligned}
+    &\hat{\tau}(x) = \hat{\alpha} + \psi(x) \cdot \hat{\beta}, \\
+    &\bigl(\hat{\alpha}, \hat{\beta}\bigr) = \operatorname{argmin}_{\alpha, \beta} \left\{\frac{1}{n}\sum_{i=1}^n \hat{\ell}^{(-k(i))}\bigl(X_i, Y_i, W_i;\, \alpha + \psi(X_i) \cdot \beta\bigr) + \lambda \sum_{j=1}^{d_n} |\beta_j|\right\},
+  \end{aligned} \tag{Wager 4.15}
+\end{equation}
+其中 $\lambda \geq 0$ 是控制学得函数复杂度的惩罚参数。审慎选择 $\lambda$，既能继续获得良好的估计 $\hat{\tau}(x)$，又能防范 $\psi(x)$ 高维时出现的过拟合或数值不稳定风险。取 $\lambda = 0$ 对应于对 $\tau(x)$ 作无惩罚的残差对残差最小二乘估计；而在 $\lambda \to \infty$ 的极限下，所有系数 $\hat{\beta}$ 都会被压缩为 0，$\hat{\tau}(x)$ 则被推向常数函数。另一种简单的选择是使用岭惩罚，即在目标函数中加入一项 $\lambda \sum_{j=1}^{d_n} \beta_j^2$。
+
+为了将式 (4.15) 付诸实践，需要一种数据驱动的方法来选择调节参数 $\lambda$。最简单的做法是使用验证集，即假定我们可以获取 $n_{\mathrm{val}}$ 个独立的数据点（$i = 1, \dots, n_{\mathrm{val}}$）用于验证。为了选择 $\lambda$，我们先在一组候选 $\lambda$ 网格上运行式 (4.15)，得到大量候选估计 $\hat{\tau}_\lambda(x)$；然后选取使验证损失最小的 $\lambda$ 值\footnote{此处由于我们在新数据上评估损失函数 $\hat{\ell}(\cdot)$，不再需要借助交叉拟合来避免过拟合问题。当然，实践中仍需选择在验证集上使用哪一版本的 $\hat{\ell}(\cdot)$；一种简单合理的做法是对训练集上生成的各个交叉拟合损失函数取平均，即使用 $\hat{\ell}(\cdot) = K^{-1}\sum_{k=1}^K \hat{\ell}^{(-k)}(\cdot)$。}，
+\begin{equation}
+  \hat{\lambda} = \operatorname{argmin}_\lambda \left\{\frac{1}{n_{\mathrm{val}}} \sum_{\text{验证集}} \hat{\ell}\bigl(X_i, Y_i, W_i;\, \hat{\tau}_\lambda(X_i)\bigr)\right\}, \tag{Wager 4.16}
+\end{equation}
+最终采用 CATE 预测值 $\hat{\tau}(x) = \hat{\tau}_{\hat{\lambda}}(x)$。另一种无需独立验证集、与之类似的 $\lambda$ 选择方法是交叉验证；详情参见 Hastie、Tibshirani 和 Friedman（2009）第 7 章。
+
+从用于半参数建模的残差对残差回归估计量迈向完全灵活的非参数 CATE 估计量，最后一步是利用决策树、boosting 或神经网络等算法技术来自动选择优良的基展开 $\psi(x)$。然而，展开这一内容超出本书范围，我们请读者参阅 Nie 和 Wager（2021）以了解完整讨论。由此得到的算法框架称为\term{R-学习器}{R-learner}。Athey、Tibshirani 和 Wager（2019）提出的因果森林算法利用随机森林（Breiman，2001）实现了 R-学习器框架\footnote{将因果森林明确表述为一类 R-学习器的文献见 Athey 和 Wager（2019）。}。Foster 和 Syrgkanis（2023）给出的一般性理论结果表明，即便过渡到复杂的非参数设定，R-学习器仍保持定理 4.2 所体现的稳健性质。
+
+\paragraph{数值示例}
+下面我们测试基于 lasso 的 R-学习器方法 (4.15)，并将其与基于 lasso 的 T-学习器方法 (4.3) 相比较，后者的 $\hat{\mu}_{(0)}(\cdot)$ 与 $\hat{\mu}_{(1)}(\cdot)$ 均以预测变量 $\psi(X_i)$ 经 lasso 拟合得到。我们按如下方式独立生成 $n = 4000$ 个样本：
+\begin{align*}
+  &X \sim \mathcal{N}(0, I_{10 \times 10}), \quad W \sim \mathrm{Bernoulli}\bigl(e(X)\bigr), \quad e(X) = 1 \big/ \bigl(1 + e^{-(X_2 + X_3)}\bigr) \\
+  &Y(w) = 2\log\bigl(1 + e^{X_1 + X_2 + X_3}\bigr) + w\, 1(X_2 + X_3 \geq 0) + \varepsilon, \quad \varepsilon \sim \mathcal{N}(0, 1).
+\end{align*}
+
+原始协变量为 10 维，但信号显然是非线性的，因此简单线性方法在此并不适用。为应对这一挑战，我们将协变量展开为一个 2555 维的基展开 $\psi(X_i)$，其中既包含非线性项也包含协变量之间的交互项\footnote{我们使用 R 命令 \texttt{ns} 将所有特征展开为自由度为 7 的自然三次样条，再取这些样条项的全部二阶项（平方项和两两乘积）。}。随后采用经交叉验证选择 $\lambda$ 的 lasso 惩罚，以避免高维基展开带来的不稳定。
+
+这一设定的难点在于，$X_2 + X_3$ 较大的个体同时更可能接受处理、无论是否接受处理都有更大的基线效应，而且处理效应也更大。这类情形可能出现在例如评估教育项目时：若存在一类主动性较高的人群，他们既更倾向于主动寻求教育资源并从中获益，即便没有这些资源也本会取得相当不错的结局。在这类设定下，为避免正则化诱发的混杂，准确校正倾向评分与基线效应之间的相关性至关重要。
+
+R-学习器与 T-学习器的结果示于 Wager 图 4.2。图中纵轴显示 CATE 估计值 $\hat{\tau}(X_i)$，横轴显示 $X_{i2} + X_{i3}$。之所以如此选取横轴，是因为实际上我们知道真实 CATE 仅随 $X_{i2} + X_{i3}$ 变化。算法当然无法预先知晓这一点——正因如此，实际的 CATE 估计值 $\hat{\tau}(X_i)$ 也会依赖协变量的其他方面（在图中表现为估计值的表观噪声）。从图中可以看出，R-学习器的估计虽有一定噪声，但准确把握了 CATE 的总体量级。相比之下，T-学习器在此似乎受到严重的正则化诱发的混杂影响，极大地高估了 $\tau(X_i)$ 随 $X_{i2} + X_{i3}$ 增长的幅度。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{wager4-2.pdf} % book: Figure 4.2
+  \caption*{\textbf{Wager 图 4.2}\quad 基于 lasso 的 R-学习器与 T-学习器在测试集上生成的 CATE 估计。黑色虚线为真实的 CATE 函数；实线刻画 CATE 估计随 $X_2 + X_3$ 变化的平滑均值。}
+\end{figure}
+
+%%box:learners
+\begin{supfig}{混杂越强，T-学习器的偏倚越大}
+\supgraphic[0.94]{M05-learners.pdf}
+沿用正文的数值例子，把倾向评分改为 $e(X)=1/\{1+e^{-k(X_2+X_3)}\}$。$k=0$ 相当于随机试验，$k=1$ 为正文的设定。每种设定重复 36 次，点为平均值，竖线为标准差（\texttt{code/M05\_learners.R}）。DR-学习器以第 28.2 节的正交信号为因变量作 lasso 回归。
+
+左图为 CATE 的均方根误差。$k$ 由 0 增加到 1.5 时，T-学习器由 0.39 升到 0.84，DR-学习器由 0.32 升到 0.52，R-学习器由 0.32 升到 0.37。$k$ 越大，两组的协变量分布相差越大，T-学习器的两条回归曲面在各自缺少数据的区域误差越大。DR-学习器以倾向评分的倒数加权，$k$ 大时方差增加；R-学习器不除以倾向评分，受影响最小。
+
+右图为 $X_2+X_3>0$ 与 $X_2+X_3\le0$ 两部分的平均 CATE 估计值之差，真值为 1。T-学习器随 $k$ 增大而由偏低变为偏高，$k=0.5$ 时接近真值只是两种偏倚相抵。R-学习器约为 0.5：lasso 把估计向“效应没有异质性”压缩，因此低估了效应的差别。均方根误差较小不表示没有偏倚。
+\end{supfig}
+%%endbox
+
+\subsubsection*{文献注记}
+
+近年来，关于非参数 CATE 估计的文献受到了极大关注。部分 CATE 估计方法基于特定的机器学习方法，例如决策树（Athey 和 Imbens，2016）、随机森林（Athey、Tibshirani 和 Wager，2019）或贝叶斯树集成（Hahn、Murray 和 Carvalho，2020）。另一些方法更具通用性，可以与多种算法相搭配。本章讨论了 R-学习器（Nie 和 Wager，2021）；其他通用的 CATE 估计方法包括 X-学习器（Künzel 等，2019）、DR-学习器（Kennedy，2023）以及修正协变量学习器（Tian 等，2014）。
+
+本章未重点讨论的一个重要议题是：得到 CATE 估计之后接下来应当做什么。拟合 CATE 估计量之后，通常应当对输出作正式验证并量化异质性的强弱；Chernozhukov 等（2025）与 Yadlowsky 等（2025）给出了若干可行方案。同时，若拟合 CATE 模型的目的是指导处理选择，那么命题 4.1 表明，形如 $1(\{\hat{\tau}(x) > C\})$ 的经验阈值规则至少值得考虑。Manski（2004）、Stoye（2009）以及 Hirano 和 Porter（2009）从统计决策论的视角研究了这类阈值规则的性质。Kalashnov 等（2026）讨论了处理成本 $C_i$ 为随机变量且可能随协变量 $X_i$ 变化的情形。
+
+在理论结果方面，Kennedy 等（2024）证明了 R-学习器的一种变体在一组光滑性假定下对 CATE 估计达到极小极大最优，而 Foster 和 Syrgkanis（2023）为包含 R-损失在内的一类“正交”损失函数下的机器学习方法提供了理论保证。Zhao、Small 和 Ertefaie（2022）基于定理 4.2 中的半参数估计量构造算法，研究了高维线性设定下 CATE 的选择后推断问题。
+
+最后，再提及若干基于不同概念框架、研究处理效应异质性的工作。尽管 ITE 通常无法点识别，仍可为其寻求界或区间；Lei 和 Candès（2021）利用保形推断给出了这样一种方法。Ding、Feller 和 Miratrix（2019）在 Wager 第 1 章讨论过的严格 Neyman 随机化推断模型下研究了随机试验中的异质性处理效应估计，并考察了在不向潜在结局施加任何抽样假定的情形下，关于处理效应异质性能够得出哪些结论。

@@ -1,0 +1,254 @@
+% Ding 第 3 章切片 b（3.4–3.6 节）配套译读
+% 原书范围：PDF 第 59–66 页（印刷页 33–40 页，从 3.4 节至 3.7 Homework Problems 之前）
+
+\compsub{Ding 3.4}{LaLonde 试验数据的案例研究}
+
+我使用 LaLonde（1986）的试验数据来说明 FRT。该数据包含在 \texttt{Matching} 包（Sekhon，2011）中：
+\begin{RCode}[读入 LaLonde 试验数据]
+> library(Matching)
+> data(lalonde)
+> z = lalonde$treat
+> y = lalonde$re78
+\end{RCode}
+
+在上面的代码中，\texttt{z} 表示二分类处理向量，用于指示个体是否随机分配到职业培训项目；\texttt{y} 为结局向量，表示个体在 1978 年的实际收入。Ding 图 3.2 展示了处理与对照下结局的直方图。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding3-2.pdf} % book: Figure 3.2
+  \caption*{\textbf{Ding 图 3.2}\quad LaLonde 试验数据中结局的直方图：白色为处理组，灰色为对照组。竖线为结局的样本均值：实线对应处理组，虚线对应对照组。}
+\end{figure}
+
+下面的代码利用现有函数计算各检验统计量的观测值（译注：变量 \texttt{tauhat} 存的是假定等方差的两样本 $t$ 统计量，不是均值差 $\hat{\tau}$ 本身；由式 (3.6)、(3.7)，在 $H_{0\mathrm{F}}$ 下它是 $\hat{\tau}$ 的严格增函数，两者给出相同的 $p_{\mathrm{FRT}}$）：
+\begin{RCode}[计算检验统计量观测值：tauhat]
+> tauhat = t.test(y[z == 1], y[z == 0],
++                 var.equal = TRUE)$statistic
+> tauhat
+\end{RCode}
+\begin{verbatim}
+       t
+2.835321
+\end{verbatim}
+\begin{RCode}[计算检验统计量观测值：student]
+> student = t.test(y[z == 1], y[z == 0],
++                  var.equal = FALSE)$statistic
+> student
+\end{RCode}
+\begin{verbatim}
+       t
+2.674146
+\end{verbatim}
+\begin{RCode}[计算检验统计量观测值：W]
+> W = wilcox.test(y[z == 1], y[z == 0])$statistic
+> W
+\end{RCode}
+\begin{verbatim}
+      W
+27402.5
+\end{verbatim}
+\begin{RCode}[计算检验统计量观测值：D]
+> D = ks.test(y[z == 1], y[z == 0])$statistic
+> D
+\end{RCode}
+\begin{verbatim}
+        D
+0.1321206
+\end{verbatim}
+
+通过随机置换处理向量，可以得到各检验统计量随机化分布的蒙特卡罗近似，存入四个向量 \texttt{Tauhat}、\texttt{Student}、\texttt{Wilcox} 和 \texttt{Ks} 中。
+\begin{RCode}[蒙特卡罗随机置换近似随机化分布]
+> MC = 10^4
+> Tauhat   = rep(0, MC)
+> Student  = rep(0, MC)
+> Wilcox   = rep(0, MC)
+> Ks       = rep(0, MC)
+> for(mc in 1:MC)
++ {
++   zperm       = sample(z)
++   Tauhat[mc]  = t.test(y[zperm == 1], y[zperm == 0],
++                        var.equal = TRUE)$statistic
++   Student[mc] = t.test(y[zperm == 1], y[zperm == 0],
++                        var.equal = FALSE)$statistic
++   Wilcox[mc]  = wilcox.test(y[zperm == 1],
++                             y[zperm == 0])$statistic
++   Ks[mc]      = ks.test(y[zperm == 1],
++                         y[zperm == 0])$statistic
++ }
+\end{RCode}
+
+基于 FRT 的单侧 P 值均小于 0.05：
+\begin{RCode}[计算 FRT 单侧 P 值]
+> exact.pv = c(mean(Tauhat >= tauhat),
++              mean(Student >= student),
++              mean(Wilcox >= W),
++              mean(Ks >= D))
+> round(exact.pv, 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.002 0.002 0.006 0.040
+\end{verbatim}
+
+不使用蒙特卡罗方法，也可计算渐近 P 值，它们同样均小于 0.05：
+\begin{RCode}[计算渐近 P 值]
+> asym.pv = c(t.test(y[z == 1], y[z == 0],
++                    var.equal = TRUE)$p.value,
++             t.test(y[z == 1], y[z == 0],
++                    var.equal = FALSE)$p.value,
++             wilcox.test(y[z == 1], y[z == 0])$p.value,
++             ks.test(y[z == 1], y[z == 0])$p.value)
+> round(asym.pv, 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.005 0.008 0.011 0.046
+\end{verbatim}
+
+这些 P 值之间的差异既源于渐近近似，也因为 \texttt{t.test} 与 \texttt{wilcox.test} 默认采用双侧检验。为公平比较，需将前三个 $p_{\mathrm{FRT}}$ 乘以 2（译注：$D$ 取绝对值，本身对应双侧检验，所以第四个不必乘 2）。
+
+Ding 图 3.3 展示了四个检验统计量随机化分布的直方图及对应的观测值。前三个检验统计量的正态近似效果相当好，尽管如 Ding 图 3.2 所示，结局数据的底层分布远非正态。一般而言，像 Ding 图 3.3 这样的图形能为检验精确原假设提供更清晰的信息。近期，Bind 和 Rubin（2020）在论文标题中建议：“在可能时报告 Fisher 精确 P 值，并展示其底层的原假设随机化分布。”我赞同。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding3-3.pdf} % book: Figure 3.3
+  \caption*{\textbf{Ding 图 3.3}\quad 基于 LaLonde 试验数据的四个检验统计量随机化分布}
+\end{figure}
+
+\begin{rcheck}[R 复现：LaLonde 试验数据的 FRT]
+\texttt{code/C02\_frt\_lalonde.R} 用 \texttt{Matching} 包的同一份数据重跑本节代码。四个统计量的观测值和渐近 P 值与原书逐位相同；原书没有设随机数种子，FRT 的蒙特卡罗 P 值在第三位小数上与原书相差 0.001。
+\begin{RCode}[code/C02\_frt\_lalonde.R（运行结果）]
+== 检验统计量的观测值
+      tauhat      student            W            D 
+2.835321e+00 2.674146e+00 2.740250e+04 1.321206e-01 
+
+== FRT 单侧 P 值（原书 0.002 0.002 0.006 0.040）
+ tauhat student       W       D 
+  0.003   0.003   0.006   0.041 
+== 渐近 P 值（原书 0.005 0.008 0.011 0.046）
+[1] 0.005 0.008 0.011 0.046
+== 前三个 FRT P 值乘以 2 后
+ tauhat student       W 
+  0.005   0.005   0.011 
+
+== 均值差 tauhat 与两种方差
+均值差 1794.3 美元；FRT 原假设下的标准差 sqrt(n s^2/(n1 n0)) = 637.9；Neyman 标准误 sqrt(S1^2/n1 + S0^2/n0) = 671.0
+置换分布中均值差的标准差 649.1；FRT 单侧 P 值（以均值差为统计量）0.0026
+改用 2e5 次置换：标准差 637.8，单侧 P 值 0.0025（上面的 10^4 次含蒙特卡罗误差）
+\end{RCode}
+最后三行把统计量换成均值差本身：$H_{0\mathrm{F}}$ 下它的标准差由例 3.1 的公式 $\sqrt{n s^2 / (n_1 n_0)}$ 精确给出（637.9 美元），$10^4$ 次置换算出的 649.1 美元含蒙特卡罗误差，置换 $2 \times 10^5$ 次后为 637.8。Neyman 标准误（Ding 第 4 章）为 671.0 美元，比前者大，因为两组方差不等，且样本量较小的处理组方差较大（处理组收入的标准差约 7900 美元，对照组约 5500 美元）。
+\end{rcheck}
+
+\compsub{Ding 3.5}{随机试验与 FRT 的若干历史}
+
+\paragraph{3.5.1\quad James Lind 的试验}
+James Lind（1716--1794）是苏格兰医生，也是英国皇家海军卫生学的先驱。在他所处的时代，坏血病是水手死亡的主要原因。在发现维生素 C 之前，他开展了最早一批细节记录清晰的随机试验之一，并得出柑橘类水果可以治愈坏血病的结论。
+
+在 Lind（1753）中，他描述了如下将 12 名坏血病患者分配至 6 个组的随机试验。略作简化，这 6 个组分别为：
+\begin{enumerate}
+  \item 两人每天饮用一夸脱苹果酒；
+  \item 两人每天三次、每次服用二十五滴硫酸；
+  \item 两人每天三次、每次服用两勺醋；
+  \item 两人每天饮用半品脱海水；
+  \item 两人每天食用两个橙子和一个柠檬；
+  \item 两人每天服用一份辛辣糊剂并饮用大麦水。
+\end{enumerate}
+
+六天后，第五组患者康复，其余各组患者均未康复。若将处理简化为
+\[
+  Z_i = 1(\text{个体}\ i\ \text{接受了柑橘类水果})
+\]
+并将结局简化为
+\[
+  Y_i = 1(\text{个体}\ i\ \text{六天后康复}),
+\]
+则得到如下 $2 \times 2$ 表：
+\begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+    & $Y = 1$ & $Y = 0$ \\
+    \midrule
+    $Z = 1$ & 2 & 0 \\
+    $Z = 0$ & 0 & 10 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+这是该试验下所能观测到的最极端的 $2 \times 2$ 表，数据包含强有力证据，支持柑橘类水果对治愈坏血病具有正向效应。在统计学上，如何度量这一证据的强度？
+
+按照 FRT 的逻辑，如果处理完全没有效应（在 $H_{0\mathrm{F}}$ 下），这一极端 $2 \times 2$ 表出现的概率为
+\[
+  \frac{1}{\binom{12}{2}} = \frac{1}{66} = 0.015
+\]
+即 $p_{\mathrm{FRT}}$。在 $H_{0\mathrm{F}}$ 下，这显得出人意料：在 0.05 的水平下可以轻易拒绝 $H_{0\mathrm{F}}$。
+
+\paragraph{3.5.2\quad 女士品茶}
+Fisher（1935）描述了下面这一著名的“女士品茶”（\emph{Lady Tasting Tea}）试验。\footnote{这后来成为 Salsburg（2001）一部关于现代统计学史著作的书名。}一位女士声称，她能分辨冲泡奶茶的两种方式：一种是先加奶，另一种是先加茶。在大多数人看来，这听起来或许有些奇怪。作为统计学家，Fisher 设计了一项试验，以检验这位女士是否真的能分辨这两种冲泡奶茶的方式。
+
+他冲泡了 8 杯茶，其中 4 杯先加奶，另 4 杯先加茶。随后，他按随机顺序将这 8 杯茶呈给这位女士，请她挑出先加奶的 4 杯。最终的试验结果可汇总为如下 $2 \times 2$ 表：
+\begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    & 先加奶（女士） & 先加茶（女士） & 合计 \\
+    \midrule
+    先加奶（Fisher） & $X$ & $4 - X$ & 4 \\
+    先加茶（Fisher） & $4 - X$ & $X$ & 4 \\
+    合计 & 4 & 4 & 8 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+$X$ 可取值 $0, 1, 2, 3, 4$。在实际试验中，$X = 4$，这是最极端的数据，强烈提示这位女士能分辨这两种冲泡奶茶的方式。同样，如何度量这一证据的强度？
+
+在“这位女士无法分辨差异”的原假设下，在 $\binom{8}{4} = 70$ 种可能的顺序中，只有一种会产生 $X = 4$ 的 $2 \times 2$ 表。因此 P 值为
+\[
+  p_{\mathrm{FRT}} = \frac{1}{70} = 0.014.
+\]
+给定显著性水平 0.05，我们拒绝该原假设。
+
+\paragraph{3.5.3\quad 试验的两条 Fisher 原则}
+在 3.5.1 节和 3.5.2 节的上述两个例子中，$p_{\mathrm{FRT}}$ 的合理性源于试验的随机化。这凸显了第一条 Fisher 试验原则：\emph{随机化}。
+
+此外，上述两项试验在某种意义上是能够得出具有统计意义结果的最小试验。例如，若 Lind 在六个组中每组只分配一名患者，则最小 P 值为
+\[
+  \frac{1}{\binom{6}{1}} = \frac{1}{6} = 0.167;
+\]
+若 Fisher 只冲泡 6 杯茶，其中 3 杯先加奶、另 3 杯先加茶，则最小 P 值为
+\[
+  \frac{1}{\binom{6}{3}} = \frac{1}{20} = 0.05.
+\]
+我们在 0.05 的水平下绝不可能拒绝原假设（译注：这里按 $p_{\mathrm{FRT}} < 0.05$ 才拒绝的约定；若约定为 $p_{\mathrm{FRT}} \leq 0.05$，茶杯例子的 $1/20$ 恰好在边界上）。这凸显了第二条 Fisher 试验原则：\term{重复}{replications}。也就是说，为了使 FRT 具有检验效能，试验中必须有足够多的个体。
+
+Ding 第 5 章将讨论第三条 Fisher 试验原则：\term{区组化}{blocking}。
+
+\compsub{Ding 3.6}{讨论}
+
+\paragraph{3.6.1\quad 其他精确原假设与置信区间}
+前文我聚焦于精确原假设 $H_{0\mathrm{F}}$。事实上，FRT 的逻辑同样适用于其他精确原假设。例如，对已知向量 $\boldsymbol{\tau} = (\tau_1, \ldots, \tau_n)$，我们可以检验
+\[
+  H_0(\boldsymbol{\tau}) : Y_i(1) - Y_i(0) = \tau_i \quad \text{对所有}\ i = 1, \ldots, n.
+\]
+由于在 $H_0(\boldsymbol{\tau})$ 下所有个体因果效应均已知，我们可以根据观测数据插补全部缺失的潜在结局。潜在结局已知后，任意检验统计量 $T = T(\boldsymbol{Z}, \boldsymbol{Y}(1), \boldsymbol{Y}(0))$ 的分布都完全由处理分配机制决定，因此可以算出相应的 $p_{\mathrm{FRT}}$，它是 $\boldsymbol{\tau}$ 的函数，记为 $p_{\mathrm{FRT}}(\boldsymbol{\tau})$。如果能够列出所有可能的 $\boldsymbol{\tau}$，就能计算一系列 $p_{\mathrm{FRT}}(\boldsymbol{\tau})$。利用假设检验与置信集的对偶性（见 Ding A.2.5 节），可以得到平均因果效应的 $1 - \alpha$ 水平置信集：
+\[
+  \left\{ \tau = n^{-1} \sum_{i=1}^{n} \tau_i : p_{\mathrm{FRT}}(\boldsymbol{\tau}) \geq \alpha \right\}.
+\]
+尽管这一策略在概念上直观明了，但由于所有可能 $\boldsymbol{\tau}$ 的数量庞大，实际操作存在复杂性。在二分类结局的特殊情形下，Rigdon 和 Hudgens（2015）以及 Li 和 Ding（2016）提出了若干计算上可行的方法，可基于 FRT 构造 $\tau$ 的置信区间。对一般的无界结局，这一策略在计算上往往不可行。
+
+一种经典简化（Rosenbaum，2002b，2010）是考虑具有恒定个体因果效应的精确原假设子类：对已知常数 $c$，
+\[
+  H_0(c) : Y_i(1) - Y_i(0) = c \quad \text{对所有}\ i = 1, \ldots, n.
+\]
+给定 $c$，即可计算 $p_{\mathrm{FRT}}(c)$。由对偶性，可以得到平均因果效应的 $1 - \alpha$ 水平置信集：
+\[
+  \{c : p_{\mathrm{FRT}}(c) \geq \alpha\}.
+\]
+由于该过程只涉及一维搜索，在计算上是可行的。然而，恒定个体因果效应假定过强。特别地，对于二分类结局，除非所有个体的效应同为 0、$-1$ 或 1，否则该假定并不成立。一般而言，恒定个体因果效应假定具有可检验的推论，可能被观测数据拒绝；Ding 等（2016）提出了一种正式的统计检验。
+
+\paragraph{3.6.2\quad 其他检验统计量}
+FRT 是一种通用策略，因为它可以配合任意检验统计量应用于任意随机试验。我在 3.3 节已给出检验统计量的若干例子。事实上，检验统计量的定义还可以广泛得多。例如，给定处理前协变量矩阵 $\boldsymbol{X}$，其第 $i$ 行为个体 $i$ 的协变量 $X_i$（$i = 1, \ldots, n$）\footnote{在因果推断中，如果 $X_i$ 不受处理影响，我们就称它为协变量。也就是说，若该协变量有两个潜在结局 $X_i(1)$ 和 $X_i(0)$，则它们必须满足 $X_i(1) = X_i(0)$。标准统计学教材通常不区分处理与协变量，因为它们常出现在结局回归模型的右端，在这些统计模型中均称为协变量。本书区分处理与协变量，因为它们在因果推断中起着不同作用。}，我们可以允许检验统计量 $T(\boldsymbol{Z}, \boldsymbol{Y}, \boldsymbol{X})$ 是处理向量、结局向量与协变量矩阵的函数。Ding 习题 3.6 给出了一个例子。
+
+\paragraph{3.6.3\quad 结语}
+对于一般试验，$\boldsymbol{Z}$ 的概率分布在 $n_1$ 个 1 与 $n_0$ 个 0 的所有可能置换上并非均匀分布。不过，试验者完全知道它的分布。因此，我们总可以模拟 $\boldsymbol{Z}$ 的分布，进而导出精确原假设下任意检验统计量的分布。有限样本精确 P 值等于
+\[
+  p_{\mathrm{FRT}} = \Pr'\{T(\boldsymbol{Z}', \boldsymbol{Y}) \geq T(\boldsymbol{Z}, \boldsymbol{Y})\}
+\]
+其中 $\Pr'$ 表示给定数据时对 $\boldsymbol{Z}'$ 的分布取平均。我将在后续各章讨论其他试验，并强调 FRT 的适用范围超出本书所讨论的具体试验。
+
+FRT 可配合任意检验统计量使用。但这并未回答数据分析中的一个实际问题：如何选择检验统计量。如果目标是发现相对于精确原假设出人意料的结果，则希望选择在备择假设下具有高检验效能的检验统计量。一般而言，没有哪个检验统计量能在检验效能上胜过所有其他统计量，因为效能取决于备择假设。3.3 节的四个检验统计量分别源于不同的备择假设。例如，$\hat{\tau}$ 与 $t$ 源于平均处理效应非零的备择假设；$W$ 源于结局为重尾分布且具有恒定因果效应的备择假设。尽管工作备择假设不必精确即可保证 FRT 的有效性，但设定一个工作备择假设通常有助于构造检验统计量。Ding 习题 3.6 与 3.7 展示了利用工作备择假设或统计模型来构造检验统计量的思路。

@@ -1,0 +1,284 @@
+% Ding 第 21 章切片 a（章首、21.1–21.3 节）配套译读
+% 原书范围：PDF 第 307–314 页（印刷页 281–288 页，从第 21 章章首至 21.4 Weak IV 之前）
+
+\compstart{Ding 第 21 章}{工具变量的试验视角}{An Experimental Perspective of the Instrumental Variable}
+
+\begin{supnote}[导读]
+\textbf{为什么读这一章。} What If 第 16 章从三个工具变量条件出发，对依从者中的效应持批评态度。Ding 从随机试验中的不依从讲起，不需要画因果图就能推出同样的公式，步骤更具体，并给出第 16 章没有的内容：标准误的计算、协变量调整，以及工具变量较弱时仍然有效的置信区间。临床试验中患者不按分组用药十分常见，这一章可以直接使用。
+
+\textbf{与主线的对应。}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+内容 & What If 第 16 章 & Ding 第 21 章\\
+\midrule
+分组（工具变量） & $Z$ & $Z$\\
+实际接受的处理 & $A$ & $D$\\
+处理的潜在值 & $A^{z=1}$，$A^{z=0}$ & $D(1)$，$D(0)$\\
+结局的潜在值 & $Y^{a}$ 或 $Y^{z,a}$ & $Y(z)$；21.6 节用 $Y(d)$、$Y(z,d)$\\
+依从类型 & 四个主层 & $U=$ a、c、d、n\\
+依从者中的效应 & CACE，也称 LATE & $\tau_c$\\
+意向性治疗分析的效应 & 常规工具变量估计目标的分子 & $\tau_Y$\\
+\bottomrule
+\end{tabular}
+\end{center}
+本章的 $Z$ 是分组，$D$ 才是处理，与 Ding 第 12、13 章（$Z$ 是处理）不同。本章的 $U$ 是依从类型，也不同于第 16 章中表示未测量混杂因素的 $U$。
+
+\textbf{怎样读。} 重点是式 (21.1) 的四项分解，以及假定 21.2、21.3 怎样使其中三项为零。21.4 节的 FAR 置信区间与第 16 章补充框中的 Anderson--Rubin 区间是同一思路。21.6 节只是更换记号，可以略读。
+\end{supnote}
+
+\term{工具变量法}{instrumental variable method}一直是计量经济学中的有力工具。在处理与结局之间不满足无混杂性的研究中，它能够识别因果效应。该方法依赖一个满足特定条件的额外变量，称为\term{工具变量}{instrumental variable}（IV）。初次学习时，这些条件未必容易理解。从某种意义上说，IV 方法就像魔术一样。本章基于鼓励设计，给出一个不那么像魔术的视角。这再次呼应了 Dorn（1953）的建议：观察性研究的设计者应当始终自问如下问题：\footnote{该引文此前也曾出现在 Ding 第 10 章。}
+\begin{quote}
+如果这项研究能够以对照试验的方式开展，应当如何实施？
+\end{quote}
+IV 方法在试验中的对应情形，是\term{鼓励设计}{encouragement design}中的\term{不依从}{noncompliance}（Zelen，1979；Powers 和 Swinton，1984；Holland，1986）。
+
+\compsub{Ding 21.1}{鼓励设计与不依从}
+
+考虑一项包含 $n$ 个个体的试验，个体编号为 $i = 1, \ldots, n$。设 $Z_i$ 为分配的处理，1 表示处理，0 表示对照；设 $D_i$ 为接受的处理，1 表示处理，0 表示对照。当某个个体 $i$ 满足 $Z_i \neq D_i$ 时，就会出现不依从问题。不依从非常常见，在以人为试验单位的鼓励设计中尤为如此。在这类情形下，试验者无法强迫个体接受处理，而只能鼓励他们这样做。设 $Y_i$ 为关注的结局。
+
+考虑对 $Z$ 实施完全随机化，暂不考虑协变量 $X$。对应于处理分配水平 1 和 0，接受的处理具有潜在取值 $\{D_i(1), D_i(0)\}$，结局具有潜在取值 $\{Y_i(1), Y_i(0)\}$。二者的观测值分别为 $D_i = Z_i D_i(1) + (1 - Z_i)D_i(0)$ 和 $Y_i = Z_i Y_i(1) + (1 - Z_i)Y_i(0)$。为记号简便，假定 $\{Z_i, D_i(1), D_i(0), Y_i(1), Y_i(0)\}_{i=1}^n \stackrel{\mathrm{IID}}{\sim} \{Z, D(1), D(0), Y(1), Y(0)\}$，且在不致混淆时有时省去下标 $i$。
+
+先从完全随机试验（CRE）开始。
+
+\paragraph{假定 21.1（随机化）}
+$Z \indep \{D(1), D(0), Y(1), Y(0)\}$。
+
+随机化使我们能够识别对 $D$ 和 $Y$ 的平均因果效应：
+\[
+  \tau_D = \E\{D(1) - D(0)\} = \E(D \mid Z = 1) - \E(D \mid Z = 0)
+\]
+和
+\[
+  \tau_Y = \E\{Y(1) - Y(0)\} = \E(Y \mid Z = 1) - \E(Y \mid Z = 0).
+\]
+我们可以用简单的均值差估计量 $\hat{\tau}_D$ 和 $\hat{\tau}_Y$ 分别估计 $\tau_D$ 和 $\tau_Y$。
+
+报告估计值 $\hat{\tau}_Y$ 及其相应的标准误，称为意向性治疗（ITT）分析。它估计的是处理分配对结局的效应，假定 21.1 中的 CRE 为这一分析提供了依据。然而，它未必能回答这一科学问题，即接受的处理对结局的因果效应。
+
+\compsub{Ding 21.2}{潜在依从状态与效应}
+
+\paragraph{21.2.1\quad 非参数识别}
+
+沿用 Imbens 和 Angrist（1994）以及 Angrist 等（1996）的方法，根据联合潜在取值 $U_i = \{D_i(1), D_i(0)\}$ 对总体分层。由于 $D$ 是二分类变量，共有四种可能组合：
+\[
+  U_i = \begin{cases}
+    \mathrm{a}, & \text{若 } D_i(1) = 1 \text{ 且 } D_i(0) = 1; \\
+    \mathrm{c}, & \text{若 } D_i(1) = 1 \text{ 且 } D_i(0) = 0; \\
+    \mathrm{d}, & \text{若 } D_i(1) = 0 \text{ 且 } D_i(0) = 1; \\
+    \mathrm{n}, & \text{若 } D_i(1) = 0 \text{ 且 } D_i(0) = 0,
+  \end{cases}
+\]
+其中“$\mathrm{a}$”表示“始终接受者”（always taker），“$\mathrm{c}$”表示“依从者”（complier），“$\mathrm{d}$”表示“违抗者”（defier），“$\mathrm{n}$”表示“从不接受者”（never taker）。由于无法同时观测到 $D_i(1)$ 和 $D_i(0)$，$U_i$ 是刻画个体 $i$ 依从行为的潜变量。
+
+基于 $U$，利用全概率公式可将 $Y$ 上的平均因果效应分解为四项：
+\begin{align}
+  \tau_Y &= \E\{Y(1) - Y(0) \mid U = \mathrm{a}\}\Pr(U = \mathrm{a}) \nonumber \\
+         &\quad + \E\{Y(1) - Y(0) \mid U = \mathrm{c}\}\Pr(U = \mathrm{c}) \nonumber \\
+         &\quad + \E\{Y(1) - Y(0) \mid U = \mathrm{d}\}\Pr(U = \mathrm{d}) \nonumber \\
+         &\quad + \E\{Y(1) - Y(0) \mid U = \mathrm{n}\}\Pr(U = \mathrm{n}). \tag{Ding 21.1}
+\end{align}
+因此，$\tau_Y$ 是四个潜在亚组效应的加权平均。下文将更详细地考察这些潜在分组。
+
+下面的假定 21.2 将式 (21.1) 中的第三项限定为零。
+
+\paragraph{假定 21.2（单调性）}
+$\Pr(U_i = \mathrm{d}) = 0$，或对所有 $i$ 有 $D_i(1) \ge D_i(0)$，即不存在违抗者。
+
+在\term{单侧不依从}{one-sided noncompliance}下，分配至对照组的个体无法获得处理，即对所有个体均有 $D_i(0) = 0$，此时假定 21.2 自动成立。在随机化下，假定 21.2 有一条可检验推论：
+\begin{equation}
+  \Pr(D = 1 \mid Z = 1) \ge \Pr(D = 1 \mid Z = 0). \tag{Ding 21.2}
+\end{equation}
+但假定 21.2 比不等式 (21.2) 强得多。前者在个体层面限制 $D_i(1)$ 和 $D_i(0)$，而后者仅在平均意义上加以限制。尽管如此，当可检验推论 (21.2) 成立时，我们无法利用观测数据反驳假定 21.2。
+
+下面的假定 21.3 基于处理分配仅通过接受的处理影响结局这一机制，将式 (21.1) 中的第一项与最后一项限定为零。
+
+\paragraph{假定 21.3（排他性限制）}
+对 $U_i = \mathrm{a}$ 的始终接受者和 $U_i = \mathrm{n}$ 的从不接受者，均有 $Y_i(1) = Y_i(0)$。
+
+假定 21.3 的等价表述是：对所有 $i$，$D_i(1) = D_i(0)$ 必推出 $Y_i(1) = Y_i(0)$。它要求处理分配只有在改变了接受的处理时，才会影响结局。在双盲 RCT\footnote{一般而言，对试验设盲更为可取，以避免安慰剂效应、患者预期等因素引起的各类偏倚。在双盲 RCT 中，医生与患者均不知晓处理分组；在单盲 RCT 中，患者不知晓处理分组，而医生知晓。有时无法实施双盲甚至单盲试验，这类试验称为开放试验。}中，这一假定在生物学上是合理的，因为结局仅取决于实际接受的处理。也就是说，如果处理分配没有改变接受的处理，也不会改变结局。如果处理分配不经由接受的处理而对结局产生\emph{直接效应}\footnote{此处非正式地使用“直接效应”一词。关于该概念的更详细讨论见后文 Ding 第 27 章和第 28 章。}，该假定就可能遭到违背。例如，部分 RCT 并非双盲，处理分配可能通过某些未知路径影响结局。
+
+在假定 21.2 和 21.3 下，分解式 (21.1) 仅保留第二项：
+\begin{equation}
+  \tau_Y = \E\{Y(1) - Y(0) \mid U = \mathrm{c}\}\Pr(U = \mathrm{c}). \tag{Ding 21.3}
+\end{equation}
+类似地，可将 $D$ 上的平均因果效应分解为四项：
+\begin{align*}
+  \tau_D &= \E\{D(1) - D(0) \mid U = \mathrm{a}\}\Pr(U = \mathrm{a}) \\
+         &\quad + \E\{D(1) - D(0) \mid U = \mathrm{c}\}\Pr(U = \mathrm{c}) \\
+         &\quad + \E\{D(1) - D(0) \mid U = \mathrm{d}\}\Pr(U = \mathrm{d}) \\
+         &\quad + \E\{D(1) - D(0) \mid U = \mathrm{n}\}\Pr(U = \mathrm{n}) \\
+         &= 0 \times \Pr(U = \mathrm{a}) + 1 \times \Pr(U = \mathrm{c}) + (-1) \times \Pr(U = \mathrm{d}) + 0 \times \Pr(U = \mathrm{n}),
+\end{align*}
+在假定 21.2 下，上式简化为
+\begin{equation}
+  \tau_D = \Pr(U = \mathrm{c}). \tag{Ding 21.4}
+\end{equation}
+由式 (21.4) 可知，依从者比例 $\pi_{\mathrm{c}} = \Pr(U = \mathrm{c})$ 等于分配的处理对 $D$ 的平均因果效应，这在 CRE 下是可识别的量。尽管无法根据观测数据知晓全部依从者，但可以依据式 (21.4) 识别他们在整个总体中的比例。结合式 (21.3) 和式 (21.4)，得到如下结果。
+
+\paragraph{定理 21.1}
+在假定 21.2--21.3 下，若 $\tau_D \neq 0$，则有
+\[
+  \E\{Y(1) - Y(0) \mid U = \mathrm{c}\} = \frac{\tau_Y}{\tau_D}.
+\]
+
+沿用 Imbens 和 Angrist（1994）以及 Angrist 等（1996）的做法，下面定义一个新的因果效应。
+
+\paragraph{定义 21.1（CACE 或 LATE）}
+将
+\[
+  \tau_{\mathrm{c}} = \E\{Y(1) - Y(0) \mid U = \mathrm{c}\}
+\]
+定义为“\term{依从者平均因果效应}{complier average causal effect}（CACE）”或“\term{局部平均处理效应}{local average treatment effect}（LATE）”。它还有如下等价形式：
+\begin{align*}
+  \tau_{\mathrm{c}} &= \E\{Y(1) - Y(0) \mid D(1) = 1, D(0) = 0\} \\
+                    &= \E\{Y(1) - Y(0) \mid D(1) > D(0)\}.
+\end{align*}
+
+CACE 是满足 $D(1) = 1, D(0) = 0$ 的依从者中 $Z$ 对 $Y$ 的平均因果效应；在单调性下，这也等价于满足 $D(1) > D(0)$ 的个体中的平均因果效应。根据定义 21.1，可将定理 21.1 改写为
+\[
+  \tau_{\mathrm{c}} = \frac{\tau_Y}{\tau_D},
+\]
+即 CACE 或 LATE 等于 $Y$ 上的平均因果效应与 $D$ 上的平均因果效应之比。在假定 21.1 下，下面进一步识别 CACE。
+
+\paragraph{推论 21.1}
+在假定 21.1--21.3 下，有
+\[
+  \tau_{\mathrm{c}} = \frac{\E(Y \mid Z = 1) - \E(Y \mid Z = 0)}{\E(D \mid Z = 1) - \E(D \mid Z = 0)}.
+\]
+
+因此，在 CRE、单调性与排他性限制下，可以将 CACE 非参数识别为结局均值差与接受的处理均值差之比。
+
+\begin{supnote}[补充理解：观察到的四格各包含哪些人]
+假定没有违抗者：
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+& $D=1$（接受处理） & $D=0$（未接受处理）\\
+\midrule
+$Z=1$（分到处理组） & 依从者，始终接受者 & 从不接受者\\
+$Z=0$（分到对照组） & 始终接受者 & 依从者，从不接受者\\
+\bottomrule
+\end{tabular}
+\end{center}
+只有右上和左下两格是单一类型。左上格的均值是依从者与始终接受者的混合，由于左下格给出了始终接受者的均值和比例，可以从左上格中减去，得到依从者接受处理时的均值；同理可以得到依从者未接受处理时的均值。两者之差就是 $\tau_c$。推论 21.1 的公式把这些步骤合并成了一个比值。
+\end{supnote}
+
+\paragraph{21.2.2\quad 估计}
+
+根据推论 21.1，可用简单比值估计 $\tau_{\mathrm{c}}$：
+\[
+  \hat{\tau}_{\mathrm{c}} = \frac{\hat{\tau}_Y}{\hat{\tau}_D},
+\]
+称为 Wald 估计量（Wald，1940）或 IV 估计量。在上述讨论中，$Z$ 作为 $D$ 的 IV。
+
+基于如下启发式推导（见 Ding 例 A.3），可以得到方差估计量：
+\[
+  \hat{\tau}_{\mathrm{c}} - \tau_{\mathrm{c}} = (\hat{\tau}_Y - \tau_{\mathrm{c}}\hat{\tau}_D)/\hat{\tau}_D \approx (\hat{\tau}_Y - \tau_{\mathrm{c}}\hat{\tau}_D)/\tau_D = \hat{\tau}_A/\tau_D,
+\]
+其中 $\hat{\tau}_A$ 是调整结局 $A_i = Y_i - \tau_{\mathrm{c}} D_i$ 的均值差。因此，$\hat{\tau}_{\mathrm{c}}$ 的渐近方差近似等于 $\hat{\tau}_A$ 的方差除以 $\tau_D^2$。方差估计按如下步骤计算：
+\begin{enumerate}
+  \item 计算调整结局 $\hat{A}_i = Y_i - \hat{\tau}_{\mathrm{c}} D_i$（$i = 1, \ldots, n$）；
+  \item 基于调整结局计算 Neyman 型方差估计值：
+  \[
+    \hat{V}_{\hat{A}} = \frac{\hat{S}^2_{\hat{A}}(1)}{n_1} + \frac{\hat{S}^2_{\hat{A}}(0)}{n_0},
+  \]
+  其中 $\hat{S}^2_{\hat{A}}(1)$ 和 $\hat{S}^2_{\hat{A}}(0)$ 分别为 $\hat{A}_i$ 在处理组与对照组中的样本方差；
+  \item 得到最终方差估计量 $\hat{V}_{\hat{A}}/\hat{\tau}_D^2$。
+\end{enumerate}
+
+上述方差估计量的论证见 Ding 习题 21.2。此外，也可以使用自助法近似 $\hat{\tau}_{\mathrm{c}}$ 的方差。下列函数分别按公式 $\hat{V}_{\hat{A}}$ 和自助法计算点估计量 $\hat{\tau}_{\mathrm{c}}$ 及标准误。
+\begin{RCode}[Wald 估计量与标准误的 R 函数]
+## IV point estimator
+IV_Wald = function(Z, D, Y)
+{
+        tau_D = mean(D[Z==1]) - mean(D[Z==0])
+        tau_Y = mean(Y[Z==1]) - mean(Y[Z==0])
+        CACE  = tau_Y/tau_D
+
+        c(tau_D, tau_Y, CACE)
+}
+
+## IV se via the delta method
+IV_Wald_delta = function(Z, D, Y)
+{
+        est       = IV_Wald(Z, D, Y)
+        AdjustedY = Y - D*est[3]
+        VarAdj    = var(AdjustedY[Z==1])/sum(Z) +
+                           var(AdjustedY[Z==0])/sum(1 - Z)
+
+        c(est[3], sqrt(VarAdj)/abs(est[1]))
+}
+
+##IV se via the bootstrap
+IV_Wald_bootstrap = function(Z, D, Y, n.boot = 200)
+{
+        est       = IV_Wald(Z, D, Y)
+
+        CACEboot  = replicate(n.boot, {
+          id.boot = sample(1:length(Z), replace = TRUE)
+          IV_Wald(Z[id.boot], D[id.boot], Y[id.boot])[3]
+        })
+
+        c(est[3], sd(CACEboot))
+}
+\end{RCode}
+
+在原假设 $\tau_{\mathrm{c}} = 0$ 下，可以用 $\hat{V}_Y/\hat{\tau}_D^2$ 近似方差，其中 $\hat{V}_Y$ 是 $Y$ 均值差的 Neyman 型方差估计值。若真实的 $\tau_{\mathrm{c}}$ 非零，该方差估计量不相合。因此，它适用于检验，而不适用于估计。尽管如此，它有助于理解 ITT 估计量与 Wald 估计量。ITT 估计量 $\hat{\tau}_Y$ 的估计标准误为 $\sqrt{\hat{V}_Y}$。Wald 估计量 $\hat{\tau}_Y/\hat{\tau}_D$ 本质上等于 ITT 估计量乘以 $1/\hat{\tau}_D > 1$，其绝对值更大，但与此同时，其估计标准误也以相同倍数放大。基于方差估计量 $\hat{V}_Y$ 和 $\hat{V}_Y/\hat{\tau}_D^2$，$\tau_Y$ 与 $\tau_{\mathrm{c}}$ 的置信区间分别为
+\[
+  \hat{\tau}_Y \pm z_{1-\alpha/2}\sqrt{\hat{V}_Y}
+\]
+和
+\[
+  \hat{\tau}_Y/\hat{\tau}_D \pm z_{1-\alpha/2}\sqrt{\hat{V}_Y}/\hat{\tau}_D = \left(\hat{\tau}_Y \pm z_{1-\alpha/2}\sqrt{\hat{V}_Y}\right)/\hat{\tau}_D,
+\]
+其中 $z_{1-\alpha/2}$ 为标准正态随机变量的 $1 - \alpha/2$ 分位数。这两个置信区间会给出相同的定性结论，因为它们要么同时包含 0，要么同时不包含 0。从某种意义上说，尽管 IV 分析涉及更复杂的步骤，它提供的定性信息与对 $Y$ 做 ITT 分析相同。
+
+\begin{supfig}{处理不依从的四种分析}
+\supgraphic[0.82]{C08-analyses.pdf}
+模拟一项 1000 人的双盲试验，依从者、从不接受者、始终接受者分别占 60\%、30\%、10\%，处理使所有人的结局提高 5 分；但从不接受者本身预后较差（不用药时平均 45 分，依从者为 55 分）。符合方案分析只比较“分到处理组且用药”与“分到对照组且未用药”的人，按实际处理分析比较用药与未用药的人，两者都破坏了随机分组的可比性，高估效应。意向性治疗分析没有偏倚，但回答的是“分组”的效应。只有工具变量估计以依从者中的用药效应为目标，代价是变异较大。
+\end{supfig}
+
+\compsub{Ding 21.3}{协变量}
+
+\paragraph{21.3.1\quad CRE 中的协变量调整}
+
+现在考虑带有协变量的完全随机试验，并假定
+\[
+  Z \indep \{D(1), D(0), Y(1), Y(0), X\}.
+\]
+利用协变量 $X$，可以对 $D$ 和 $Y$ 分别求得 Lin（2013）估计量 $\hat{\tau}_{D,\mathrm{L}}$ 和 $\hat{\tau}_{Y,\mathrm{L}}$，从而得到 $\hat{\tau}_{\mathrm{c},\mathrm{L}} = \hat{\tau}_{Y,\mathrm{L}}/\hat{\tau}_{D,\mathrm{L}}$。可以使用自助法近似 $\hat{\tau}_{\mathrm{c},\mathrm{L}}$ 的渐近方差。下列函数可计算点估计量 $\hat{\tau}_{\mathrm{c},\mathrm{L}}$ 及基于自助法的标准误。
+\begin{RCode}[CRE 中协变量调整的 IV 估计与自助法标准误]
+## covariate adjustment in IV analysis
+IV_Lin = function(Z, D, Y, X)
+{
+  X     = scale(as.matrix(X))
+  tau_D = lm(D ~ Z + X + Z*X)$coef[2]
+  tau_Y = lm(Y ~ Z + X + Z*X)$coef[2]
+  CACE  = tau_Y/tau_D
+
+  c(tau_D, tau_Y, CACE)
+}
+
+
+##IV_adj se via the bootstrap
+IV_Lin_bootstrap = function(Z, D, Y, X, n.boot = 200)
+{
+  X        = scale(as.matrix(X))
+  est      = IV_Lin(Z, D, Y, X)
+  CACEboot = replicate(n.boot, {
+    id.boot = sample(1:length(Z), replace = TRUE)
+    IV_Lin(Z[id.boot], D[id.boot], Y[id.boot], X[id.boot, ])[3]
+  })
+
+  c(est[3], sd(CACEboot))
+}
+\end{RCode}
+
+\paragraph{21.3.2\quad 条件随机化或无混杂观察性研究中的协变量}
+
+如果随机化在给定协变量的条件下成立，即
+\[
+  Z \indep \{D(1), D(0), Y(1), Y(0)\} \mid X,
+\]
+则必须调整协变量以避免偏倚。由于 Ding 第三部分已经讨论了多种分别估计 $Z$ 对 $D$ 和 $Y$ 效应的估计量，分析同样很直接：只需将它们代入比值公式 $\hat{\tau}_{\mathrm{c}} = \hat{\tau}_Y/\hat{\tau}_D$，并用自助法近似渐近方差即可。此处不给出相应估计量与方差估计量的实现，留作 Ding 习题 21.8。

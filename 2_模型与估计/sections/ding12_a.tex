@@ -1,0 +1,361 @@
+% Ding 第 12 章（12.1–12.4 节）配套译读
+% 原书范围：PDF 第 195–203 页（印刷页 169–177 页，至 12.5 Homework problems 之前）
+\compstart{Ding 第 12 章}{平均因果效应的双重稳健或增广逆概率加权估计量}{The Doubly Robust or the Augmented Inverse Propensity Score Weighting Estimator for the Average Causal Effect}
+
+\begin{supnote}[导读]
+\textbf{为什么读这一章。} 第 12 章的 IP 加权要求治疗模型正确，第 13 章的参数 g 公式要求结局模型正确。双重稳健估计量同时使用两个模型，只要有一个正确，估计就是相合的。What If 在细节要点 13.2 和技术要点 13.2 中简要提到，Ding 的这一章给出完整的构造、证明、代码和模拟，也是第 18 章和卷四双重机器学习的基础。
+
+\textbf{与主线的对应。}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+内容 & What If 的记号 & Ding 的记号\\
+\midrule
+治疗（处理） & $A$ & $Z$\\
+协变量 & $L$ & $X$\\
+潜在结局 & $Y^{a}$ & $Y(z)$\\
+倾向评分 & $\pi(L)=\Pr[A=1\mid L]$ & $e(X)=\Pr(Z=1\mid X)$\\
+结局模型 & $b(L)=\E[Y\mid A=1,L]$ & $\mu_1(X)=\E(Y\mid Z=1,X)$\\
+条件可交换性 & $Y^a\indep A\mid L$ & 可忽略性 $Z\indep\{Y(1),Y(0)\}\mid X$\\
+正性 & $0<\pi(L)<1$ & 重叠 $0<e(X)<1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Ding 的 $Z$ 是处理，不是工具变量。式 (12.3) 与技术要点 13.2 的估计量相同，只是记号不同。
+
+\textbf{怎样读。} 重点是定理 12.1 及其证明的最后一行（两个误差的乘积），以及 12.3.2 节的模拟。12.2 节的两种直观解释有助于记忆。书中的 HT（Horvitz--Thompson）估计量和 Hájek 估计量见技术要点 12.1。Ding 第 10、11 章没有收入本讲义，其中的结局回归公式和倾向评分即主线第 13 章和第 12 章的内容；12.3.3 节所用的例 10.3 是用 NHANES 2007--2008 年的数据，研究参加学校供餐计划是否使儿童的体质指数升高。
+\end{supnote}
+
+在可忽略性 $Z \indep \{Y(1), Y(0)\} \mid X$ 与重叠性 $0 < e(X) < 1$ 下，Ding 第 11 章给出了平均因果效应 $\tau = \E\{Y(1) - Y(0)\}$ 的两个识别公式。第一个是结局回归公式：
+\begin{equation}
+  \tau = \E\{\mu_1(X)\} - \E\{\mu_0(X)\} \tag{Ding 12.1}
+\end{equation}
+其中
+\begin{align*}
+  \mu_1(X) &= \E\{Y(1) \mid X\} = \E(Y \mid Z = 1, X), \\
+  \mu_0(X) &= \E\{Y(0) \mid X\} = \E(Y \mid Z = 0, X)
+\end{align*}
+分别是处理与对照下给定协变量时结局的两个条件均值函数。第二个是 IPW 公式：
+\begin{equation}
+  \tau = \E\left\{\frac{ZY}{e(X)}\right\} - \E\left\{\frac{(1 - Z)Y}{1 - e(X)}\right\} \tag{Ding 12.2}
+\end{equation}
+其中
+\[
+  e(X) = \Pr(Z = 1 \mid X)
+\]
+是 Ding 第 11 章引入的倾向评分。
+
+结局回归估计量需要对给定处理与协变量时的结局拟合模型；若结局模型设定正确，该估计量是相合的。IPW 估计量需要对给定协变量时的处理拟合模型；若倾向评分模型设定正确，该估计量是相合的。
+
+在数学上，式 (12.1) 与式 (12.2) 有多种组合方式，可导出平均因果效应的不同识别公式。下文讨论一种具有优良理论性质的特定组合。由此组合构造的估计量，只要倾向评分模型或结局模型之一设定正确，就是相合的。该估计量称为\term{双重稳健}{doubly robust}估计量，由 James Robins 大力倡导（Scharfstein 等，1999；Bang 和 Robins，2005）。
+
+\compsub{Ding 12.1}{双重稳健估计量}
+
+\paragraph{12.1.1\quad 总体版本}
+我们为结局的条件均值设定由参数 $\beta_1$ 与 $\beta_0$ 标定的模型 $\mu_1(X, \beta_1)$ 与 $\mu_0(X, \beta_0)$。例如，若工作模型下的条件均值为线性模型或 logistic 模型，则这些参数就是回归系数。若结局模型设定正确，则 $\mu_1(X, \beta_1) = \mu_1(X)$ 且 $\mu_0(X, \beta_0) = \mu_0(X)$。我们再为倾向评分设定由参数 $\alpha$ 标定的工作模型 $e(X, \alpha)$。例如，若工作模型为 logistic 模型，则 $\alpha$ 为回归系数。若倾向评分模型设定正确，则 $e(X, \alpha) = e(X)$。实际应用中，两个模型都可能存在误设。由于可能存在误设，有时也将它们称为\term{工作模型}{working models}。
+
+定义
+\begin{align}
+  \tilde{\mu}_1^{\mathrm{dr}} &= \E\left[\frac{Z\{Y - \mu_1(X, \beta_1)\}}{e(X, \alpha)} + \mu_1(X, \beta_1)\right], \tag{Ding 12.3} \\
+  \tilde{\mu}_0^{\mathrm{dr}} &= \E\left[\frac{(1 - Z)\{Y - \mu_0(X, \beta_0)\}}{1 - e(X, \alpha)} + \mu_0(X, \beta_0)\right], \tag{Ding 12.4}
+\end{align}
+它们也可写作
+\begin{align}
+  \tilde{\mu}_1^{\mathrm{dr}} &= \E\left[\frac{ZY}{e(X, \alpha)} - \frac{Z - e(X, \alpha)}{e(X, \alpha)}\mu_1(X, \beta_1)\right], \tag{Ding 12.5} \\
+  \tilde{\mu}_0^{\mathrm{dr}} &= \E\left[\frac{(1 - Z)Y}{1 - e(X, \alpha)} - \frac{e(X, \alpha) - Z}{1 - e(X, \alpha)}\mu_0(X, \beta_0)\right]. \tag{Ding 12.6}
+\end{align}
+
+式 (12.3) 与式 (12.4) 以残差的逆概率加权项对结局回归估计量作了增广。式 (12.5) 与式 (12.6) 则以插补结局对 IPW 估计量作了增广。因此，双重稳健估计量也称为\term{增广逆概率加权}{augmented inverse propensity score weighting}（AIPW）估计量。
+
+这种增广在如下意义上增强了理论性质。
+
+\paragraph{定理 12.1}
+假定满足可忽略性 $Z \indep \{Y(1), Y(0)\} \mid X$ 与重叠性 $0 < e(X) < 1$。
+\begin{enumerate}
+  \item 若 $e(X, \alpha) = e(X)$ 或 $\mu_1(X, \beta_1) = \mu_1(X)$ 之一成立，则 $\tilde{\mu}_1^{\mathrm{dr}} = \E\{Y(1)\}$。
+  \item 若 $e(X, \alpha) = e(X)$ 或 $\mu_0(X, \beta_0) = \mu_0(X)$ 之一成立，则 $\tilde{\mu}_0^{\mathrm{dr}} = \E\{Y(0)\}$。
+  \item 若 $e(X, \alpha) = e(X)$ 或 $\{\mu_1(X, \beta_1) = \mu_1(X), \mu_0(X, \beta_0) = \mu_0(X)\}$ 之一成立，则 $\tilde{\mu}_1^{\mathrm{dr}} - \tilde{\mu}_0^{\mathrm{dr}} = \tau$。
+\end{enumerate}
+
+由定理 12.1，只要倾向评分模型或结局模型之一设定正确，$\tilde{\mu}_1^{\mathrm{dr}} - \tilde{\mu}_0^{\mathrm{dr}}$ 就等于 $\tau$。这正是它称为双重稳健估计量的原因。
+
+\paragraph{定理 12.1 的证明}
+这里仅证明关于 $\mu_1 = \E\{Y(1)\}$ 的结论，关于 $\mu_0 = \E\{Y(0)\}$ 的证明与之类似。
+
+我们有如下分解：
+\begin{align*}
+  &\tilde{\mu}_1^{\mathrm{dr}} - \E\{Y(1)\} \\
+  ={}& \E\left[\frac{Z\{Y(1) - \mu_1(X, \beta_1)\}}{e(X, \alpha)} - \{Y(1) - \mu_1(X, \beta_1)\}\right] \tag*{\small （由定义）} \\
+  ={}& \E\left[\frac{Z - e(X, \alpha)}{e(X, \alpha)}\{Y(1) - \mu_1(X, \beta_1)\}\right] \tag*{\small （合并同类项）} \\
+  ={}& \E\left(\E\left[\frac{Z - e(X, \alpha)}{e(X, \alpha)}\{Y(1) - \mu_1(X, \beta_1)\} \mid X\right]\right) \tag*{\small （迭代期望性质）} \\
+  ={}& \E\left[\E\left\{\frac{Z - e(X, \alpha)}{e(X, \alpha)} \mid X\right\} \times \E\{Y(1) - \mu_1(X, \beta_1) \mid X\}\right] \tag*{\small （可忽略性）} \\
+  ={}& \E\left[\frac{e(X) - e(X, \alpha)}{e(X, \alpha)} \times \{\mu_1(X) - \mu_1(X, \beta_1)\}\right].
+\end{align*}
+因此，只要 $e(X, \alpha) = e(X)$ 或 $\mu_1(X, \beta_1) = \mu_1(X)$ 之一成立，就有 $\tilde{\mu}_1^{\mathrm{dr}} - \E\{Y(1)\} = 0$。证毕。
+
+\begin{supderiv}[补充推导：证明中用到两个假定的地方]
+第一个等号把 $Y$ 换成了 $Y(1)$。由一致性，$Z=1$ 的个体有 $Y=Y(1)$，$Z=0$ 的个体该项为零，所以总有 $ZY=ZY(1)$。
+
+第四个等号把条件期望中的乘积拆成两个条件期望的乘积。给定 $X$ 时，第一个因子只随 $Z$ 变化，第二个因子只随 $Y(1)$ 变化，可忽略性保证两者条件独立。最后一步再用 $\E(Z\mid X)=e(X)$。
+\end{supderiv}
+
+\begin{supnote}[补充理解：用一个小例子验证定理 12.1]
+设 $X$ 取 0 和 1 的概率各为一半，$e(0)=0.2$、$e(1)=0.5$，$\mu_1(0)=10$、$\mu_1(1)=20$，因此 $\E\{Y(1)\}=15$。故意把模型写错：结局模型一律取 12，倾向评分模型一律取 0.35。按式 (12.3) 计算：
+\begin{center}\small
+\begin{tabular}{llc}
+\toprule
+倾向评分模型 & 结局模型 & $\tilde\mu_1^{\mathrm{dr}}$\\
+\midrule
+正确 & 正确 & $0+15=15$\\
+正确 & 错误 & $\frac12\left[(10-12)+12\right]+\frac12\left[(20-12)+12\right]=15$\\
+错误 & 正确 & $0+15=15$（残差的均值为 0，权重不起作用）\\
+错误 & 错误 & $\frac12\left[\frac{0.2}{0.35}(10-12)+12\right]+\frac12\left[\frac{0.5}{0.35}(20-12)+12\right]=17.1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+第二行中，结局模型的错误由残差的加权平均补回；第三行中，结局模型已经正确，残差平均为零，用什么权重都没有影响。
+\end{supnote}
+
+\paragraph{12.1.2\quad 样本版本}
+基于 $\tilde{\mu}_1^{\mathrm{dr}}$ 与 $\tilde{\mu}_0^{\mathrm{dr}}$ 的总体版本，可以取其样本对应量来构造 $\tau$ 的双重稳健估计量。
+
+\paragraph{定义 12.1（平均因果效应的双重稳健估计量）}
+基于数据 $(X_i, Z_i, Y_i)_{i=1}^n$，可通过以下步骤求得 $\tau$ 的双重稳健估计量：\footnote{前文在不强调工作模型中的参数时，曾用 $\hat{e}(X_i)$ 表示 $e(X_i, \hat{\alpha})$，用 $\hat{\mu}_z(X_i)$ 表示 $\mu_z(X_i, \hat{\beta}_z)$。}
+\begin{enumerate}
+  \item 求倾向评分的拟合值：$e(X_i, \hat{\alpha})$；
+  \item 求结局均值的拟合值：$\mu_1(X_i, \hat{\beta}_1)$ 与 $\mu_0(X_i, \hat{\beta}_0)$；
+  \item 构造双重稳健估计量：$\hat{\tau}^{\mathrm{dr}} = \hat{\mu}_1^{\mathrm{dr}} - \hat{\mu}_0^{\mathrm{dr}}$，其中
+  \[
+    \hat{\mu}_1^{\mathrm{dr}} = \frac{1}{n} \sum_{i=1}^n \left[\frac{Z_i\{Y_i - \mu_1(X_i, \hat{\beta}_1)\}}{e(X_i, \hat{\alpha})} + \mu_1(X_i, \hat{\beta}_1)\right]
+  \]
+  且
+  \[
+    \hat{\mu}_0^{\mathrm{dr}} = \frac{1}{n} \sum_{i=1}^n \left[\frac{(1 - Z_i)\{Y_i - \mu_0(X_i, \hat{\beta}_0)\}}{1 - e(X_i, \hat{\alpha})} + \mu_0(X_i, \hat{\beta}_0)\right].
+  \]
+\end{enumerate}
+
+由定义 12.1，双重稳健估计量也可写作
+\[
+  \hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{reg}} + \frac{1}{n}\sum_{i=1}^n \frac{Z_i\{Y_i - \mu_1(X_i, \hat{\beta}_1)\}}{e(X_i, \hat{\alpha})} - \frac{1}{n}\sum_{i=1}^n \frac{(1 - Z_i)\{Y_i - \mu_0(X_i, \hat{\beta}_0)\}}{1 - e(X_i, \hat{\alpha})}.
+\]
+类似式 (12.5) 与式 (12.6)，它还可改写为
+\[
+  \hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{ipw}} - \frac{1}{n}\sum_{i=1}^n \frac{Z_i - e(X_i, \hat{\alpha})}{e(X_i, \hat{\alpha})}\mu_1(X_i, \hat{\beta}_1) + \frac{1}{n}\sum_{i=1}^n \frac{e(X_i, \hat{\alpha}) - Z_i}{1 - e(X_i, \hat{\alpha})}\mu_0(X_i, \hat{\beta}_0).
+\]
+
+Funk 等（2011）建议采用非参数自助法，通过对 $(Z_i, X_i, Y_i)_{i=1}^n$ 重抽样来近似 $\hat{\tau}^{\mathrm{dr}}$ 的方差。
+
+\compsub{Ding 12.2}{双重稳健估计量的更多直观理解与理论}
+
+尽管本章开头指出，基于结局回归与 IPW 的基本识别公式可直接导出无穷多个其他识别公式，但式 (12.3) 与式 (12.4) 中双重稳健估计量的具体形式并不容易直接想到。式 (12.3) 与式 (12.4) 最初的构造动机相当理论化，依赖于高等数理统计学中的\term{半参数效率理论}{semiparametric efficiency theory}（Bickel 等，1993），这超出了本书的范围。下文给出两种直观视角来构造式 (12.3) 与式 (12.4)。由于对称性，$\E\{Y(0)\}$ 的估计与之类似，因此下面的 12.2.1 节与 12.2.2 节均聚焦于 $\E\{Y(1)\}$ 的估计。
+
+\paragraph{12.2.1\quad 降低 IPW 估计量的方差}
+基于
+\[
+  \mu_1 = \E\left\{\frac{ZY}{e(X)}\right\}
+\]
+来估计 $\mu_1$ 的 IPW 估计量完全忽略了 $Y$ 的结局模型。它的优点在于无需假定任何结局模型即可保持相合。然而，若协变量对结局具有预测作用，即使工作结局模型是错误的，基于该工作结局模型得到的残差通常仍比原结局方差更小。给定一个可能误设的结局模型 $\mu_1(X, \beta_1)$，如下简单的分解恒成立：
+\[
+  \mu_1 = \E\{Y(1)\} = \E\{Y(1) - \mu_1(X, \beta_1)\} + \E\{\mu_1(X, \beta_1)\}.
+\]
+若将 $Y(1) - \mu_1(X, \beta_1)$ 视为处理下的“伪潜在结局”，并对上式第一项应用 IPW 公式，则可将上式改写为
+\begin{align}
+  \mu_1 &= \E\left\{\frac{Z\{Y - \mu_1(X, \beta_1)\}}{e(X)}\right\} + \E\{\mu_1(X, \beta_1)\} \tag{Ding 12.7} \\
+        &= \E\left\{\frac{Z\{Y - \mu_1(X, \beta_1)\}}{e(X)} + \mu_1(X, \beta_1)\right\}, \tag{Ding 12.8}
+\end{align}
+只要倾向评分模型正确，该式便成立，而无需假定结局模型正确。利用工作模型提高效率是抽样调查中的一个古老思想。Little 和 An（2004）以及 Lumley 等（2011）指出了它与双重稳健估计量之间的联系。
+
+\paragraph{12.2.2\quad 降低结局回归估计量的偏倚}
+12.2.1 节的讨论从 IPW 估计量出发，借助工作结局模型提高其效率。另一种思路是从基于
+\[
+  \tilde{\mu}_1 = \E\{\mu_1(X, \beta_1)\}
+\]
+的结局回归估计量出发；由于结局模型可能有误，$\tilde{\mu}_1$ 未必等于 $\mu_1$。该估计量的偏倚为 $\E\{\mu_1(X, \beta_1) - Y(1)\}$；若倾向评分模型正确，这一偏倚可用 IPW 估计量
+\[
+  B = \E\left\{\frac{Z\{\mu_1(X, \beta_1) - Y\}}{e(X)}\right\}
+\]
+来估计。于是去偏估计量为 $\tilde{\mu}_1 - B$，这与式 (12.8) 完全相同。
+
+\compsub{Ding 12.3}{示例}
+
+\paragraph{12.3.1\quad $\tau$ 的若干经典估计量汇总}
+下面的 R 代码实现了 $\tau$ 的结局回归、HT、Hájek 与双重稳健估计量。这些估计量可方便地基于 \texttt{glm} 函数的拟合值实现。倾向评分模型的默认选择是 logistic 模型，结局模型的默认选择是设置 \texttt{out.family = gaussian} 的线性模型。\footnote{\texttt{glm} 函数比 \texttt{lm} 函数更一般。当 \texttt{out.family = gaussian} 时，\texttt{glm} 与 \texttt{lm} 完全相同。}对于二分类结局，也可指定 \texttt{out.family = binomial} 以拟合 logistic 模型。
+
+\begin{RCode}[OS\_est：四种平均因果效应估计量]
+OS_est = function(z, y, x, out.family = gaussian,
+                  truncps = c(0, 1))
+{
+     ## fitted propensity score
+     pscore   = glm(z ~ x, family = binomial)$fitted.values
+     pscore   = pmax(truncps[1], pmin(truncps[2], pscore))
+
+     ## fitted potential outcomes
+     outcome1 = glm(y ~ x, weights = z,
+                    family = out.family)$fitted.values
+     outcome0 = glm(y ~ x, weights = (1 - z),
+                    family = out.family)$fitted.values
+
+     ## outcome regression estimator
+     ace.reg  = mean(outcome1 - outcome0)
+     ## IPW estimators
+     y.treat     = mean(z*y/pscore)
+     y.control   = mean((1 - z)*y/(1 - pscore))
+     one.treat   = mean(z/pscore)
+     one.control = mean((1 - z)/(1 - pscore))
+     ace.ipw0    = y.treat - y.control
+     ace.ipw     = y.treat/one.treat - y.control/one.control
+     ## doubly robust estimator
+     res1      = y - outcome1
+     res0      = y - outcome0
+     r.treat   = mean(z*res1/pscore)
+     r.control = mean((1 - z)*res0/(1 - pscore))
+     ace.dr    = ace.reg + r.treat - r.control
+
+     return(c(ace.reg, ace.ipw0, ace.ipw, ace.dr))
+}
+\end{RCode}
+
+计算上述估计量方差的解析公式十分繁琐。自助法通过对 $\{Z_i, X_i, Y_i\}_{i=1}^n$ 重抽样，为方差提供了便捷的近似。在前述函数 \texttt{OS\_est} 的基础上，下面的函数同时返回点估计量与自助法标准误。
+
+\begin{RCode}[OS\_ATE：点估计量与自助法标准误]
+OS_ATE = function(z, y, x, n.boot = 2*10^2,
+                  out.family = gaussian, truncps = c(0, 1))
+{
+     point.est = OS_est(z, y, x, out.family, truncps)
+
+     ## nonparametric bootstrap
+     n        = length(z)
+     x        = as.matrix(x)
+     boot.est = replicate(n.boot, {
+       id.boot = sample(1:n, n, replace = TRUE)
+       OS_est(z[id.boot], y[id.boot], x[id.boot, ],
+              out.family, truncps)
+     })
+
+     boot.se = apply(boot.est, 1, sd)
+
+     res           = rbind(point.est, boot.se)
+     rownames(res) = c("est", "se")
+     colnames(res) = c("reg", "HT", "Hajek", "DR")
+
+     return(res)
+}
+\end{RCode}
+
+\paragraph{12.3.2\quad 模拟}
+下面通过模拟在四种情形下评估上述估计量的有限样本性质：
+\begin{enumerate}
+  \item 倾向评分模型与结局模型均正确；
+  \item 倾向评分模型错误，但结局模型正确；
+  \item 倾向评分模型正确，但结局模型错误；
+  \item 倾向评分模型与结局模型均错误。
+\end{enumerate}
+下面报告各估计量在模拟中的平均偏倚、真实标准误以及平均估计标准误。
+
+在情形 1 中，数据生成过程为
+\begin{RCode}[情形 1：数据生成过程]
+x       = matrix(rnorm(n*2), n, 2)
+x1      = cbind(1, x)
+beta.z  = c(0, 1, 1)
+pscore  = 1/(1 + exp(- as.vector(x1%*%beta.z)))
+z       = rbinom(n, 1, pscore)
+beta.y1 = c(1, 2, 1)
+beta.y0 = c(1, 2, 1)
+y1      = rnorm(n, x1%*%beta.y1)
+y0      = rnorm(n, x1%*%beta.y0)
+y       = z*y1 + (1 - z)*y0
+\end{RCode}
+在情形 2 中，将倾向评分模型修改为非线性：
+\begin{RCode}[情形 2：非线性倾向评分模型]
+x1     = cbind(1, x, exp(x))
+beta.z = c(-1, 0, 0, 1, -1)
+pscore = 1/(1 + exp(- as.vector(x1%*%beta.z)))
+\end{RCode}
+在情形 3 中，将结局模型修改为非线性：
+\begin{RCode}[情形 3：非线性结局模型]
+beta.y1 = c(1, 0, 0, 0.2, -0.1)
+beta.y0 = c(1, 0, 0, -0.2, 0.1)
+y1      = rnorm(n, x1%*%beta.y1)
+y0      = rnorm(n, x1%*%beta.y0)
+\end{RCode}
+在情形 4 中，同时修改倾向评分模型与结局模型。
+
+我们设定样本量为 $n = 500$，按上述数据生成过程生成 500 组独立数据集。在情形 1 中，
+\begin{verbatim}
+           reg   HT Hajek   DR
+ave.bias  0.00 0.02  0.03 0.01
+true.se   0.11 0.28  0.26 0.13
+est.se    0.10 0.25  0.23 0.12
+\end{verbatim}
+所有估计量均近似无偏。两个加权估计量的方差较大。在情形 2 中，
+\begin{verbatim}
+           reg    HT Hajek    DR
+ave.bias  0.00 -0.76 -0.75 -0.01
+true.se   0.12  0.59  0.47  0.18
+est.se    0.13  0.50  0.38  0.18
+\end{verbatim}
+由于倾向评分模型误设，两个加权估计量存在严重偏倚。结局回归估计量与双重稳健估计量均近似无偏。
+
+在情形 3 中，
+\begin{verbatim}
+            reg   HT Hajek   DR
+ave.bias  -0.05 0.00 -0.01 0.00
+true.se    0.11 0.15  0.14 0.14
+est.se     0.11 0.14  0.13 0.14
+\end{verbatim}
+由于结局模型误设，结局回归估计量的偏倚大于其余三个估计量。加权估计量与双重稳健估计量均近似无偏。
+
+在情形 4 中，
+\begin{verbatim}
+            reg   HT Hajek   DR
+ave.bias  -0.08 0.11 -0.07 0.16
+true.se    0.13 0.32  0.20 0.41
+est.se     0.13 0.25  0.16 0.26
+\end{verbatim}
+由于倾向评分模型与结局模型均错误，所有估计量都有偏。HT 估计量与双重稳健估计量的偏倚最大。当两个模型都错误时，双重稳健估计量显得双重脆弱。
+
+在以上所有情形中，当估计量对真实平均因果效应近似无偏时，自助法标准误均接近真实标准误。
+
+\begin{supfig}{四种情形下各估计量的表现}
+\supgraphic[0.97]{C06-sim.pdf}
+按书中的设定重新模拟，每种情形 2000 个样本，每个样本 500 人。圆点为平均偏倚，线段包含 95\% 的估计值。情形 2 中两个加权估计量严重偏倚；情形 3 中结局回归略有偏倚；双重稳健估计量在前三种情形下都没有偏倚，但在情形 4 中偏倚和变异都不比其他估计量小。
+\end{supfig}
+
+\paragraph{12.3.3\quad 应用}
+回到 Ding 第 10 章例 10.3，得到如下估计值与自助法标准误：
+\begin{verbatim}
+       reg     HT  Hajek     DR
+est -0.017 -1.516 -0.156 -0.019
+se   0.230  0.492  0.246  0.233
+\end{verbatim}
+两个加权估计值的绝对值远大于另两个估计值。将估计的倾向评分截断在 $[0.1, 0.9]$ 后，得到如下估计值与自助法标准误：
+\begin{verbatim}
+       reg     HT  Hajek     DR
+est -0.017 -0.713 -0.054 -0.043
+se   0.223  0.422  0.235  0.231
+\end{verbatim}
+Hájek 估计量变得与结局回归估计量及双重稳健估计量接近得多，而 Horvitz–Thompson 估计量仍是离群值。
+
+\begin{rcheck}[R 复现：把书中的函数用于戒烟数据]
+\begin{RCode}[code/C06\_dr.R（节选）]
+d <- nhefs.nmv                                            # 1566 人
+x <- model.matrix(~ sex + race + age + I(age^2) + factor(education) +
+  smokeintensity + I(smokeintensity^2) + smokeyrs + I(smokeyrs^2) +
+  factor(exercise) + factor(active) + wt71 + I(wt71^2), d)[, -1]
+OS_ATE(d$qsmk, d$wt82_71, x, n.boot = 1000)
+#      reg   HT Hajek   DR
+# est 3.44 3.42  3.44 3.37
+# se  0.49 0.49  0.49 0.49
+\end{RCode}
+四种估计值都在 3.4 kg 左右，与第 12 至 14 章的结果一致。若倾向评分模型只含性别，双重稳健估计值为 3.44；若结局模型只含性别，也是 3.44；两个模型都只含性别时为 2.50，接近未调整的 2.54。
+\end{rcheck}
+
+\compsub{Ding 12.4}{进一步讨论}
+
+回顾定理 12.1 的证明，双重稳健性的关键在于下式中的乘积结构：
+\[
+  \tilde{\mu}_1^{\mathrm{dr}} - \E\{Y(1)\} = \E\left[\frac{e(X) - e(X, \alpha)}{e(X, \alpha)} \times \{\mu_1(X) - \mu_1(X, \beta_1)\}\right],
+\]
+它保证了只要 $e(X) = e(X, \alpha)$ 或 $\mu_1(X) = \mu_1(X, \beta_1)$ 之一成立，估计误差即为零。当倾向评分模型与结局模型均误设时，这种精巧结构反而可能使双重稳健估计量变得双重脆弱：两个误差相乘可能产生大得多的误差。12.3.2 节的模拟证实了这一点。
+
+Kang 和 Schafer（2007）基于模拟研究批评了双重稳健估计量。他们发现，双重稳健估计量的有限样本表现甚至可能比简单的结局回归估计量和 IPW 估计量更不稳定。尽管存在 Kang 和 Schafer（2007）的批评，自 Scharfstein 等（1999）的开创性工作以来，双重稳健估计量一直是因果推断中的标准策略。近年来，这一方法在理论统计学与计量经济学文献中以更为华丽的名称“双重机器学习”重新兴起（Chernozhukov 等，2018）。其基本思想是用机器学习工具替代倾向评分与结局的工作模型，而这些工具可视为比传统参数模型更灵活的模型。

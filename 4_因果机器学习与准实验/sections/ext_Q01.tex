@@ -1,0 +1,50 @@
+\begin{rcheck}[R 复现：交错采用的分析]
+31.4 节只分析 2004 年提高最低工资的县。同一份数据中，各州在 2002 至 2007 年先后提高最低工资，属于交错采用：2507 个县，其中 1417 个县从未处理，分属 33 个州。Callaway 和 Sant'Anna（2021）的方法先对每一批采用者、每一个时期分别作双重差分，只用当时尚未处理的县作对照，再对这些估计取平均。
+\begin{RCode}[code/Q01\_cs.R（节选）]
+library(did)
+a <- att_gt("lemp", "year", "id", "G", data = d,   # G：开始处理的年份
+            control_group = "notyettreated",
+            base_period = "universal",
+            clustervars = c("id", "st"))           # 按州聚类
+aggte(a, "simple", na.rm = TRUE)                   # 总的平均效应
+aggte(a, "dynamic", na.rm = TRUE)                  # 按处理后的年数
+\end{RCode}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & 估计 & 标准误（按县聚类） & 标准误（按州聚类）\\
+\midrule
+双向固定效应回归 & $-0.035$ & 0.006 & 0.021\\
+Callaway--Sant'Anna，总体 & $-0.049$ & 0.006 & 0.015\\
+\quad 处理当年 & $-0.025$ & 0.005 & 0.009\\
+\quad 处理后第 1 年 & $-0.067$ & 0.008 & 0.013\\
+\quad 处理后第 2 年 & $-0.108$ & 0.014 & 0.023\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{两种估计的差别。}估计的效应随处理时间增大，双向固定效应回归的估计较小。这里的负权重很少（1847 个已处理的单元格中有 16 个），差别主要来自权重的分配不同，而不是符号相反。
+  \item \textbf{标准误。}按州聚类后约为按县聚类的 2.6 倍（Callaway--Sant'Anna）和 3.8 倍（双向固定效应）。处理后第 3 年及以后的估计只来自一两个州，按州聚类的标准误也不可靠，表中没有列出。
+  \item 本分析没有调整协变量，只用于比较方法，不宜据此判断最低工资的效应。
+\end{itemize}
+\end{rcheck}
+
+\begin{extbox}[延伸：阅读双重差分研究时应核对的内容]
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{对照组。}为什么没有干预时两组会有相同的变化？是否有其他政策或事件只影响其中一组？
+  \item \textbf{尺度。}平行趋势是在率、率的对数还是其他尺度上假定的？两组的基线水平相差多大？
+  \item \textbf{处理前的趋势。}应给出各期的估计和置信区间，而不是只报告“差异无统计学意义”。处理前时期少、区间宽时，不显著不能说明趋势平行。
+  \item \textbf{提前反应。}干预公布后、实施前，人们的行为是否已经改变？如有，基线期应提前。
+  \item \textbf{人群构成。}使用重复横断面数据时，两组的人群构成是否因干预而改变，例如患者转往其他医院。
+  \item \textbf{标准误。}干预由地区或医院决定时，应按该单位聚类；受干预的单位很少时，宜采用置换检验一类的方法。
+  \item \textbf{交错采用。}各单位开始干预的时间不同时，应说明用了哪些对照，避免把已处理的单位当作对照。
+\end{enumerate}
+\end{extbox}
+
+\begin{selftest}
+\begin{enumerate}
+  \item 某市实施控烟条例后，心肌梗死住院率由每万人 30 降到 24，对照城市同期由 20 降到 18。分别在率差和率比尺度上计算双重差分估计。两者的假定有什么不同？
+  \item 某研究发现处理前两组的趋势差异 $P=0.40$，于是写“平行趋势假定得到验证”。这句话有什么问题？
+  \item 在交错采用的设计中，所有个体最终都接受了处理。为什么最后一批开始处理以后的效应不能用平行趋势识别？
+\end{enumerate}
+\end{selftest}

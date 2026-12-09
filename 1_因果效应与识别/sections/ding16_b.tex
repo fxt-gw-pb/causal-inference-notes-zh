@@ -1,0 +1,268 @@
+% Ding 第 16 章切片 b（16.3 节）配套译读
+% 原书范围：PDF 第 249–254 页（印刷页 223–228 页，从 16.3 节至 16.4 Homework Problems 之前）
+
+\compstart{Ding 第 16 章（16.3 节）}{观察性研究中无混杂性假定的困难}{Difficulties of Unconfoundedness in Observational Studies for Causal Effects}
+
+\begin{supnote}[导读：Ding 16.3 节]
+本节与前面的 CML 第 11 章讲同一个问题，读法见 CML 第 11 章开头的导读；这里用线性模型把 M-偏倚和 Z-偏倚的大小算了出来。本章 16.1--16.2 节（阴性对照）放在 What If 第 10 章之后的配套译读里。记号：Ding 的处理是 $Z$（CML 的 $D$、What If 的 $A$），协变量是 $X$；注意 16.3.2 节的 $X$ 处在工具变量的位置，不是混杂因素。
+\end{supnote}
+
+\compsub{Ding 16.3}{过度调整的问题}
+
+我们已经讨论了多种在无混杂性假定下估计因果效应的方法：
+\[
+  Z \indep \{Y(1), Y(0)\} \mid X.
+\]
+这是一个以 $X$ 为条件的假定。选择恰当的 $X$ 集合以保证条件独立性至关重要。Rosenbaum（2002b）写道：“没有理由避免调整描述研究对象处理前状况的变量。”类似地，Rubin（2007）写道：“通常，假定所加的条件越多，就越容易接受。”两人都主张控制所有已观测的处理前协变量。VanderWeele 和 Shpitser（2011）将其称为\term{处理前准则}{pretreatment criterion}。Pearl 不同意这一建议，并给出了下面两个反例。
+
+\paragraph{16.3.1\quad M-偏倚}
+M-偏倚出现在如下具有 M 形结构的因果图中：
+\begin{center}
+\begin{causaldag}[x=1.3cm,y=1.1cm]
+  \node (U1) at (0,2) {$U_1$};
+  \node (U2) at (2,2) {$U_2$};
+  \node (X)  at (1,1) {$X$};
+  \node (Z)  at (0,0) {$Z$};
+  \node (Y)  at (2,0) {$Y$};
+  \draw (U1) -- (Z);
+  \draw (U1) -- (X);
+  \draw (U2) -- (X);
+  \draw (U2) -- (Y);
+\end{causaldag}
+\end{center}
+
+从该图可以读出数据生成过程：
+\[
+  \begin{cases}
+    U_1 \indep U_2, \\
+    X = f_X(U_1, U_2, \varepsilon_X), \\
+    Z = f_Z(U_1, \varepsilon_Z), \\
+    Y = Y(z) = f_Y(U_2, \varepsilon_Y),
+  \end{cases}
+\]
+其中 $(\varepsilon_X, \varepsilon_Z, \varepsilon_Y)$ 是相互独立的随机误差项。在上述因果图中，$X$ 可观测，而 $U_1$ 与 $U_2$ 未观测。如果改变 $Z$ 的取值，$Y$ 的取值完全不会改变。因此，$Z$ 对 $Y$ 的真实因果效应必为 0。从数据生成方程可以读出 $Z \indep Y$，所以 $Z$ 与 $Y$ 之间的关联为 0，特别地（译注：误差项还独立于 $(U_1, U_2)$；$\tau_{\mathrm{PF}}$ 是 Ding 10.2 节定义的表面（prima facie）因果效应，即不调整协变量的均值差），
+\[
+  \tau_{\mathrm{PF}} = \E(Y \mid Z = 1) - \E(Y \mid Z = 0) = 0.
+\]
+这意味着，不调整协变量 $X$ 时，简单估计量对真实参数无偏。
+
+然而，如果以 $X$ 为条件，则 $U_1 \nindep U_2 \mid X$，从而 $Z \nindep Y \mid X$，且一般而言，
+\[
+  \int \{ \E(Y \mid Z = 1, X = x) - \E(Y \mid Z = 0, X = x) \} f(x)\,\mathrm{d}x \neq 0.
+\]
+为获得直观理解，考虑正态线性模型的情形\footnote{这对我们讨论二分类 $Z$ 并不理想，但可以简化推导。Ding 和 Miratrix（2015）使用更自然的模型对二分类 $Z$ 作了详细讨论。}：
+\[
+  \begin{cases}
+    X = a U_1 + b U_2 + \varepsilon_X, \\
+    Z = c U_1 + \varepsilon_Z, \\
+    Y = Y(z) = d U_2 + \varepsilon_Y,
+  \end{cases}
+\]
+其中 $(U_1, U_2, \varepsilon_X, \varepsilon_Z, \varepsilon_Y) \stackrel{\mathrm{IID}}{\sim} \mathrm{N}(0, 1)$。此时有
+\[
+  \mathrm{cov}(Z, Y) = \mathrm{cov}(c U_1 + \varepsilon_Z, d U_2 + \varepsilon_Y) = 0,
+\]
+但根据 Ding 第 1 章习题 1.3 的结论，给定 $X$ 时 $Z$ 与 $Y$ 之间的偏相关系数为\footnote{记号 $\propto$ 读作“正比于”，可用于略去一些不重要的常数。}
+\begin{align*}
+  \rho_{ZY \mid X}
+  &= \frac{\rho_{ZY} - \rho_{ZX}\rho_{YX}}{\sqrt{1 - \rho_{ZX}^2}\sqrt{1 - \rho_{YX}^2}} \\
+  &\propto -\rho_{ZX}\rho_{YX} \\
+  &\propto -\mathrm{cov}(Z, X)\mathrm{cov}(Y, X) \\
+  &= -abcd,
+\end{align*}
+即从 $Z$ 到 $Y$ 的路径上各系数乘积的相反数。因此，未调整估计量是无偏的，而调整后估计量存在与 $abcd$ 成比例的偏倚。
+
+下面的简单例子说明了 M-偏倚。
+\begin{RCode}[M-偏倚模拟：连续处理 Z（未调整）]
+> ## M bias with large sample size
+> n = 10^6
+> U1 = rnorm(n)
+> U2 = rnorm(n)
+> X = U1 + U2 + rnorm(n)
+> Y = U2 + rnorm(n)
+> ## with a continuous treatment Z
+> Z = U1 + rnorm(n)
+> round(summary(lm(Y ~ Z))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0
+\end{verbatim}
+\begin{RCode}[M-偏倚模拟：连续处理 Z（调整 X）]
+> round(summary(lm(Y ~ Z + X))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] -0.2
+\end{verbatim}
+\begin{RCode}[M-偏倚模拟：二分类处理 Z（未调整）]
+> ## with a binary treatment Z
+> Z = (Z >= 0)
+> round(summary(lm(Y ~ Z))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.002
+\end{verbatim}
+\begin{RCode}[M-偏倚模拟：二分类处理 Z（调整 X）]
+> round(summary(lm(Y ~ Z + X))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] -0.42
+\end{verbatim}
+
+\begin{supfig}{当 $X$ 既是对撞节点又是混杂因素时：调整与不调整的偏倚}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/sup/C04-butterfly.pdf}
+\end{center}
+在上面的线性模型中再加上 $X$ 对 $Z$、$Y$ 的直接作用 $k$（$X \to Z$、$X \to Y$），$X$ 就既是 M 结构中的对撞节点，又是混杂因素（文献中称“蝴蝶结构”）；$s$ 是 M 结构四条边的系数，$s = 1$ 即上面的数值例子。调整 $X$ 后，$X$ 带来的混杂被消除，只剩 M 偏倚，大小与 $k$ 无关（$s = 1$ 时为 $-0.2$，$s = 0.5$ 时为 $-0.034$）；不调整时没有 M 偏倚，但混杂偏倚随 $k$ 增大。$s = 1$ 时 $k$ 超过 0.19、$s = 0.5$ 时 $k$ 超过 0.07，调整就更好。M 偏倚是四个系数的乘积，通常比一条直接的混杂路径小得多；Ding 和 Miratrix（2015）据此认为，实践中把处理前变量当作混杂因素调整，通常利大于弊。What If 中 M 结构的例子见第 7 章图 7.4 与第 8 章图 8.5、8.6。（\texttt{code/C04\_butterfly.R}，图由 \texttt{code/supfig\_C04.py} 绘制）
+\end{supfig}
+
+\paragraph{16.3.2\quad Z-偏倚}
+考虑如下因果图：
+\begin{center}
+\begin{causaldag}[x=1.3cm,y=1.3cm]
+  \node (U) at (3,1) {$U$};
+  \node (X) at (0,0) {$X$};
+  \node (Z) at (2,0) {$Z$};
+  \node (Y) at (4,0) {$Y$};
+  \draw (X) -- (Z) node[midway,above,font=\small] {$a$};
+  \draw (Z) -- (Y) node[midway,above,font=\small] {$\tau$};
+  \draw (U) -- (Z) node[midway,above left,font=\small] {$b$};
+  \draw (U) -- (Y) node[midway,above right,font=\small] {$c$};
+\end{causaldag}
+\end{center}
+对应的数据生成过程为\footnote{同样，这里由线性模型生成连续的 $Z$ 以简化推导。Ding 等（2017b）将该理论推广到更一般的因果模型，特别是二分类 $Z$ 的情形。}
+\[
+  \begin{cases}
+    Z = a X + b U + \varepsilon_Z, \\
+    Y(z) = \tau z + c U + \varepsilon_Y,
+  \end{cases}
+\]
+其中 $(U, X, \varepsilon_Z, \varepsilon_Y)$ 独立同分布（IID），均服从 $\mathrm{N}(0, 1)$。在这一数据生成过程中，有 $X \indep U$、$X \nindep Z$，且 $X$ 仅通过 $Z$ 影响 $Y$。
+
+未调整估计量为
+\begin{align*}
+  \tau_{\mathrm{unadj}}
+  &= \frac{\mathrm{cov}(Z, Y)}{\mathrm{var}(Z)} \\
+  &= \frac{\mathrm{cov}(Z, \tau Z + c U)}{\mathrm{var}(Z)} \\
+  &= \tau + \frac{c\,\mathrm{cov}(a X + b U, U)}{\mathrm{var}(Z)} \\
+  &= \tau + \frac{cb}{a^2 + b^2 + 1},
+\end{align*}
+它的偏倚为 $bc / (a^2 + b^2 + 1)$。由 $Y$ 对 $(Z, X)$ 做 OLS 回归得到的调整后估计量满足
+\[
+  \begin{cases}
+    \E\{Z(Y - \tau_{\mathrm{adj}} Z - \alpha X)\} = 0, \\
+    \E\{X(Y - \tau_{\mathrm{adj}} Z - \alpha X)\} = 0.
+  \end{cases}
+\]
+求解上述关于 $(\tau_{\mathrm{adj}}, \alpha)$ 的线性方程组，可得 $\tau_{\mathrm{adj}}$ 的公式：
+\begin{equation}
+  \tau_{\mathrm{adj}} = \tau + \frac{bc}{b^2 + 1}, \tag{Ding 16.1}
+\end{equation}
+它的偏倚为 $bc / (b^2 + 1)$。求解 $(\tau_{\mathrm{adj}}, \alpha)$ 线性方程组的细节留作 Ding 习题 16.1。
+
+因此，未调整估计量的偏倚小于调整后估计量（译注：指 $a \ne 0$、$bc \ne 0$ 时按绝对值比较；两个量都是总体 OLS 系数，即估计量的概率极限）。更有意思的是，$X$ 与 $Z$ 之间的关联越强（由 $a$ 度量），调整后估计量的偏倚越大（译注：按上面两式，调整后的偏倚 $bc/(b^2+1)$ 与 $a$ 无关，随 $a$ 增大而缩小的是未调整估计量的偏倚；所以准确的说法是调整后的偏倚相对于未调整估计量放大得越多，两者之比为 $1 + a^2/(b^2+1)$）。
+
+上述数学推导并不算特别困难，但这种偏倚看起来颇为费解。直观解释如下。处理是 $X$、$U$ 和其他随机误差的函数。若以 $X$ 为条件，它便只是 $U$ 和其他随机误差的函数。因此，以 $X$ 为条件会降低 $Z$ 的随机性；更关键的是，这会使未测量混杂因素 $U$ 在 $Z$ 中起更重要的作用。结果，以 $X$ 为条件放大了由 $U$ 引起的混杂偏倚。这一理想化例子说明了过度调整某些协变量的危害。
+
+Heckman 和 Navarro-Lozano（2004）在模拟研究中观察到了这一现象。Wooldridge（2016；技术报告成文于 2006 年）在线性模型中验证了这一现象。Pearl（2010a，2011）利用因果图对此作了解释。Ding 等（2017b）为这一现象提供了更一般的理论以及直观解释。这种偏倚称为 Z-偏倚，因为在 Pearl 的原始论文中，他用符号 $Z$ 表示这里的变量 $X$。然而，本书通篇用 $Z$ 表示处理变量。在 Ding 第 V 部分中，若 $Z$ 满足本小节给出的因果图，我们将称 $Z$ 为工具变量（译注：第 V 部分改用 $Z$ 表示工具变量、$D$ 表示处理，所以这里说的是处于本小节 $X$ 位置的变量）。这也说明了为何这种偏倚的另一个名称是\term{工具变量偏倚}{instrumental variable bias}。
+
+下面的简单例子说明了 Z-偏倚。
+\begin{RCode}[Z-偏倚模拟：a = 1（未调整）]
+> ## Z bias with large sample size
+> n = 10^6
+> X = rnorm(n)
+> U = rnorm(n)
+> Z = X + U + rnorm(n)
+> Y = U + rnorm(n)
+>
+> round(summary(lm(Y ~ Z))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.333
+\end{verbatim}
+\begin{RCode}[Z-偏倚模拟：a = 1（调整 X）]
+> round(summary(lm(Y ~ Z + X))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.501
+\end{verbatim}
+\begin{RCode}[Z-偏倚模拟：a = 2（未调整）]
+> ## stronger association between X and Z
+> Z = 2*X + U + rnorm(n)
+> round(summary(lm(Y ~ Z))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.167
+\end{verbatim}
+\begin{RCode}[Z-偏倚模拟：a = 2（调整 X）]
+> round(summary(lm(Y ~ Z + X))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.501
+\end{verbatim}
+\begin{RCode}[Z-偏倚模拟：a = 10（未调整）]
+> ## even stronger association between X and Z
+> Z = 10*X + U + rnorm(n)
+> round(summary(lm(Y ~ Z))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.01
+\end{verbatim}
+\begin{RCode}[Z-偏倚模拟：a = 10（调整 X）]
+> round(summary(lm(Y ~ Z + X))$coef[2, 1], 3)
+\end{RCode}
+\begin{verbatim}
+[1] 0.5
+\end{verbatim}
+
+\paragraph{16.3.3\quad 在观察性研究中应当调整哪些协变量？}
+我们永远无法得知真实的数据生成过程，它可能相当复杂。不过，下面的因果图有助于厘清许多思路。该图已经排除了 16.3.1 节讨论的 M-偏倚的可能性。
+\begin{center}
+\begin{causaldag}[x=1.2cm,y=1.0cm]
+  \node (XR) at (0,3) {$X_R$};
+  \node (XZ) at (-2,2) {$X_Z$};
+  \node (X)  at (0,2) {$X$};
+  \node (XY) at (2,2) {$X_Y$};
+  \node (Z)  at (-1,0) {$Z$};
+  \node (Y)  at (1,0) {$Y$};
+  \node (XI) at (0,-2) {$X_I$};
+  \draw (XZ) -- (Z);
+  \draw (X)  -- (Z);
+  \draw (X)  -- (Y);
+  \draw (XY) -- (Y);
+  \draw (Z)  -- (Y);
+  \draw (Z)  -- (XI);
+  \draw (Y)  -- (XI);
+\end{causaldag}
+\end{center}
+上述协变量各有不同的特征：
+\begin{enumerate}
+  \item $X$ 同时影响处理和结局。以 $X$ 为条件可以保证无混杂性假定，因此应当控制 $X$。
+  \item $X_R$ 是纯随机噪声，既不影响处理，也不影响结局。将其纳入分析不会使估计值产生偏倚，但会在有限样本中引入不必要的变异。
+  \item $X_Z$ 是工具变量，仅通过处理影响结局。在上述因果图中，将其纳入分析不会使估计值产生偏倚，但会增大估计值的变异。然而，在存在未测量混杂时，将其纳入分析会放大偏倚，如 16.3.2 节所示。
+  \item $X_Y$ 仅影响结局而不影响处理。不以它为条件时，无混杂性假定仍然成立。由于 $X_Y$ 对结局具有预测作用，将其纳入分析通常会提高精度。
+  \item $X_I$ 受处理和结局的影响。它是处理后变量，而非处理前协变量。如果目标是推断处理对结局的效应，就不应将其纳入分析。我们将在 Ding 第 VI 部分讨论因果推断中处理后变量的问题。
+\end{enumerate}
+
+如果相信上述因果图，我们至少应当调整 $X$ 以消除偏倚；更理想的是，进一步调整 $X_Y$ 以降低方差。
+
+\begin{supnote}[补充理解：控制变量速查（CML 11.3 节与 Ding 16.3.3 节）]
+下表把两本书的分类合在一起。“好”指调整后能消除偏倚或提高精度，“中性”指不影响偏倚、但可能改变方差，“坏”指调整后引入或放大偏倚。
+\begin{center}
+\small
+\begin{tabular}{p{0.28\linewidth}p{0.17\linewidth}p{0.45\linewidth}}
+\toprule
+变量在图中的位置 & 判断 & 理由 \\
+\midrule
+处理与结局的共同原因（$X$） & 好 & 阻断后门路径，What If 7.3 节 \\
+只影响结局（$X_Y$） & 好（中性） & 不影响偏倚，降低结局的残差方差，提高精度 \\
+只影响处理（$X_Z$，工具变量） & 中性或坏 & 无未测量混杂时只增大方差；有未测量混杂时放大偏倚（Z-偏倚） \\
+与处理、结局都无关（$X_R$） & 中性 & 有限样本中增加不必要的变异 \\
+M 结构中的对撞节点 & 坏 & 打开 $Z \leftarrow U_1 \to X \leftarrow U_2 \to Y$；同时是混杂因素时见上面的补充图 \\
+处理与结局之间的中介变量 & 坏（对总效应而言） & 阻断一部分因果效应；对受控直接效应则需要调整，见 What If 第 22 章 \\
+处理或结局的后代（如 $X_I$） & 坏 & 处理后变量；作为共同效应时引入选择偏倚，What If 第 8 章 \\
+\bottomrule
+\end{tabular}
+\end{center}
+实际工作中能确定的往往只是变量的时间先后。只调整处理前变量可以排除最后两行；剩下的问题是 Z-偏倚和 M-偏倚，前者在强工具变量与强未测量混杂同时存在时才明显，后者通常较小（见补充图）。
+\end{supnote}
+

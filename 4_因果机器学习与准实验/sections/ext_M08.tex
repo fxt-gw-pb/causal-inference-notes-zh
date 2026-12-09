@@ -1,0 +1,54 @@
+\begin{rcheck}[R 复现：从一项随机试验中学习治疗规则]
+ACTG 175 是 HIV 感染者的随机试验，数据公开在 R 包 \texttt{speff2trial} 中。这里取两个联合用药组：齐多夫定加去羟肌苷（$W=1$，522 人）和齐多夫定加扎西他滨（$W=0$，524 人），结局为第 20 周左右的 CD4 计数（个/mm$^3$），越高越好。
+\begin{RCode}[code/M08\_actg.R（节选）]
+library(grf); library(policytree)
+cf <- causal_forest(X, Y, W, W.hat = 0.5)   # 随机试验，倾向评分已知
+G  <- double_robust_scores(cf)              # 两种处理的 AIPW 得分
+p  <- policy_tree(X, G, depth = 2)          # 在深度 2 的树中精确求最优
+a  <- predict(p, X) - 1                     # 每个人的建议
+mean((a - 1) * (G[, 2] - G[, 1]))           # 相对“全部用 W = 1”的改进
+\end{RCode}
+$W=1$ 的平均效应为 35.5（标准误 7.3）。校准检验提示效应有异质性（异质性系数 1.31，单侧 $P=0.003$）。用全部数据学到的规则如下。
+\begin{center}
+\definecolor{okO}{RGB}{213,94,0}\definecolor{okB}{RGB}{0,114,178}
+\begin{tikzpicture}[font=\footnotesize, >=Latex, n/.style={draw, align=center, inner sep=3.5pt, rounded corners=1.5pt}]
+\node[n] (r) at (0,0) {既往抗病毒治疗 $\le 402$ 天}; \node[n] (a) at (-3.2,-1.35) {体重 $\le 96.6$ kg}; \node[n] (b) at (3.2,-1.35) {年龄 $\le 33$ 岁};
+\node[n, draw=okB] (c) at (-4.8,-2.5) {去羟肌苷}; \node[n, draw=okO] (d) at (-1.6,-2.5) {扎西他滨}; \node[n, draw=okO] (e) at (1.6,-2.5) {扎西他滨}; \node[n, draw=okB] (f) at (4.8,-2.5) {去羟肌苷};
+\draw[->] (r)-- node[pos=0.62, above left, inner sep=1.5pt]{是} (a); \draw[->] (r)-- node[pos=0.62, above right, inner sep=1.5pt]{否} (b); \draw[->] (a)--(c); \draw[->] (a)--(d); \draw[->] (b)--(e); \draw[->] (b)--(f);
+\end{tikzpicture}
+\end{center}
+这条规则能否改善结局，要看它在未参与学习的数据中的表现。下表为相对“全部用去羟肌苷”的改进，按 5 折交叉验证计算，重复 50 次后取平均。
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+策略类 & 学习数据中的改进 & 折外的改进（标准误） & 建议用去羟肌苷的比例\\
+\midrule
+深度为 1 的树 & 4.6 & 2.6（1.7） & 95\%\\
+深度为 2 的树 & 10.5 & 1.1（3.1） & 82\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{学习数据中的改进偏高。}策略类越大，高出越多。深度为 2 的树在学习数据中改进 10.5，折外约为 1，与 0 没有明显差别。
+  \item \textbf{有异质性不等于应当个体化用药。}因果森林对 99\% 以上的人预测效应为正；按折外预测值分成四组，效应最低的一组为 $-4.4$（标准误 16.2），最高的一组为 70.3（标准误 14.7）。效应的大小不同，但没有证据表明某一部分人应改用扎西他滨。只有部分人的效应明显反向时，规则才有较大的改进余地。
+  \item 这里的效应是短期的 CD4 计数，没有考虑不良反应和长期结局；去羟肌苷和扎西他滨现在也不再是常规用药。本例只用于说明方法。
+\end{itemize}
+\end{rcheck}
+
+\begin{extbox}[延伸：阅读“个体化治疗规则”论文时应核对的内容]
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{比较的对象。}规则应与“全部治疗”和“全部不治疗”中较好的一个比较，而不是只与现行做法比较。
+  \item \textbf{评价的数据。}价值应在未参与学习的数据中估计，并给出与参照策略之差的置信区间。
+  \item \textbf{结局的含义。}本章假定决策者只关心平均结局。不良反应、费用和患者意愿如果没有计入结局，学到的规则也不会考虑它们。
+  \item \textbf{可用的变量。}混杂调整可以使用的变量，不一定适合作为决策依据，例如难以及时测量或可以人为改变的变量。
+  \item \textbf{适用人群。}规则只在与研究人群相近、正性成立的人群中有依据。历史上从不接受某种治疗的患者，数据不能说明改变治疗的结果。
+\end{enumerate}
+\end{extbox}
+
+\begin{selftest}
+\begin{enumerate}
+  \item 两个策略对 90\% 的患者建议相同。为什么直接估计 $\Delta(\pi_1,\pi_2)$ 比分别估计两个价值再比较更准确？
+  \item 所有患者的 CATE 都在 1 到 5 之间，治疗没有费用。最优策略是什么？CATE 的估计误差在这里有多重要？如果每次治疗的费用相当于 3 个单位的结局呢？
+  \item 某研究用同一份数据学习深度为 3 的决策树并报告其价值，称比全部治疗高 12\%。这个数值有什么问题？应怎样改进？
+\end{enumerate}
+\end{selftest}

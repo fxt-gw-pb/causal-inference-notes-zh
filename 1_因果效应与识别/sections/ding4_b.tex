@@ -1,0 +1,184 @@
+% Ding 第 4 章切片 b（4.4–4.5 节）配套译读
+% 原书范围：PDF 第 75–81 页（印刷页 49–55 页，从 4.4 Regression analysis of the CRE 至 4.6 Homework Problems 之前）
+
+\compsub{Ding 4.4}{CRE 的回归分析}
+
+实际工作者常基于回归推断平均因果效应 $\tau$。一种标准做法是采用普通最小二乘法（OLS），将结局对处理指示变量作含截距项的回归，
+\[
+  (\hat{\alpha}, \hat{\beta}) = \arg\min_{(a, b)} \sum_{i=1}^{n} (Y_i - a - b Z_i)^2,
+\]
+并以处理项的系数 $\hat{\beta}$ 作为平均因果效应的估计量。可以证明，系数 $\hat{\beta}$ 等于均值差：
+\begin{equation}
+  \hat{\beta} = \hat{\tau}. \tag{Ding 4.3}
+\end{equation}
+
+然而，常规的 OLS 方差估计量（见 Ding 附录 B 式 (B.4)），例如 R 中 \texttt{lm} 函数的输出，等于
+\begin{align}
+  \hat{V}_{\mathrm{OLS}} &= \frac{n(n_1 - 1)}{(n - 2)n_1 n_0}\hat{S}^2(1) + \frac{n(n_0 - 1)}{(n - 2)n_1 n_0}\hat{S}^2(0) \tag{Ding 4.4} \\
+  &\approx \frac{\hat{S}^2(1)}{n_0} + \frac{\hat{S}^2(0)}{n_1}, \nonumber
+\end{align}
+其中近似在 $n_1$ 和 $n_0$ 较大时成立。即使 $n_1$ 和 $n_0$ 较大，它也与 $\hat{V}$ 不同。
+
+幸运的是，Eicker–Huber–White（EHW）稳健方差估计量（见 Ding 附录 B 式 (B.3)）与 $\hat{V}$ 接近：
+\begin{align}
+  \hat{V}_{\mathrm{EHW}} &= \frac{\hat{S}^2(1)}{n_1}\frac{n_1 - 1}{n_1} + \frac{\hat{S}^2(0)}{n_0}\frac{n_0 - 1}{n_0} \tag{Ding 4.5} \\
+  &\approx \frac{\hat{S}^2(1)}{n_1} + \frac{\hat{S}^2(0)}{n_0} \nonumber
+\end{align}
+其中近似在 $n_1$ 和 $n_0$ 较大时成立。它与 $\hat{V}$ 几乎相同。此外，EHW 稳健方差估计量的所谓 HC2 变体与 $\hat{V}$ 完全相同。\texttt{car} 包中的 \texttt{hccm} 函数既可以计算 EHW 稳健方差估计量，也可以计算它的 HC2 变体。
+
+\begin{supderiv}[补充推导：OLS 方差为什么不对，HC2 为什么恰好对]
+只有一个二分类自变量时，处理组的残差是 $Y_i - \hat{\bar{Y}}(1)$，对照组的残差是 $Y_i - \hat{\bar{Y}}(0)$，残差平方和为 $(n_1 - 1) \hat{S}^2(1) + (n_0 - 1) \hat{S}^2(0)$。（1）常规 OLS 方差用合并的残差方差 $\hat{\sigma}^2$ 乘以 $1 / n_1 + 1 / n_0 = n / (n_1 n_0)$，展开即式 (4.4)。它的近似式中处理组方差除以 $n_0$、对照组方差除以 $n_1$，分母与 $\hat{V}$ 正好对调，所以只有 $n_1 = n_0$ 或两组方差相等时两者才接近；样本量小的一组方差更大时，OLS 标准误偏小。（2）EHW 估计量（HC0）为 $\sum_i \hat{\varepsilon}_i^2 (Z_i - \bar{Z})^2 / \{\sum_i (Z_i - \bar{Z})^2\}^2$，代入后即式 (4.5)。（3）此回归的杠杆值在处理组为 $1 / n_1$、对照组为 $1 / n_0$。HC2 把每个 $\hat{\varepsilon}_i^2$ 除以 $1 - h_{ii}$，即乘以 $n_1 / (n_1 - 1)$ 或 $n_0 / (n_0 - 1)$，恰好抵消式 (4.5) 中的两个因子，得到 $\hat{V}$。
+\end{supderiv}
+
+Ding 习题 4.3 给出了式 (4.3)–(4.5) 的更多技术细节。
+
+\compsub{Ding 4.5}{示例}
+
+\paragraph{4.5.1\quad 模拟}
+
+我首先选取样本量 $n = 100$，其中 60 个为处理个体、40 个为对照个体，并生成个体因果效应恒定的潜在结局。
+\begin{RCode}[生成恒定个体因果效应的潜在结局]
+n  = 100
+n1 = 60
+n0 = 40
+y0 = rexp(n)
+y0 = sort(y0, decreasing = TRUE)
+y1 = y0 + 1
+\end{RCode}
+固定科学表，我反复生成 CRE，并应用定理 4.1 计算点估计量、保守方差估计量以及基于正态近似的置信区间。Ding 图 4.2 的第 $(1, 1)$ 个子图展示了潜在结局的散点图，第 $(1, 2)$ 个子图展示了 $\hat{\tau} - \tau$ 的直方图。
+
+随后，我按相反顺序排列对照潜在结局以改变潜在结局，
+\begin{RCode}[按相反顺序排列对照潜在结局]
+y0 = sort(y0, decreasing = FALSE)
+\end{RCode}
+并重复上述模拟。Ding 图 4.2 的第 $(2, 1)$ 个子图展示了潜在结局的散点图，第 $(2, 2)$ 个子图展示了 $\hat{\tau} - \tau$ 的直方图。
+
+最后，我将对照潜在结局随机置换，
+\begin{RCode}[随机置换对照潜在结局]
+y0 = sample(y0)
+\end{RCode}
+并重复上述模拟。Ding 图 4.2 的第 $(3, 1)$ 个子图展示了潜在结局的散点图，第 $(3, 2)$ 个子图展示了 $\hat{\tau} - \tau$ 的直方图。
+
+重要的是，在上述三组模拟中，潜在结局之间的相关性不同，但边际分布相同。下表比较了真实方差、平均估计方差以及 95\% 置信区间的覆盖率。
+\begin{verbatim}
+              constant negative independent
+var              0.036    0.007       0.020
+estimated var    0.036    0.036       0.036
+coverage rate    0.947    1.000       0.989
+\end{verbatim}
+真实方差取决于潜在结局之间的相关性，正相关的潜在结局对应更大的抽样方差。这验证了式 (4.2)。估计方差几乎相同，因为 $\hat{V}$ 的公式仅依赖于潜在结局的边际分布。由于真实方差与估计方差存在差异，三组模拟的覆盖率各不相同。只有在因果效应恒定时，估计方差才与真实方差相同，验证了定理 4.1 的第 3 条。
+
+Ding 图 4.2 还展示了基于 $\hat{\tau}$ 的 CLT 得到的正态密度曲线。这些曲线与模拟直方图非常接近，验证了定理 4.2。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding4-2.pdf} % book: Figure 4.2
+  \caption*{\textbf{Ding 图 4.2}\quad 左：边际分布相同的潜在结局联合分布。右：在不同潜在结局联合分布下，经 $10^4$ 次模拟得到的 $\hat{\tau} - \tau$ 的抽样分布。}
+\end{figure}
+
+\paragraph{4.5.2\quad 重尾结局与正态近似的失效}
+
+定理 4.2 中 $\hat{\tau}$ 的 CLT 在若干正则条件下成立。当潜在结局呈重尾分布时，这些条件会遭到违背。我们可以修改上述模拟研究来说明这一点。假定个体因果效应恒定，但对照潜在结局以 0.1、0.3 或 0.5 的概率受到 Cauchy 成分的污染。以下代码生成污染概率为 0.1 时的潜在结局。
+\begin{RCode}[生成受 Cauchy 成分污染的潜在结局]
+eps = rbinom(n, 1, 0.1)
+y0 = (1 - eps)*rexp(n) + eps*rcauchy(n)
+y1 = y0 + 1
+\end{RCode}
+
+Ding 图 4.3 与 Ding 图 4.4 展示了 $\hat{\tau} - \tau$ 直方图及其对应正态近似的两次实现。当潜在结局呈重尾分布时，正态近似效果很差（译注：两图横轴标签中的 comtamination 是 contamination 的笔误）。此外，与 Ding 图 4.2 不同，这些直方图对模拟的随机种子相当敏感。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding4-3.pdf} % book: Figure 4.3
+  \caption*{\textbf{Ding 图 4.3}\quad 潜在结局受污染时（不同污染概率下）$\hat{\tau} - \tau$ 的抽样分布：第一次实现}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding4-4.pdf} % book: Figure 4.4
+  \caption*{\textbf{Ding 图 4.4}\quad 潜在结局受污染时（不同污染概率下）$\hat{\tau} - \tau$ 的抽样分布：第二次实现}
+\end{figure}
+
+\paragraph{4.5.3\quad 应用}
+
+我在 Ding 第 3 章 3.4 节中曾分析 \texttt{lalonde} 数据以说明 FRT 的思想。现在利用该数据说明本章的理论。
+\begin{RCode}[读入 lalonde 数据]
+> library(Matching)
+> data(lalonde)
+> z = lalonde$treat
+> y = lalonde$re78
+\end{RCode}
+
+依据定理 4.1 中的公式，可以方便地计算点估计量与标准误：
+\begin{RCode}[按定理 4.1 计算点估计量与标准误]
+> n1= sum(z)
+> n0= length(z) - n1
+> tauhat = mean(y[z==1]) - mean(y[z==0])
+> vhat   = var(y[z==1])/n1 + var(y[z==0])/n0
+> sehat  = sqrt(vhat)
+> tauhat
+\end{RCode}
+\begin{verbatim}
+[1] 1794.343
+\end{verbatim}
+\begin{RCode}[输出定理 4.1 的标准误]
+> sehat
+\end{RCode}
+\begin{verbatim}
+[1] 670.9967
+\end{verbatim}
+
+实际工作者常使用 OLS 估计平均因果效应，它同时也会给出标准误。
+\begin{RCode}[用 OLS 估计平均因果效应与标准误]
+> olsfit = lm(y ~ z)
+> summary(olsfit)$coef[2, 1: 2]
+\end{RCode}
+\begin{verbatim}
+ Estimate Std. Error
+1794.3431   632.8536
+\end{verbatim}
+然而，与基于定理 4.1 的标准误相比，上述标准误显得过小。改用 EHW 稳健标准误即可解决这一问题（译注：\texttt{hccm} 默认 \texttt{type = "hc3"}，所以下面第一个结果是 HC3）。
+\begin{RCode}[计算 EHW 稳健标准误：默认类型]
+> library(car)
+> sqrt(hccm(olsfit)[2, 2])
+\end{RCode}
+\begin{verbatim}
+[1] 672.6823
+\end{verbatim}
+\begin{RCode}[计算 EHW 稳健标准误：HC0]
+> sqrt(hccm(olsfit, type = "hc0")[2, 2])
+\end{RCode}
+\begin{verbatim}
+[1] 669.3155
+\end{verbatim}
+\begin{RCode}[计算 EHW 稳健标准误：HC2]
+> sqrt(hccm(olsfit, type = "hc2")[2, 2])
+\end{RCode}
+\begin{verbatim}
+[1] 670.9967
+\end{verbatim}
+
+\begin{rcheck}[R 复现：LaLonde 数据的各种标准误与 4.5.1 节的模拟]
+\texttt{code/C02\_neyman.R} 重跑 4.5.1 节和 4.5.3 节。LaLonde 数据的估计值与各种标准误与原书逐位相同；HC1 原书没有列出。式 (4.4) 的近似值 632.9 与 OLS 标准误 632.85 几乎相同，说明 OLS 偏小正是分母对调造成的：处理组人少（185 人）而收入方差大。模拟部分原书没有给随机数种子，这里的指数分布抽样与原书不同，三列数值与原书不同，规律相同：估计方差只依赖边际分布，三种情形都一样；真实方差在常数效应时最大，覆盖率接近 0.95，负相关时最小，覆盖率接近 1。
+\begin{RCode}[code/C02\_neyman.R（运行结果）]
+== LaLonde：tauhat = 1794.343 
+  Neyman      OLS      hc0      hc1      hc2      hc3 
+670.9967 632.8536 669.3155 670.8247 670.9967 672.6823 
+式 (4.4) 的近似 S1/n0 + S0/n1 开方 = 632.9；Neyman 的 S1/n1 + S0/n0 开方 = 671.0
+杠杆值：处理组 0.005405 = 1/n1 = 0.005405 ；对照组 0.003846 = 1/n0 = 0.003846 
+
+== 4.5.1 节模拟（n = 100，n1 = 60，10^4 次）
+              constant negative independent
+var              0.025    0.005       0.013
+estimated var    0.025    0.025       0.025
+coverage rate    0.947    1.000       0.993
+\end{RCode}
+\end{rcheck}
+
+\begin{supfig}{同一份 LaLonde 数据：FRT 的随机化分布与 Neyman 的正态近似}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/sup/C02-frt-neyman.pdf}
+\end{center}
+灰色直方图是精确原假设 $H_{0\mathrm{F}}$ 下均值差 $\hat{\tau}$ 的随机化分布（置换 $10^4$ 次，Ding 第 3 章），竖线为观测值 1794 美元。蓝线是以例 3.1 的标准差 $\sqrt{n s^2 / (n_1 n_0)} = 638$ 画的正态曲线，与直方图几乎重合；橙线是在弱原假设 $H_{0\mathrm{N}}: \tau = 0$ 下按 Neyman 标准误 671 画的正态曲线，略宽。FRT 的单侧 P 值为 0.0025，Neyman 检验的单侧 P 值为 $1 - \Phi(1794 / 671) = 0.0037$。两者回答的问题不同：FRT 检验“每个人的效应都为 0”，原假设下两组的结局分布相同，所以用合并方差；Neyman 检验“平均效应为 0”，允许个体效应各不相同，所以两组方差分开估计。（\texttt{code/C02\_frt\_lalonde.R}，图由 \texttt{code/supfig\_C02.py} 绘制）
+\end{supfig}
+

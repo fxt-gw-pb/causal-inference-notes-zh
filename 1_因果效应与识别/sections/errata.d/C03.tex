@@ -1,0 +1,5 @@
+% C03 差异说明（位置 & 原书 & 本讲义 & 说明）
+Ding 6.3 节（原书第 92 页） & Arrows 3 and 4 illustrate the benefits of the combination of ReM and the CRE & 箭头 3 和箭头 4 说明了结合 ReM 与回归调整的好处 & 对照表 6.2，箭头 3、4 指向 ReM 下的 $\hat{\tau}_{\mathrm{L}}$，结合的是再随机化与回归调整\\
+Ding 6.4 节 R 代码（原书第 93 页） & \texttt{subset(angrist, control == 1||sfsp == 1)}，输出 Neyman 0.054（0.076）、Lin 0.075（0.072） & 代码与输出照录，加译注；按正文本意只取对照组与 sfsp 组，Neyman 0.052（0.078）、Lin 0.068（0.074） & \texttt{||} 只看第一个元素，原书实际用了全部 1656 名学生，另两个干预组 500 人被当作对照；结论不变\\
+Ding 6.2.2.1 节命题 6.2 之后（原书第 88 页） & the EHW standard error \ldots{} is almost identical to $\hat{V}(\hat{\beta}_1, \hat{\beta}_0)$, which is a conservative estimator of the true standard error & EHW 方差估计量与 $\hat{V}(\hat{\beta}_1, \hat{\beta}_0)$ 几乎相同，后者是真实方差的保守估计量 & $\hat{V}$ 是方差而不是标准误\\
+Ding 6.5 节（原书第 95 页） & the coefficient estimates the conditional odds ratio & 该系数估计的是条件比值比的对数 & logistic 回归的系数是对数比值比\\

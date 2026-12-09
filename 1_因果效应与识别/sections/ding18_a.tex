@@ -1,0 +1,306 @@
+% Ding 第 18 章切片 a（18.1–18.3 节）配套译读
+% 原书范围：PDF 第 273–280 页（印刷页 247–254 页，从第 18 章章首至 18.4 Homework Problems 之前）
+
+\compstart{Ding 第 18 章}{存在未测量混杂时平均因果效应的敏感性分析}{Sensitivity Analysis for the Average Causal Effect with Unmeasured Confounding}
+
+在给定观测协变量时，Cornfield 型敏感性分析最适用于风险比尺度上的二分类结局。虽然 Ding 和 VanderWeele（2016）也曾针对平均因果效应提出 Cornfield 型敏感性分析方法，但这些方法不够通用，应用起来也不够便捷。下面我基于潜在结局的条件期望，给出一种更直接的敏感性分析方法。这一方法的优点在于，可以在敏感性分析框架下处理常用的平均因果效应估计量。这一思路见于 Robins（1999）和 Scharfstein 等（1999）的早期工作。本章基于 Lu 和 Ding（2023）近期的表述。
+
+该方法与推导平均潜在结局最坏情况界（译注：即 Manski 界）的思路密切相关。我将先回顾较为简单的求界思路，再将该方法推广到敏感性分析。
+
+\compsub{Ding 18.1}{引言}
+
+回顾观察性研究的经典设定：$\{Z_i, X_i, Y_i(1), Y_i(0)\}_{i=1}^n \stackrel{\mathrm{IID}}{\sim} \{Z, X, Y(1), Y(0)\}$，关注平均因果效应
+\[
+  \tau = \E\{Y(1) - Y(0)\}.
+\]
+它可分解为
+\begin{align*}
+  \tau &= [\E(Y \mid Z = 1)\Pr(Z = 1) + \E\{Y(1) \mid Z = 0\}\Pr(Z = 0)] \\
+       &\quad - [\E\{Y(0) \mid Z = 1\}\Pr(Z = 1) + \E(Y \mid Z = 0)\Pr(Z = 0)].
+\end{align*}
+因此，根本困难在于估计反事实均值
+\[
+  \E\{Y(1) \mid Z = 0\}, \qquad \E\{Y(0) \mid Z = 1\}.
+\]
+一般而言，估计这两个均值有两种极端策略。
+
+我们在 Ding 第三部分已经讨论过第一种策略，它依赖于可忽略性。假定
+\begin{align*}
+  \E\{Y(1) \mid Z = 1, X\} &= \E\{Y(1) \mid Z = 0, X\}, \\
+  \E\{Y(0) \mid Z = 1, X\} &= \E\{Y(0) \mid Z = 0, X\},
+\end{align*}
+就可以利用可观测变量识别这两个反事实均值：
+\[
+  \E\{Y(1) \mid Z = 0\} = \E\{\E(Y \mid Z = 1, X) \mid Z = 0\},
+\]
+类似地，
+\[
+  \E\{Y(0) \mid Z = 1\} = \E\{\E(Y \mid Z = 0, X) \mid Z = 1\}.
+\]
+
+下一节介绍的第二种策略除假定结局有界于 $\underline{y}$ 与 $\overline{y}$ 之间外，不作任何其他假定。对于二分类结局，取 $\underline{y} = 0$ 和 $\overline{y} = 1$ 是很自然的。在这一假定下，两个反事实均值也落在 $\underline{y}$ 与 $\overline{y}$ 之间，由此可推出 $\tau$ 的最坏情况界。Ding 表 18.1 展示了这一基本思路，下面的 18.2 节将更详细地回顾该策略。
+
+\begin{table}[htbp]
+  \centering
+  \caption*{\textbf{Ding 表 18.1}\quad 有界结局 $[\underline{y}, \overline{y}]$ 下的科学表，其中 $\underline{y}$ 与 $\overline{y}$ 为两个常数} % book: Table 18.1
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{ccccccc}
+    \toprule
+    $Z$ & $Y(1)$ & $Y(0)$ & $Y(1)$ 下界 & $Y(1)$ 上界 & $Y(0)$ 下界 & $Y(0)$ 上界 \\
+    \midrule
+    $1$ & $Y_1(1)$ & $?$ & $Y_1(1)$ & $Y_1(1)$ & $\underline{y}$ & $\overline{y}$ \\
+    $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+    $1$ & $Y_{n_1}(1)$ & $?$ & $Y_{n_1}(1)$ & $Y_{n_1}(1)$ & $\underline{y}$ & $\overline{y}$ \\
+    $0$ & $?$ & $Y_{n_1+1}(0)$ & $\underline{y}$ & $\overline{y}$ & $Y_{n_1+1}(0)$ & $Y_{n_1+1}(0)$ \\
+    $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+    $0$ & $?$ & $Y_n(0)$ & $\underline{y}$ & $\overline{y}$ & $Y_n(0)$ & $Y_n(0)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\compsub{Ding 18.2}{无假定下平均因果效应的 Manski 型最坏情况界}
+
+假定结局有界于 $\underline{y}$ 与 $\overline{y}$ 之间。由分解式
+\[
+  \E\{Y(1)\} = \E\{Y(1) \mid Z = 1\}\Pr(Z = 1) + \E\{Y(1) \mid Z = 0\}\Pr(Z = 0),
+\]
+可推得 $\E\{Y(1)\}$ 的下界为
+\[
+  \E\{Y \mid Z = 1\}\Pr(Z = 1) + \underline{y}\Pr(Z = 0),
+\]
+上界为
+\[
+  \E\{Y \mid Z = 1\}\Pr(Z = 1) + \overline{y}\Pr(Z = 0).
+\]
+类似地，由分解式
+\[
+  \E\{Y(0)\} = \E\{Y(0) \mid Z = 1\}\Pr(Z = 1) + \E\{Y(0) \mid Z = 0\}\Pr(Z = 0),
+\]
+可推得 $\E\{Y(0)\}$ 的下界为
+\[
+  \underline{y}\Pr(Z = 1) + \E\{Y \mid Z = 0\}\Pr(Z = 0),
+\]
+上界为
+\[
+  \overline{y}\Pr(Z = 1) + \E\{Y \mid Z = 0\}\Pr(Z = 0).
+\]
+合并这些界，可推得平均因果效应 $\tau = \E\{Y(1)\} - \E\{Y(0)\}$ 的下界为
+\[
+  \E\{Y \mid Z = 1\}\Pr(Z = 1) + \underline{y}\Pr(Z = 0) - \overline{y}\Pr(Z = 1) - \E\{Y \mid Z = 0\}\Pr(Z = 0),
+\]
+上界为
+\[
+  \E\{Y \mid Z = 1\}\Pr(Z = 1) + \overline{y}\Pr(Z = 0) - \underline{y}\Pr(Z = 1) - \E\{Y \mid Z = 0\}\Pr(Z = 0).
+\]
+上述界的长度为 $\overline{y} - \underline{y}$。这些界信息量不大，但优于长度为 $2(\overline{y} - \underline{y})$ 的先验界 $[\underline{y} - \overline{y}, \overline{y} - \underline{y}]$。若无进一步假定，观测数据分布不能唯一确定 $\tau$。此时称 $\tau$ 是\term{部分识别}{partially identified}的，其形式化定义如下。
+
+\paragraph{定义 18.1（部分识别）}
+如果观测数据分布与参数 $\theta$ 的多个取值相容，则称 $\theta$ 是部分识别的。
+
+对照 Ding 定义 10.1 与定义 18.1。如果参数 $\theta$ 由观测数据分布唯一确定，则它是可识别的；否则，它仅是部分可识别的。因此，在可忽略性假定下 $\tau$ 可识别，而在没有可忽略性假定时 $\tau$ 仅部分可识别。
+
+Cochran（1953）在存在缺失数据的抽样调查中采用过最坏情况界的思路，但后来放弃了，因为它往往给出非常保守的结果。类似地，上述 $\tau$ 的最坏情况界从实际角度看往往意义不大，因为它们常常包含 $0$（译注：实际上总是包含 $0$：下界等于 $\Pr(Z = 1)[\E\{Y \mid Z = 1\} - \overline{y}] + \Pr(Z = 0)[\underline{y} - \E\{Y \mid Z = 0\}] \le 0$，上界同理不小于 $0$）。此外，该策略不适用于结局无界的情形。
+
+Manski 将这一思路应用于因果推断（Manski，1990）以及许多其他计量经济学模型（Manski，2003）。这种在极少假定下对因果参数求界的思路，一旦结合其他定性假定便十分有力。Manski（2003）综述了多种策略。例如，我们可能认为处理不会伤害任何个体，从而单调性假定成立：$Y(1) \geq Y(0)$。此时 $\tau$ 的下界为 $0$，而上界保持不变。另一类假定是 $Z = I\{Y(1) \geq Y(0)\}$，即处理选择取决于未观测的潜在结局之差。这一假定同样可以改进 $\tau$ 的界。对该方法的更详细讨论超出本书范围。
+
+\compsub{Ding 18.3}{平均因果效应的敏感性分析}
+
+第一种策略较为乐观，假定在给定观测协变量时，处理组与对照组的潜在结局没有差异。第二种策略较为悲观，完全不利用观测数据推断反事实均值。下面的策略介于两者之间。
+
+\paragraph{18.3.1\quad 识别公式}
+定义
+\begin{align*}
+  \frac{\E\{Y(1) \mid Z = 1, X\}}{\E\{Y(1) \mid Z = 0, X\}} &= \varepsilon_1(X), \\
+  \frac{\E\{Y(0) \mid Z = 1, X\}}{\E\{Y(0) \mid Z = 0, X\}} &= \varepsilon_0(X),
+\end{align*}
+它们是敏感性参数。为简便起见，可以进一步假定它们是不依赖于 $X$ 的常数。在实践中，需要将其固定，或在预先指定的范围内变化。回顾 $\mu_1(X) = \E(Y \mid Z = 1, X)$ 与 $\mu_0(X) = \E(Y \mid Z = 0, X)$ 分别是处理与对照下观测结局的条件均值函数。我们可以按如下方式识别两个反事实均值与平均因果效应。
+
+\paragraph{定理 18.1}
+当 $\varepsilon_1(X)$ 与 $\varepsilon_0(X)$ 已知时，有
+\begin{align*}
+  \E\{Y(1) \mid Z = 0\} &= \E\{\mu_1(X)/\varepsilon_1(X) \mid Z = 0\}, \\
+  \E\{Y(0) \mid Z = 1\} &= \E\{\mu_0(X)\varepsilon_0(X) \mid Z = 1\},
+\end{align*}
+从而
+\begin{align}
+  \tau &= \E\{ZY + (1 - Z)\mu_1(X)/\varepsilon_1(X)\} \nonumber \\
+       &\quad - \E\{Z\mu_0(X)\varepsilon_0(X) + (1 - Z)Y\} \tag{Ding 18.1} \\
+       &= \E\{Z\mu_1(X) + (1 - Z)\mu_1(X)/\varepsilon_1(X)\} \nonumber \\
+       &\quad - \E\{Z\mu_0(X)\varepsilon_0(X) + (1 - Z)\mu_0(X)\}. \tag{Ding 18.2}
+\end{align}
+
+\begin{supderiv}[补充推导：定理 18.1]
+由 $\varepsilon_1(X)$ 的定义，$\E\{Y(1) \mid Z = 0, X\} = \E\{Y(1) \mid Z = 1, X\}/\varepsilon_1(X) = \mu_1(X)/\varepsilon_1(X)$，第二个等号用了一致性 $Y = Y(1)$（当 $Z = 1$）。对 $X$ 在 $Z = 0$ 中取平均即得第一式；第二式同理，$\E\{Y(0) \mid Z = 1, X\} = \varepsilon_0(X)\mu_0(X)$。再把 $\E\{Y(1)\}$ 拆成两组：
+\[
+  \E\{Y(1)\} = \E\{Z Y(1)\} + \E\{(1 - Z)Y(1)\} = \E(ZY) + \E\{(1 - Z)\mu_1(X)/\varepsilon_1(X)\},
+\]
+$\E\{Y(0)\}$ 同理，相减得式 (18.1)。把 $\E(ZY) = \E\{Z\mu_1(X)\}$、$\E\{(1 - Z)Y\} = \E\{(1 - Z)\mu_0(X)\}$ 代入（对 $X$ 取条件期望）得式 (18.2)。$\varepsilon_1 = \varepsilon_0 = 1$ 时两式退回 Ding 第 12 章无混杂性下的公式。
+\end{supderiv}
+
+我将定理 18.1 的证明留作 Ding 习题 18.1。利用拟合的结局模型，式 (18.1) 和式 (18.2) 导出如下 $\tau$ 的预测估计量与投影估计量：
+\begin{align*}
+  \hat{\tau}^{\mathrm{pred}}
+  &= \left\{ n^{-1}\sum_{i=1}^n Z_i Y_i + n^{-1}\sum_{i=1}^n (1 - Z_i)\hat{\mu}_1(X_i)/\varepsilon_1(X_i) \right\} \\
+  &\quad - \left\{ n^{-1}\sum_{i=1}^n Z_i\hat{\mu}_0(X_i)\varepsilon_0(X_i) + n^{-1}\sum_{i=1}^n (1 - Z_i)Y_i \right\},
+\end{align*}
+以及
+\begin{align*}
+  \hat{\tau}^{\mathrm{proj}}
+  &= \left\{ n^{-1}\sum_{i=1}^n Z_i\hat{\mu}_1(X_i) + n^{-1}\sum_{i=1}^n (1 - Z_i)\hat{\mu}_1(X_i)/\varepsilon_1(X_i) \right\} \\
+  &\quad - \left\{ n^{-1}\sum_{i=1}^n Z_i\hat{\mu}_0(X_i)\varepsilon_0(X_i) + n^{-1}\sum_{i=1}^n (1 - Z_i)\hat{\mu}_0(X_i) \right\}.
+\end{align*}
+“预测”和“投影”这两个术语源自抽样调查文献（Firth 和 Bennett，1998；Ding 和 Li，2018）；亦见 Ding 6.2.2.2 节。估计量 $\hat{\tau}^{\mathrm{pred}}$ 与 $\hat{\tau}^{\mathrm{proj}}$ 略有不同：前者在观测结局可用时直接使用观测结局，而后者以拟合值替换观测结局。
+
+更有趣的是，我们也可以用逆概率加权（IPW）公式识别 $\tau$。
+
+\paragraph{定理 18.2}
+当 $\varepsilon_1(X)$ 与 $\varepsilon_0(X)$ 已知时，有
+\[
+  \E\{Y(1)\} = \E\left\{ w_1(X)\frac{Z}{e(X)}Y \right\}, \qquad
+  \E\{Y(0)\} = \E\left\{ w_0(X)\frac{1 - Z}{1 - e(X)}Y \right\},
+\]
+其中
+\[
+  w_1(X) = e(X) + \{1 - e(X)\}/\varepsilon_1(X), \qquad
+  w_0(X) = e(X)\varepsilon_0(X) + 1 - e(X).
+\]
+
+我将定理 18.2 的证明留作 Ding 习题 18.2。定理 18.2 用两个额外的因子 $w_1(X)$ 和 $w_0(X)$ 修正了经典的 IPW 公式，这两个因子同时依赖于倾向评分与敏感性参数。利用拟合的倾向评分，定理 18.2 导出如下 $\tau$ 的估计量：
+\begin{align*}
+  \hat{\tau}^{\mathrm{ht}}
+  &= n^{-1}\sum_{i=1}^n \frac{\{\hat{e}(X_i)\varepsilon_1(X_i) + 1 - \hat{e}(X_i)\}Z_i Y_i}{\varepsilon_1(X_i)\hat{e}(X_i)} \\
+  &\quad - n^{-1}\sum_{i=1}^n \frac{\{\hat{e}(X_i)\varepsilon_0(X_i) + 1 - \hat{e}(X_i)\}(1 - Z_i)Y_i}{1 - \hat{e}(X_i)}
+\end{align*}
+以及
+\begin{align*}
+  \hat{\tau}^{\mathrm{haj}}
+  &= \sum_{i=1}^n \frac{\{\hat{e}(X_i)\varepsilon_1(X_i) + 1 - \hat{e}(X_i)\}Z_i Y_i}{\varepsilon_1(X_i)\hat{e}(X_i)} \Bigg/ \sum_{i=1}^n \frac{Z_i}{\hat{e}(X_i)} \\
+  &\quad - \sum_{i=1}^n \frac{\{\hat{e}(X_i)\varepsilon_0(X_i) + 1 - \hat{e}(X_i)\}(1 - Z_i)Y_i}{1 - \hat{e}(X_i)} \Bigg/ \sum_{i=1}^n \frac{1 - Z_i}{1 - \hat{e}(X_i)}.
+\end{align*}
+
+更有趣的是，利用拟合的倾向评分模型与结局模型，下面这个 $\tau$ 的估计量具有双重稳健性：
+\[
+  \hat{\tau}^{\mathrm{dr}} = \hat{\tau}^{\mathrm{ht}} - n^{-1}\sum_{i=1}^n \{Z_i - \hat{e}(X_i)\}\left\{\frac{\hat{\mu}_1(X_i)}{\hat{e}(X_i)\varepsilon_1(X_i)} + \frac{\hat{\mu}_0(X_i)\varepsilon_0(X_i)}{1 - \hat{e}(X_i)}\right\}.
+\]
+也就是说，当 $\varepsilon_1(X_i)$ 与 $\varepsilon_0(X_i)$ 已知时，只要倾向评分模型与结局模型中有一个设定正确，估计量 $\hat{\tau}^{\mathrm{dr}}$ 对 $\tau$ 就是相合的。我们可以用自助法近似上述估计量的方差。技术细节见 Lu 和 Ding（2023）。
+
+当 $\varepsilon_1(X_i) = \varepsilon_0(X_i) = 1$ 时，上述估计量退化为 Ding 第三部分介绍的预测估计量、IPW 估计量和双重稳健估计量。
+
+\paragraph{18.3.2\quad 示例}\mbox{}\par
+
+\paragraph{18.3.2.1\quad 敏感性分析的 R 函数}
+下面的 R 函数可以计算敏感性分析的点估计值。
+% 注：PDF 第 279 页（原书第 253 页）页眉误印为 18.4 Sensitivity analysis for the average causal effect（实际 18.4 节始于第 254 页），页眉不译。
+\begin{RCode}[敏感性分析点估计函数 OS\_est\_sa]
+OS_est_sa = function(z, y, x, out.family = gaussian,
+                     truncps = c(0, 1), e1 = 1, e0 = 1)
+{
+    ## fitted propensity score
+    pscore   = glm(z ~ x, family = binomial)$fitted.values
+    pscore   = pmax(truncps[1], pmin(truncps[2], pscore))
+
+    ## fitted potential outcomes
+    outcome1 = glm(y ~ x, weights = z,
+                   family = out.family)$fitted.values
+    outcome0 = glm(y ~ x, weights = (1 - z),
+                   family = out.family)$fitted.values
+
+    ## outcome regression estimator
+    ace.reg  = mean(z*y) + mean((1-z)*outcome1/e1) -
+               mean(z*outcome0*e0) - mean((1-z)*y)
+    ## IPW estimators
+    w1 = pscore + (1-pscore)/e1
+    w0 = pscore*e0 + (1-pscore)
+    ace.ipw0 = mean(z*y*w1/pscore) -
+               mean((1 - z)*y*w0/(1 - pscore))
+    ace.ipw  = mean(z*y*w1/pscore)/mean(z/pscore) -
+               mean((1 - z)*y*w0/(1 - pscore))/mean((1 - z)/(1 - pscore))
+    ## doubly robust estimator
+    aug = outcome1/pscore/e1 + outcome0*e0/(1-pscore)
+    ace.dr   = ace.ipw0 + mean((z-pscore)*aug)
+
+    return(c(ace.reg, ace.ipw0, ace.ipw, ace.dr))
+}
+\end{RCode}
+（译注：倒数第二行 \texttt{ace.dr} 中的加号与上面 $\hat{\tau}^{\mathrm{dr}}$ 公式中的减号相反，应为 \texttt{ace.ipw0 - mean((z - pscore) * aug)}。下面的表 18.2 是用这段代码算的，数字因此有误，见表后的补充图。）
+
+我将标准误的计算留作 Ding 习题 18.3。
+
+\paragraph{18.3.2.2\quad 重访 Ding 例 10.3}
+取
+\[
+  \varepsilon_1(X),\ \varepsilon_0(X) \in \{1/2, 1/1.7, 1/1.5, 1/1.3, 1, 1.3, 1.5, 1.7, 2\},
+\]
+基于下面的 R 代码，可以得到 $\tau$ 的一组双重稳健估计值：
+\begin{RCode}[例 10.3：计算 nhanes\_bmi 数据的敏感性分析网格]
+> nhanes_bmi = read.csv("nhanes_bmi.csv")[, -1]
+> z = nhanes_bmi$School_meal
+> y = nhanes_bmi$BMI
+> x = as.matrix(nhanes_bmi[, -c(1, 2)])
+> x = scale(x)
+>
+>
+> E1 = c(1/2, 1/1.7, 1/1.5, 1/1.3, 1, 1.3, 1.5, 1.7, 2)
+> E0 = c(1/2, 1/1.7, 1/1.5, 1/1.3, 1, 1.3, 1.5, 1.7, 2)
+> EST = outer(E1, E0)
+> ll1 = length(E1)
+> ll0 = length(E0)
+> for(i in 1:ll1)
++   for(j in 1:ll0)
++     EST[i, j] = OS_est_sa(z, y, x, e1 = E1[i], e0 = E0[j])[4]
+\end{RCode}
+
+Ding 表 18.2 给出了这些点估计值。当敏感性参数大于 $1$ 时，估计值的符号并不敏感；但当敏感性参数小于 $1$ 时，符号相当敏感。当参与供餐计划者往往具有更高的 BMI（即 $\varepsilon_1(X) > 1$ 且 $\varepsilon_0(X) > 1$）时，供餐计划对 BMI 的平均因果效应为负。然而，如果参与供餐计划者往往具有更低的 BMI，这一结论可能就相当敏感。
+
+\begin{table}[htbp]
+  \centering
+  \caption*{\textbf{Ding 表 18.2}\quad 平均因果效应的敏感性分析（译注：行为 $\varepsilon_1$，列为 $\varepsilon_0$）} % book: Table 18.2
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{r*{9}{r}}
+    \toprule
+    & $1/2$ & $1/1.7$ & $1/1.5$ & $1/1.3$ & $1$ & $1.3$ & $1.5$ & $1.7$ & $2$ \\
+    \midrule
+    $1/2$   & $11.62$ & $10.44$ & $9.40$  & $8.03$  & $4.96$  & $0.97$   & $-1.69$  & $-4.35$  & $-8.34$  \\
+    $1/1.7$ & $9.22$  & $8.05$  & $7.00$  & $5.64$  & $2.57$  & $-1.42$  & $-4.08$  & $-6.75$  & $-10.74$ \\
+    $1/1.5$ & $7.63$  & $6.45$  & $5.41$  & $4.05$  & $0.97$  & $-3.02$  & $-5.68$  & $-8.34$  & $-12.33$ \\
+    $1/1.3$ & $6.03$  & $4.86$  & $3.81$  & $2.45$  & $-0.62$ & $-4.61$  & $-7.27$  & $-9.94$  & $-13.93$ \\
+    $1$     & $3.64$  & $2.47$  & $1.42$  & $0.06$  & $-3.01$ & $-7.01$  & $-9.67$  & $-12.33$ & $-16.32$ \\
+    $1.3$   & $1.80$  & $0.63$  & $-0.42$ & $-1.78$ & $-4.85$ & $-8.85$  & $-11.51$ & $-14.17$ & $-18.16$ \\
+    $1.5$   & $0.98$  & $-0.19$ & $-1.24$ & $-2.60$ & $-5.67$ & $-9.66$  & $-12.33$ & $-14.99$ & $-18.98$ \\
+    $1.7$   & $0.36$  & $-0.82$ & $-1.86$ & $-3.23$ & $-6.30$ & $-10.29$ & $-12.95$ & $-15.61$ & $-19.60$ \\
+    $2$     & $-0.35$ & $-1.52$ & $-2.57$ & $-3.93$ & $-7.00$ & $-10.99$ & $-13.65$ & $-16.32$ & $-20.31$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{表 18.2：原书数字与改正符号后的数字}
+\begin{center}
+\includegraphics[width=0.95\linewidth]{figures/sup/C05-table18-2.pdf}
+\end{center}
+左图是原书表 18.2，右图把 \texttt{ace.dr} 的加号改成减号后重算。方框处 $\varepsilon_1 = \varepsilon_0 = 1$，即假定无未测量混杂：原书为 $-3.01$，改正后为 $-0.02$，与 Ding 12.3.3 节用同一数据得到的双重稳健估计 $-0.019$（自助法标准误 0.233）一致，原书的数字显然不对。改正后的数字与结局回归估计几乎重合（两者在这里都是相合的），各格比原书高 1.5 到 6.0，81 格中有 14 格符号相反；正文“敏感性参数都大于 1 时效应为负”的结论不受影响。（\texttt{code/C05\_sa\_nhanes.R}，图由 \texttt{code/supfig\_C05.py} 绘制）
+\end{supfig}
+
+\begin{rcheck}[R 复现：表 18.2 与改正后的结果]
+\texttt{code/C05\_sa\_nhanes.R} 读入 Ding 在 Harvard Dataverse 公开的 \texttt{nhanes\_bmi.csv}。按原书代码计算与表 18.2 逐位相同；脚本同时输出按公式改正符号后的双重稳健估计和结局回归估计（完整的 $9 \times 9$ 表在运行结果中，下面只节选）。
+\begin{RCode}[code/C05\_sa\_nhanes.R（运行结果节选）]
+样本量 2330 ；参加学校供餐 1284 人；平均 BMI 20.11 
+
+e1 = e0 = 1 时：回归、IPW、Hajek IPW、双重稳健（原书代码）、双重稳健（按公式）
+[1] -0.017 -1.516 -0.156 -3.013 -0.019
+对照 Ding 12.3.3 节：reg -0.017，HT -1.516，Hajek -0.156，DR -0.019
+
+（表 18.2 原书代码部分与原书逐位相同，此处从略；改正后的表见补充图右图）
+
+较小范围（改正符号后）：
+e1 = 1.050, e0 = 1.050：-1.01
+e1 = 0.952, e0 = 0.952：0.97
+e1 = 1.050, e0 = 0.952：0.09
+e1 = 0.952, e0 = 1.050：-0.14
+\end{RCode}
+\end{rcheck}
+
+\begin{supnote}[补充理解：敏感性参数取多大才合理]
+$\varepsilon_1$、$\varepsilon_0$ 是比值：$\varepsilon_1 = 1.3$ 表示在协变量相同的人中，参加供餐者若都参加，平均 BMI 比不参加者若都参加高 30\%。这份数据的平均 BMI 约为 20，30\% 相当于 6 个单位，远超任何未测量的家庭因素能造成的差别。表 18.2 的范围因此非常宽。更有用的是看较小的偏离：脚本输出显示，两个参数同为 1.05 或同为 $1/1.05$ 时，改正后的估计分别为 $-1.01$ 与 $0.97$，大约是标准误的 4 倍。本例无混杂性下的估计本来接近 0，敏感性分析在这里回答的是另一个问题：5\% 量级的未测量混杂就足以掩盖或制造约 1 个 BMI 单位的效应，所以“未发现学校供餐影响 BMI”这一结论同样不稳健。
+\end{supnote}
+

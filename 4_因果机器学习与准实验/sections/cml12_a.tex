@@ -1,0 +1,218 @@
+% CML 第 12 章（12.1–12.2 节）配套译读
+% 原书范围：PDF 第 337–342 页（印刷页 327–332 页，至 12.3 节之前）
+\compstart{CML 第 12 章}{未观测混杂因素、工具变量与代理控制变量}{Unobserved Confounders, Instrumental Variables, and Proxy Controls}
+
+\begin{quote}
+“若无 Philip Wright，\\
+世间可会有因果 DAG？\\
+谁又能断言？”
+
+\hfill —— Kei Hirano\footnote{儿子 Sewall Wright 与父亲 Philip Wright 提出了因果推断领域若干最重要的思想。Sewall Wright 发明了因果路径图（线性 DAG），Philip Wright 则写出了供求方程的 DAG，提出用工具变量（IV）方法对其进行识别，甚至提出以天气条件作为工具变量。上述任何一项贡献，在 20 世纪 70 年代及以后大概都足以在《经济学季刊》（QJE）发表，但在 1926 年前后却尚不足以刊登。Philip Wright 是 Sewall Wright 的（因果）父节点，因而也是 DAG 诞生的原因之一（这便是上述俳句的由来）。}
+
+\url{https://keihirano.github.io/haiku.html}
+\end{quote}
+
+本章讨论存在未观测混杂因素的各类模型；在这类情形下，前文讨论过的基于取条件的调整策略不再适用。我们首先讨论因果推断针对未观测混杂因素的敏感性分析，随后讨论当具备工具变量或代理控制变量时如何识别因果效应。
+
+\compsub{CML 12.1}{存在未观测混杂因素时因果推断的困难}
+
+\begin{quote}
+“幸福的统计学家各有各的幸福；不幸的统计学家都是相似的——他们都在用观察性数据做因果推断。”——L. Tolstoy，《安娜·卡列尼娜》（来源：Twitter）
+\end{quote}
+
+本节考察存在未观测混杂变量的模型。未观测混杂变量的存在使因果效应的识别变得复杂。若不附加进一步假定，在存在未观测混杂变量的情形下不可能识别因果效应。
+
+例如，考虑 CML 图 12.1 与 CML 图 12.2 所示的两个基本模型，其中可将 $Y$ 视为工资、$D$ 视为受教育程度、$A$ 视为潜在能力。
+
+在第一个模型中，$D$ 对 $Y$ 有因果效应；在第二个模型中则没有。然而，若 $A$ 未被观测到，CML 图 12.1 与 CML 图 12.2 中的两个模型在统计上无法区分。即便施加很强的限制——例如采用 Gaussian 线性结构方程模型（SEM）——观测到的 $D$ 与 $Y$ 之间的相关性也总可以解释为 $D$ 对 $Y$ 的因果效应，或归因于共同原因 $A$ 的作用。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (D) at (0,0) {$D$};
+    \node (Y) at (1.8,0) {$Y$};
+    \draw (D) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 12.1}\quad $D$ 导致 $Y$} % book: Figure 12.1
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (D) at (0,1.2) {$D$};
+    \node (Y) at (2.4,1.2) {$Y$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (A) at (1.2,0) {$A$};
+    \draw (A) -- (D);
+    \draw (A) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 12.2}\quad $D$ 与 $Y$ 均由潜因子 $A$ 导致} % book: Figure 12.2
+\end{figure}
+
+CML 图 12.1 与 CML 图 12.2 在统计上无法区分这一现象具有更普遍的意义。在这类情形下，尽管无法精确确定因果效应，但只要愿意对未观测混杂因素的强度假定一个上界，仍可通过敏感性分析来了解因果效应。我们将在 CML 12.2 节讨论一种实用且直观的敏感性分析方法。
+
+在存在未观测混杂因素时，还可借助工具变量（IV）——即在 $D$ 中产生外生变异的额外随机向量 $Z$——来进一步了解因果效应，如 CML 图 12.3 所示。该方法由 Philip Wright（1928）提出。引入工具变量可使许多线性 ASEM 变得可识别，从而能够对结构效应 $D \to Y$ 作统计推断。部分非线性 ASEM 也会变得可识别，但对于完全不受限制的非线性模型，识别仍然失败。我们将在 CML 12.3–12.4 节讨论工具变量的使用。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (Z) at (0,1.2) {$Z$};
+    \node (D) at (1.6,1.2) {$D$};
+    \node (Y) at (3.2,1.2) {$Y$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (A) at (2.4,0) {$A$};
+    \draw (Z) -- (D);
+    \draw (D) -- (Y);
+    \draw (A) -- (D);
+    \draw (A) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 12.3}\quad 含潜在混杂因素 $A$ 与工具变量 $Z$ 的 DAG} % book: Figure 12.3
+\end{figure}
+
+另一类相关问题是我们观测到了潜在混杂因素 $A$ 的多个代理测量。例如，我们可能观测到 SAT 成绩 $S$ 和 ACT 成绩 $Q$，两者均可作为潜在混杂因素“能力”$A$ 的代理变量，如 CML 图 12.4 所示。注意到对 $Q$ 和 $S$ 取条件并不能阻断后门路径 $Y \leftarrow A \to D$，因此不能用回归调整方法来识别 $D \to Y$。不过，这一问题与工具变量有关：实际上可以用其中一个测量代替 $A$，并以另一个测量作为其工具变量来处理测量误差，从而识别主效应 $D \to Y$。也就是说，我们可以将 $Y$ 对 $D$ 和 $S$ 做工具变量回归，并以 $D$ 和 $Q$ 作为技术工具变量。该方法由 Zvi Griliches（1977）提出。此类模型在非线性情形下也得到了广泛研究，例如 Miao 等（2018）和 Deaner（2018），尤其在近期文献中颇受关注。我们将在 CML 12.5–12.6 节讨论代理控制方法。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (Q) at (0,1.4) {$Q$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (A) at (1.6,1.4) {$A$};
+    \node (S) at (3.2,1.4) {$S$};
+    \node (D) at (0,0) {$D$};
+    \node (Y) at (3.2,0) {$Y$};
+    \draw (A) -- (Q);
+    \draw (A) -- (S);
+    \draw (A) -- (D);
+    \draw (A) -- (Y);
+    \draw (D) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 12.4}\quad 含潜在混杂因素两个代理变量的 DAG} % book: Figure 12.4
+\end{figure}
+
+\compsub{CML 12.2}{混杂因素对因果效应识别的影响与敏感性分析}
+
+\paragraph{例 12.2.1（部分线性 SEM）}
+考虑如下 SEM（如 CML 图 12.5 所示）：
+\begin{align*}
+  Y &:= \alpha D + \delta A + f_Y(X) + \epsilon_Y, \\
+  D &:= \gamma A + f_D(X) + \epsilon_D, \\
+  A &:= f_A(X) + \epsilon_A, \\
+  X &:= \epsilon_X,
+\end{align*}
+其中，给定 $X$ 时，$\epsilon_Y$、$\epsilon_D$、$\epsilon_A$ 均值为零且互不相关。进一步归一化令
+\[
+  \E[\epsilon_A^2] = 1.
+\]
+关键的结构参数为 $\alpha$：
+\[
+  \alpha = \partial_d Y(d)
+\]
+其中
+\[
+  Y(d) := (Y : \operatorname{do}(D = d)).
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (X) at (0,0) {$X$};
+    \node (D) at (1.5,1.3) {$D$};
+    \node (Y) at (3.2,1.3) {$Y$};
+    \node[draw,circle,dashed,-,inner sep=2.5pt] (A) at (2.35,0) {$A$};
+    \draw (X) -- (D);
+    \draw (X) -- (Y);
+    \draw (X) -- (A);
+    \draw (D) -- (Y);
+    \draw (A) -- (D);
+    \draw (A) -- (Y);
+  \end{causaldag}
+  \caption*{\textbf{CML 图 12.5}\quad $X$ 为已观测混杂因素，$A$ 为未观测混杂因素。} % book: Figure 12.5
+\end{figure}
+
+为给本例赋予具体背景，可将 $Y$ 解释为收入，$D$ 解释为受教育程度，$A$ 解释为能力，$X$ 解释为一组已观测的背景变量。在这一例子中，$\alpha$ 可解释为教育回报。
+
+我们首先对所有方程施加剔除协变量影响的算子，以消去 $X$。将任意随机向量 $V$ 关于另一随机向量 $X$ 的剔除操作定义为从 $V$ 中减去给定 $X$ 下 $V$ 的最优预测子后剩余的残差：
+\[
+  \tilde{V} = V - \E[V \mid X].
+\]
+若各函数 $f$ 为线性函数，则可将 $\E[V \mid X]$ 替换为线性投影。剔除 $X$ 的影响后，得到简化系统：
+\begin{align*}
+  \tilde{Y} &:= \alpha \tilde{D} + \delta \tilde{A} + \epsilon_Y, \\
+  \tilde{D} &:= \gamma \tilde{A} + \epsilon_D, \\
+  \tilde{A} &:= \epsilon_A,
+\end{align*}
+其中 $\epsilon_Y$、$\epsilon_D$ 与 $\epsilon_A$ 互不相关。
+
+\begin{algobox}{遗漏混杂因素偏倚}{}
+此时，$\tilde{Y}$ 在 $\tilde{D}$ 上的投影得到
+\[
+  \beta = \E[\tilde{Y}\tilde{D}] / \E[\tilde{D}^2] = \alpha + \phi,
+\]
+其中
+\[
+  \phi = \delta\gamma / \E\bigl[(\gamma^2 + \epsilon_D^2)\bigr]
+\]
+即为遗漏混杂因素偏倚。
+\end{algobox}
+\mnote{遗漏混杂因素偏倚也常称为遗漏变量偏倚。}
+
+上述公式可通过将 $\tilde{Y}$ 和 $\tilde{D}$ 的表达式代入 $\beta$ 的定义，并利用关于各误差项 $\epsilon$ 的假定化简得到。
+
+我们可以通过对 $\delta$ 和 $\gamma$ 的大小作出假定，利用上述公式直接界定 $\phi$。另一种方法则基于如下用偏 $R^2$ 给出的刻画。这一刻画推广了 Cinelli 和 Hazlett（2020）的相应结果，细微差别在于我们已将其适配到部分线性模型（PLM）。\footnote{Chernozhukov 等（2023）给出了 PLM 的等价结果，以及完全非线性模型下该结果的一般形式。}
+
+\paragraph{定理 12.2.1（用偏 $R^2$ 表示的 PLM 遗漏混杂因素偏倚）}
+在例 12.2.1 给定的设定下，
+\[
+  \phi^2 = \frac{R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}} R^2_{\tilde{D} \sim \tilde{A}}}{(1 - R^2_{\tilde{D} \sim \tilde{A}})} \frac{\E\bigl[(\tilde{Y} - \beta \tilde{D})^2\bigr]}{\E\bigl[(\tilde{D})^2\bigr]},
+\]
+其中 $R^2_{V \sim W \mid X}$ 表示先从 $V$ 和 $W$ 中线性剔除 $X$ 的影响后，再将 $V$ 对 $W$ 做线性回归所得的总体 $R^2$。
+
+%%box:ovb
+\begin{supderiv}[补充推导：定理 12.2.1]
+沿用例 12.2.1 剔除 $X$ 之后的方程组，记 $\sigma_D^2=\E[\tilde D^2]=\gamma^2+\E[\epsilon_D^2]$，并有 $\E[\tilde A^2]=1$。
+\begin{align*}
+\phi &=\beta-\alpha=\frac{\delta\,\E[\tilde A\tilde D]}{\sigma_D^2}=\frac{\delta\gamma}{\sigma_D^2} \tag*{\small （遗漏混杂偏倚）}\\
+R^2_{\tilde D\sim\tilde A} &=\frac{\gamma^2}{\sigma_D^2} \tag*{\small （$\tilde D$ 中由 $\tilde A$ 解释的比例）}\\
+R^2_{\tilde Y\sim\tilde A\mid\tilde D} &=\frac{\delta^2\,(1-R^2_{\tilde D\sim\tilde A})}{\E[(\tilde Y-\beta\tilde D)^2]} \tag*{\small （$\tilde A$ 剔除 $\tilde D$ 后的方差为 $1-R^2_{\tilde D\sim\tilde A}$）}\\
+\phi^2 &=\frac{\delta^2\gamma^2}{\sigma_D^4}
+=\frac{R^2_{\tilde Y\sim\tilde A\mid\tilde D}\,\E[(\tilde Y-\beta\tilde D)^2]}{1-R^2_{\tilde D\sim\tilde A}}\cdot\frac{R^2_{\tilde D\sim\tilde A}}{\sigma_D^2} \tag*{\small （由后两式解出 $\delta^2$、$\gamma^2$ 代入）}
+\end{align*}
+\end{supderiv}
+%%endbox
+
+因此，若对未观测混杂因素 $\tilde{A}$ 能够解释 $\tilde{Y}$ 和 $\tilde{D}$ 变异的比例给出上界，就可以用
+\[
+  \sqrt{\phi^2}
+\]
+来界定遗漏混杂因素偏倚。
+
+\paragraph{例 12.2.2}
+本例考察 Cinelli 和 Hazlett（2020）中的实证例子，该例基于 Hazlett（2020）的原始分析。在此例中，我们关注估计亲身经历直接战争暴力（\texttt{violence}）对和平态度（\texttt{peace}）的效应。为得到估计值，我们使用一项针对乍得东部达尔富尔难民态度的调查数据。关于数据与历史背景的更多细节，参见原始论文 Hazlett（2020）。
+
+由于我们怀疑亲身经历直接战争暴力并非近似于随机分配，故对已观测的人口学特征加以控制，以期捕捉混杂来源。在剔除 \texttt{violence} 的影响后，\texttt{peace} 对控制变量回归的 $R^2$ 为 0.13；\texttt{violence} 对控制变量回归的 $R^2$ 为 0.01。基于这些观测值，假设我们愿意接受
+\[
+  R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}} \le 0.13, \qquad R^2_{\tilde{D} \sim \tilde{A}} \le 0.01.
+\]
+
+也就是说，我们愿意假定任何潜在混杂因素在预测 $Y$ 与预测 $D$ 方面的能力均不超过已观测控制变量。
+\mnote{以已观测混杂因素的关联强度为基准来对照未观测混杂因素的关联强度，其理由在于：研究者当初挑选控制变量时本就力图找到能有效捕捉混杂的变量，因此任何残余混杂来源对结局和关注变量的预测能力可能都弱于已观测控制变量。尽管这一说法颇有道理，但对此类论证仍须审慎，因为控制变量的选取往往出于便利性以及哪些变量易于获取和测量，而非经过深思熟虑。此处我们采用这一思路作为基准，仅作说明之用。}
+
+现在可应用定理 12.2.1，利用上述 $R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}}$ 与 $R^2_{\tilde{D} \sim \tilde{A}}$ 的基准值求得偏倚的点估计值。代入这些数值，得到偏倚的点估计值为
+\[
+  \hat{\phi} = \sqrt{\frac{0.13 \times 0.01}{0.99} \frac{0.0597}{0.1402}} \approx 0.0236
+\]
+其中，我们先分别从 $Y$ 和 $D$ 中剔除控制变量的影响得到各自残差，再将前者对后者回归，以其残差平方的样本均值估计 $\E[(\tilde{Y} - \beta \tilde{D})^2] \approx 0.0597$；并以从 $D$ 中剔除控制变量影响后的残差平方样本均值估计 $\E[(\tilde{D})^2] \approx 0.1402$。最后，由数据算得 $\beta$ 的点估计值为 0.1003，因此 $\alpha$ 上下界的点估计值为 $\hat{\beta} \pm \hat{\phi} = 0.1003 \pm 0.0236$。也就是说，在我们对未观测混杂所作的上述信念下，\texttt{violence} 对 \texttt{peace} 因果效应下界的点估计值为 0.0767。
+
+CML 图 12.6 展示了所有会使偏倚估计值等于 0.0236 的 $R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}}$ 与 $R^2_{\tilde{D} \sim \tilde{A}}$ 组合，且位于曲线下方的所有组合都对应更小的偏倚估计值。例如，从图中可以发现，若认为 $R^2_{\tilde{D} \sim \tilde{A}}$ 可能达到 0.05 或更高，那么要使偏倚保持在 0.0236 以下，就必须相信（在剔除其他变量的影响后）未观测混杂变量与结局之间几乎不存在关联。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.5]{cml12-6.pdf} % book: Figure 12.6
+  \caption*{\textbf{CML 图 12.6}\quad 敏感性等高线图：该图展示了在达尔富尔例子中使偏倚估计值取给定值 $|\hat{\phi}| = 0.0236$ 的 $R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}}$ 与 $R^2_{\tilde{D} \sim \tilde{A}}$ 取值组合。选取 0.0236 是因为该值对应于我们对 $R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}}$ 与 $R^2_{\tilde{D} \sim \tilde{A}}$ 所设基准情景下的偏倚估计值。位于所绘等高线下方的所有点均对应小于 0.0236 的偏倚估计值。}
+\end{figure}
+
+最后，这里我们在基准信念下聚焦于点估计，但研究者也可能关注其他指标。例如，可能希望了解 $R^2_{\tilde{Y} \sim \tilde{A} \mid \tilde{D}}$ 和 $R^2_{\tilde{D} \sim \tilde{A}}$ 需要大到何种程度，才会从点估计值得出定性上不同的结论；具体而言，在达尔富尔例子中，可能想了解下界何时降为 0。此外，研究者也可能更关心推断结论而非点估计值的敏感性。这类推广都易于纳入该框架，例如参见 Cinelli 和 Hazlett（2020）。
+
+%%box:darfur
+\begin{supfig}{达尔富尔例子中使结论改变所需的混杂强度}
+\supgraphic[0.66]{M02-darfur.pdf}
+虚线与 CML 图 12.6 相同，是偏倚等于 0.0236 的组合；实线是偏倚等于估计值本身（0.097）的组合，落在阴影区内的混杂足以把效应解释为零。圆点是已测协变量中最强的一个（性别）与处理、结局的偏 $R^2$。两个偏 $R^2$ 同时达到 0.139 才能使效应变为零，这一数值称为稳健值（robustness value）。用法与主线配套译读中的 E 值相似，都是回答“未测量混杂要多强才能推翻结论”。由 \texttt{code/M02\_darfur.R} 计算，控制变量按线性回归剔除，估计值与例 12.2.2 中用 lasso 得到的 0.1003 略有不同；处理对控制变量的 $R^2$ 为 0.018，例中为 0.01。
+\end{supfig}
+%%endbox

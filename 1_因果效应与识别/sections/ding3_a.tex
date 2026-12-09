@@ -1,0 +1,244 @@
+% Ding 第 3 章（3.1–3.3 节）配套译读
+% 原书范围：PDF 第 51–59 页（印刷页 25–33 页，至 3.4 A case study of the LaLonde experimental data 之前）
+\compstart{Ding 第 3 章}{完全随机试验与 Fisher 随机化检验}{The Completely Randomized Experiment and the Fisher Randomization Test}
+
+潜在结局框架与随机试验有着内在联系。理解各类随机试验中的因果推断，既是基础，也有助于理解更复杂的非试验研究中的因果推断。
+
+Ding 第二部分聚焦于随机试验。本章聚焦于最简单的试验——完全随机试验（CRE）。
+
+\begin{supnote}[导读：Ding 第 3、4 章与 What If 第 1、2 章]
+\textbf{为什么读。} What If 2.1 节说明随机化使可交换性成立，因而关联就是因果；但书中没有讲随机试验的数据怎样做检验、怎样给置信区间。Ding 第 3、4 章给出两种“基于设计”的推断：第 3 章的 Fisher 随机化检验（FRT）检验“每个人的效应都为 0”，对任何检验统计量都给出有限样本精确的 P 值；第 4 章的 Neyman 方法估计平均效应，给出无偏估计和保守的方差估计。两者的随机性都只来自处理分配，潜在结局看作固定的数，这与 What If 1.4 节和第 10 章从总体中抽样的随机变异不同。
+
+\textbf{记号。} Ding 的 $Z_i$ 是处理（What If 的 $A$），$Y_i(1)$、$Y_i(0)$ 是潜在结局（What If 的 $Y^{a=1}$、$Y^{a=0}$），$\tau$ 是这 $n$ 个人的平均因果效应，即 What If 中 $\E[Y^{a=1}] - \E[Y^{a=0}]$ 的有限总体版本。处理组人数固定为 $n_1$ 的完全随机试验（CRE），就是 What If 2.1 节的边际随机化。Ding 的精确原假设 $H_{0\mathrm{F}}$ 就是 What If 1.2 节的精确因果原假设。Ding 称作“科学表”的 $\{Y_i(1), Y_i(0)\}_{i=1}^n$ 对应 What If 表 1.1 那样的潜在结局表。
+
+\textbf{怎么读。} 3.1、3.2 节是核心；3.3 节四个统计量重点看均值差与 Wilcoxon 秩和；3.5 节的历史可以略读。第 4 章的定理 4.1 及其证明要读懂，4.4 节说明了为什么随机试验的回归分析要用稳健标准误。两章的 R 代码都可以在本机重跑，见各节的复现框。
+\end{supnote}
+
+\compsub{Ding 3.1}{完全随机试验（CRE）}
+
+考虑一项包含 $n$ 个个体的试验，其中 $n_1$ 个接受处理，$n_0$ 个接受对照。我们可以根据处理分配机制来定义 CRE。\footnote{读者可能会认为 CRE 中的 $Z_i$ 是概率为 $\pi$ 的独立同分布（IID）Bernoulli 随机变量，其中 $n_1$ 为 $\mathrm{Binomial}(n, \pi)$ 随机变量。这种设计称为 Bernoulli 随机试验（BRE）；若对 $(n_1, n_0)$ 取条件，BRE 就退化为 CRE。关于 BRE 的更多细节，见 Ding 第 4 章习题 4.7。}
+
+\paragraph{定义 3.1（CRE）}
+固定 $n_1$ 与 $n_0$，满足 $n = n_1 + n_0$。CRE 的处理分配机制为
+\[
+  \Pr(\boldsymbol{Z} = \boldsymbol{z}) = 1 \Big/ \binom{n}{n_1},
+\]
+其中 $\boldsymbol{z} = (z_1, \ldots, z_n)$ 满足 $\sum_{i=1}^n z_i = n_1$ 且 $\sum_{i=1}^n (1 - z_i) = n_0$。
+
+在定义 3.1 中，我们假定处理下的潜在结局向量 $\boldsymbol{Y}(1) = (Y_1(1), \ldots, Y_n(1))$ 与对照下的潜在结局向量 $\boldsymbol{Y}(0) = (Y_1(0), \ldots, Y_n(0))$ 均为固定的。即使将它们视为随机向量，也可以对它们取条件，此时处理分配机制变为
+\[
+  \Pr\{\boldsymbol{Z} = \boldsymbol{z} \mid \boldsymbol{Y}(1), \boldsymbol{Y}(0)\} = 1 \Big/ \binom{n}{n_1}
+\]
+因为在 CRE 中有 $\boldsymbol{Z} \indep \{\boldsymbol{Y}(1), \boldsymbol{Y}(0)\}$。在 CRE 中，处理向量 $\boldsymbol{Z}$ 来自 $n_1$ 个 $1$ 和 $n_0$ 个 $0$ 的随机置换。
+
+Fisher（1935）在开创性著作 \emph{Design of Experiments} 中指出了随机化的以下优点：
+\begin{enumerate}
+  \item 它在平均意义上构造出可比的处理组与对照组。
+  \item 它为统计推断提供了“有理据的基础”。\end{enumerate}
+
+第 1 点很直观，因为随机处理分配既不偏向处理组，也不偏向对照组。大多数人都能很好地理解第 1 点。第 2 点则更为微妙。Fisher 的意思是，随机化为一种统计检验提供了理论依据，这种检验如今称为 Fisher 随机化检验（FRT）。本章阐明 CRE 下 FRT 的基本思想。
+
+\compsub{Ding 3.2}{Fisher 随机化检验（FRT）}
+
+Fisher（1935）希望检验如下原假设：\footnote{实际上，Fisher（1935）并未使用 $H_{0\mathrm{F}}$ 的这一形式，因为他没有采用潜在结局记号。这一形式归功于 Rubin（1980）。}
+\[
+  H_{0\mathrm{F}} : Y_i(1) = Y_i(0) \quad \text{对所有个体 } i = 1, \ldots, n.
+\]
+Rubin（1980）将它称为\term{精确原假设}{sharp null hypothesis}，因为它可以依据观测数据确定全部潜在结局：$\boldsymbol{Y}(1) = \boldsymbol{Y}(0) = \boldsymbol{Y} = (Y_1, \ldots, Y_n)$，即观测结局向量。该假设也称为\term{强原假设}{strong null hypothesis}（例如 Wu 和 Ding，2021）。
+
+从概念上讲，在 $H_{0\mathrm{F}}$ 下，FRT 适用于任意检验统计量
+\begin{equation}
+  T = T(\boldsymbol{Z}, \boldsymbol{Y}), \tag{Ding 3.1}
+\end{equation}
+它是观测数据的函数。在 $H_{0\mathrm{F}}$ 下，观测结局向量 $\boldsymbol{Y}$ 固定不变，因此检验统计量 $T$ 中唯一的随机成分是处理向量 $\boldsymbol{Z}$。试验者决定了 $\boldsymbol{Z}$ 的分布，从而决定了 $T$ 在 $H_{0\mathrm{F}}$ 下的分布。这就是计算 P 值的基础。下文将给出更多细节。
+
+在 CRE 中，$\boldsymbol{Z}$ 在集合
+\[
+  \{\boldsymbol{z}^1, \ldots, \boldsymbol{z}^M\}
+\]
+上均匀分布，其中 $M = \binom{n}{n_1}$，各 $\boldsymbol{z}^m$ 为所有包含 $n_1$ 个 $1$ 和 $n_0$ 个 $0$ 的可能向量。例如，当 $n = 5$ 且 $n_1 = 3$ 时，可以按如下方式枚举 $M = \binom{5}{3} = 10$ 个向量：
+
+\begin{RCode}[permutation10：枚举全部处理分配向量]
+> permutation10 = function(n, n1){
++ M  = choose(n, n1)
++ treat.index = combn(n, n1)
++ Z = matrix(0, n, M)
++ for(m in 1:M){
++   treat  = treat.index[, m]
++   Z[treat, m] = 1
++ }
++ Z
++ }
+>
+> permutation10(5, 3)
+\end{RCode}
+\begin{verbatim}
+     [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
+[1,]    1    1    1    1    1    1    0    0    0     0
+[2,]    1    1    1    0    0    0    1    1    1     0
+[3,]    1    0    0    1    1    0    1    1    0     1
+[4,]    0    1    0    1    0    1    1    0    1     1
+[5,]    0    0    1    0    1    1    0    1    1     1
+\end{verbatim}
+
+因此，$T$ 在集合（可能含有重复元素）
+\[
+  \{T(\boldsymbol{z}^1, \boldsymbol{Y}), \ldots, T(\boldsymbol{z}^M, \boldsymbol{Y})\}
+\]
+上均匀分布。也就是说，由 CRE 的设计即可知道 $T$ 的分布。我们将 $T$ 的这一分布称为\term{随机化分布}{randomization distribution}。
+
+若 $T$ 取值越大代表越极端，则可用以下尾部概率来度量检验统计量相对于随机化分布的极端程度：\footnote{因此，式 (3.2) 中的 $p_{\mathrm{FRT}}$ 是单侧的。有时我们可能希望定义双侧 P 值。如果 $T$ 围绕 $0$ 分布，一种可行做法是使用 $T$ 的绝对值。}
+\begin{equation}
+  p_{\mathrm{FRT}} = M^{-1} \sum_{m=1}^{M} I\{T(\boldsymbol{z}^m, \boldsymbol{Y}) \geq T(\boldsymbol{Z}, \boldsymbol{Y})\}, \tag{Ding 3.2}
+\end{equation}
+Fisher 将它称为 P 值。Ding 图 3.1 展示了 $p_{\mathrm{FRT}}$ 的计算过程。
+
+式 (3.2) 中的 P 值 $p_{\mathrm{FRT}}$ 适用于任意检验统计量和任意结局生成过程，也能自然推广到任意试验，这是后续各章将反复讨论的主题。重要的是，它具有有限样本精确性\footnote{这是数理统计学中 P 值的标准定义。不等号通常源于检验统计量的离散性；当等号成立时，P 值在原假设下服从 $\mathrm{Uniform}(0, 1)$ 分布。设 $F(\cdot)$ 为 $T(\boldsymbol{Z}, \boldsymbol{Y})$ 的分布函数。尽管它是阶梯函数，我们先假定它连续且严格递增，如同取值于整条实直线上的连续随机变量的分布函数。于是 $p_{\mathrm{FRT}} = 1 - F(T)$，且
+\[
+  \Pr(p_{\mathrm{FRT}} \leq u) = \Pr\{1 - F(T) \leq u\} = \Pr\{T \geq F^{-1}(1 - u)\} = 1 - F(F^{-1}(1 - u)) = u.
+\]
+$T$ 的离散性确实会在证明中带来一些技术问题，从而得到不等式而非等式。技术细节留作 Ding 习题 3.1。}，即在 $H_{0\mathrm{F}}$ 下，
+\begin{equation}
+  \Pr(p_{\mathrm{FRT}} \leq u) \leq u \quad \text{对所有 } 0 \leq u \leq 1. \tag{Ding 3.3}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding3-1.pdf} % book: Figure 3.1
+  \caption*{\textbf{Ding 图 3.1}\quad FRT 示意图}
+\end{figure}
+
+实际应用中，$M$ 往往过大（例如当 $n = 100$、$n_1 = 50$ 时，$M > 10^{29}$），在计算上无法枚举处理向量的所有可能取值。我们通常用蒙特卡罗法近似 $p_{\mathrm{FRT}}$（基本蒙特卡罗方法的回顾见 Ding 附录 A.5 节）。更具体地说，我们从处理向量的所有可能取值中独立随机抽取，或者等价地，对 $\boldsymbol{Z}$ 做随机置换，并用下式近似 $p_{\mathrm{FRT}}$：
+\begin{equation}
+  \hat{p}_{\mathrm{FRT}} = R^{-1} \sum_{r=1}^{R} I\{T(\boldsymbol{z}^r, \boldsymbol{Y}) \geq T(\boldsymbol{Z}, \boldsymbol{Y})\}, \tag{Ding 3.4}
+\end{equation}
+其中 $\boldsymbol{z}^r$ 为 $\boldsymbol{Z}$ 的 $R$ 次随机置换。式 (3.4) 中 P 值的蒙特卡罗误差随 $R$ 增大而迅速减小，见 Ding 习题 3.2。由于计算式 (3.4) 中的 P 值涉及对 $\boldsymbol{Z}$ 的置换，在 CRE 语境下，FRT 有时也称为\term{置换检验}{permutation test}。不过，在更复杂的试验中，FRT 的思想比置换检验更为一般。
+
+\compsub{Ding 3.3}{检验统计量的经典选择}
+
+由上述讨论可知，无论选择何种检验统计量，FRT 都能给出有限样本精确的 P 值。这是 FRT 的一个特点。然而，这一特点不应鼓励任意选择检验统计量。直观上，我们必须选择能够提供有关可能违背 $H_{0\mathrm{F}}$ 的信息的检验统计量。下文回顾若干经典选择。
+
+\paragraph{例 3.1（均值差）}
+均值差统计量为
+\[
+  \hat{\tau} = \hat{\bar{Y}}(1) - \hat{\bar{Y}}(0)
+\]
+其中
+\[
+  \hat{\bar{Y}}(1) = n_1^{-1} \sum_{Z_i = 1} Y_i = n_1^{-1} \sum_{i=1}^n Z_i Y_i
+\]
+与
+\[
+  \hat{\bar{Y}}(0) = n_0^{-1} \sum_{Z_i = 0} Y_i = n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i
+\]
+分别是处理下和对照下结局的样本均值。在 $H_{0\mathrm{F}}$ 下，它的均值为
+\[
+  \E(\hat{\tau}) = n_1^{-1} \sum_{i=1}^n \E(Z_i) Y_i - n_0^{-1} \sum_{i=1}^n \E(1 - Z_i) Y_i = 0
+\]
+方差为
+\begin{align*}
+  \mathrm{var}(\hat{\tau})
+  &= \mathrm{var}\left\{ n_1^{-1} \sum_{i=1}^n Z_i Y_i - n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i \right\} \\
+  &= \mathrm{var}\left( \frac{n}{n_0} \frac{1}{n_1} \sum_{i=1}^n Z_i Y_i \right) \\
+  &=_* \frac{n^2}{n_0^2} \left(1 - \frac{n_1}{n}\right) \frac{s^2}{n_1} \\
+  &= \frac{n}{n_1 n_0} s^2,
+\end{align*}
+其中 $=_*$ 由简单随机抽样的 Ding 附录引理 C.2 得出，且
+\[
+  \bar{Y} = n^{-1} \sum_{i=1}^n Y_i, \qquad s^2 = (n - 1)^{-1} \sum_{i=1}^n (Y_i - \bar{Y})^2.
+\]
+
+此外，根据 Ding 附录引理 C.4 中的有限总体中心极限定理（CLT），$\hat{\tau}$ 的随机化分布近似服从正态分布：
+\begin{equation}
+  \frac{\hat{\tau}}{\sqrt{\frac{n}{n_1 n_0} s^2}} \to \mathrm{N}(0, 1) \tag{Ding 3.5}
+\end{equation}
+（依分布收敛）。由于 $s^2$ 在 $H_{0\mathrm{F}}$ 下固定不变，在 FRT 中等价地可以使用
+\[
+  \frac{\hat{\tau}}{\sqrt{\frac{n}{n_1 n_0} s^2}}
+\]
+作为检验统计量，如式 (3.5) 所示，它渐近服从 $\mathrm{N}(0, 1)$ 分布。由此即可计算近似 P 值。
+
+观测数据为 $\{Y_i : Z_i = 1\}$ 和 $\{Y_i : Z_i = 0\}$，因此该问题本质上是一个两样本问题。在结局为独立同分布（IID）正态变量的假定下（见 Ding 附录 A.4.1 节），假定等方差的经典两样本 $t$ 检验基于
+\begin{equation}
+  \frac{\hat{\tau}}{\sqrt{\frac{n}{n_1 n_0 (n - 2)} \left[ \sum_{Z_i = 1} \{Y_i - \hat{\bar{Y}}(1)\}^2 + \sum_{Z_i = 0} \{Y_i - \hat{\bar{Y}}(0)\}^2 \right]}} \sim t_{n-2}. \tag{Ding 3.6}
+\end{equation}
+经过一些代数运算（见 Ding 习题 3.8），有如下展开式：
+\begin{equation}
+  (n - 1) s^2 = \sum_{Z_i = 1} \{Y_i - \hat{\bar{Y}}(1)\}^2 + \sum_{Z_i = 0} \{Y_i - \hat{\bar{Y}}(0)\}^2 + \frac{n_1 n_0}{n} \hat{\tau}^2. \tag{Ding 3.7}
+\end{equation}
+当样本量 $n$ 较大时，可以忽略 $\mathrm{N}(0, 1)$ 与 $t_{n-2}$ 的差异，以及 $n - 1$ 与 $n - 2$ 的差异。此外，在 $H_{0\mathrm{F}}$ 下，$\hat{\tau}$ 依概率收敛于 $0$，因此 $(n_1 n_0 / n)\hat{\tau}^2$ 在渐近意义上可以忽略。
+因此，在 $H_{0\mathrm{F}}$ 下，例 3.1 中的近似 P 值接近假定等方差的经典两样本 $t$ 检验所得的 P 值，后者可通过将 \texttt{t.test} 的参数设为 \texttt{var.equal = TRUE} 来计算。在 $\tau$ 非零的备择假设下，展开式 (3.7) 中多出的项 $\frac{n_1 n_0}{n} \hat{\tau}^2$ 可能会使 FRT 的效能低于常规 $t$ 检验；Ding（2016）指出了这一点。
+
+\begin{supderiv}[补充推导：例 3.1 的均值、方差与式 (3.7)]
+（1）CRE 中每个人进入处理组的概率相同，$\E(Z_i) = n_1 / n$，所以 $\E(\hat{\tau}) = n_1^{-1} (n_1 / n) \sum_i Y_i - n_0^{-1} (n_0 / n) \sum_i Y_i = 0$。（2）方差的第二步：$-n_0^{-1} \sum_i (1 - Z_i) Y_i = -n_0^{-1} \sum_i Y_i + n_0^{-1} \sum_i Z_i Y_i$，第一项在 $H_{0\mathrm{F}}$ 下是常数，不影响方差；$\sum_i Z_i Y_i$ 的系数为 $n_1^{-1} + n_0^{-1} = n / (n_1 n_0)$。（3）$n_1^{-1} \sum_i Z_i Y_i$ 是从 $n$ 个数 $Y_1, \ldots, Y_n$ 中不放回抽 $n_1$ 个的样本均值，其方差为 $(1 - n_1 / n) s^2 / n_1$，$1 - n_1 / n$ 是有限总体校正因子（引理 C.2）。（4）式 (3.7) 就是单因素方差分析的平方和分解：总平方和等于组内平方和加组间平方和，组间平方和为 $n_1 \{\hat{\bar{Y}}(1) - \bar{Y}\}^2 + n_0 \{\hat{\bar{Y}}(0) - \bar{Y}\}^2 = (n_1 n_0 / n) \hat{\tau}^2$。在 $H_{0\mathrm{F}}$ 下 $\hat{\tau}$ 的量级为 $n^{-1/2}$，组间平方和是 $O_P(1)$，而总平方和 $(n - 1) s^2$ 的量级为 $n$，所以前者可以忽略。$\tau \ne 0$ 时组间平方和随 $n$ 增大，使 $s^2$ 偏大、检验统计量偏小，这就是效能可能降低的原因。
+\end{supderiv}
+
+基于以上讨论，使用 $\hat{\tau}$ 的 FRT 实际上采用了合并方差，忽略了两组之间的异方差性。在经典统计学中，正态结局存在异方差的两样本问题称为 Behrens--Fisher 问题（见 Ding 附录 A.4.1 节）。在 Behrens--Fisher 问题中，检验统计量的一个标准选择是下面的学生化统计量。
+
+\paragraph{例 3.2（学生化统计量）}
+学生化统计量\footnote{这里刻意使用记号 $t$，因为它与 $t$ 分布有关。但不要将它与记号 $t_\nu$ 混淆，后者表示自由度为 $\nu$ 的 $t$ 分布。}为
+\[
+  t = \frac{\hat{\bar{Y}}(1) - \hat{\bar{Y}}(0)}{\sqrt{\frac{\hat{S}^2(1)}{n_1} + \frac{\hat{S}^2(0)}{n_0}}},
+\]
+其中
+\[
+  \hat{S}^2(1) = (n_1 - 1)^{-1} \sum_{Z_i = 1} \{Y_i - \hat{\bar{Y}}(1)\}^2, \qquad \hat{S}^2(0) = (n_0 - 1)^{-1} \sum_{Z_i = 0} \{Y_i - \hat{\bar{Y}}(0)\}^2
+\]
+分别是处理下和对照下观测结局的样本方差。在 $H_{0\mathrm{F}}$ 下，有限总体 CLT 同样蕴含 $t$ 渐近服从正态分布：
+\[
+  t \to \mathrm{N}(0, 1)
+\]
+（依分布收敛）。由此可以计算近似 P 值，它接近将 \texttt{t.test} 的参数设为 \texttt{var.equal = FALSE} 所得的 P 值。
+
+极为重要的一点是，即使数据本身的分布并非正态，FRT 也能为使用 \texttt{t.test}（无论取 \texttt{var.equal = TRUE} 还是 \texttt{var.equal = FALSE}）的传统 $t$ 检验提供理论依据。标准统计学教材基于正态性假定来引入 $t$ 检验，但这一假定在实践中可能过强。幸运的是，只要有限总体 CLT 成立，仍然可以使用这些 $t$ 检验方法。即使不相信 CLT 成立，我们依然可以在 FRT 中以 $\hat{\tau}$ 和 $t$ 作为检验统计量，从而获得有限样本精确的 P 值。
+
+我们将在 Ding 第 8 章从另一视角引入这一学生化统计量。那里的理论表明，在 FRT 中使用 $t$ 对两组间的异方差性更为稳健。
+
+下面的检验统计量对重尾结局数据所导致的离群值具有稳健性。
+
+\paragraph{例 3.3（Wilcoxon 秩和）}
+均值差统计量 $\hat{\tau}$ 使用原始结局的样本均值，抽样分布依赖于结局的方差。学生化统计量 $t$ 使用原始结局的样本均值与方差，抽样分布依赖于结局的高阶矩。这使得 $\hat{\tau}$ 和 $t$ 对离群值敏感。
+
+另一种常用的检验统计量基于合并观测结局的秩。设 $R_i$ 表示 $Y_i$ 在合并样本 $\boldsymbol{Y}$ 中的秩：
+\[
+  R_i = \#\{j : Y_j \leq Y_i\}.
+\]
+Wilcoxon 秩和统计量是处理组下的秩之和：
+\[
+  W = \sum_{i=1}^n Z_i R_i.
+\]
+为简化代数推导，假定结局中不存在重复值。\footnote{无论是否存在重复值，都可以应用 FRT。若存在重复值，既可以向原始结局加入微小的随机噪声，也可以对取相同值的结局赋予平均秩。关于存在重复值的情形，见 Lehmann（1975，第 1 章第 4 节）。}由于合并样本的秩之和固定为 $1 + 2 + \cdots + n = n(n + 1)/2$，Wilcoxon 统计量等价于处理下与对照下秩的均值之差。在 $H_{0\mathrm{F}}$ 下，各 $R_i$ 固定不变，因此 $W$ 的均值为
+\[
+  \E(W) = \sum_{i=1}^n \E(Z_i) R_i = \frac{n_1}{n} \sum_{i=1}^n i = \frac{n_1}{n} \times \frac{n(n + 1)}{2} = \frac{n_1 (n + 1)}{2}
+\]
+方差为
+\begin{align*}
+  \mathrm{var}(W)
+  &= \mathrm{var}\left( n_1 \frac{1}{n_1} \sum_{i=1}^n Z_i R_i \right) \\
+  &=_* n_1^2 \left(1 - \frac{n_1}{n}\right) \frac{1}{n_1} \frac{1}{n - 1} \sum_{i=1}^n \left(R_i - \frac{n + 1}{2}\right)^2 \\
+  &= \frac{n_1 n_0}{n(n - 1)} \sum_{i=1}^n \left(i - \frac{n + 1}{2}\right)^2 \\
+  &= \frac{n_1 n_0}{n(n - 1)} \left\{ \sum_{i=1}^n i^2 - n \left(\frac{n + 1}{2}\right)^2 \right\} \\
+  &= \frac{n_1 n_0}{n(n - 1)} \left\{ \frac{n(n + 1)(2n + 1)}{6} - n \left(\frac{n + 1}{2}\right)^2 \right\} \\
+  &= \frac{n_1 n_0 (n + 1)}{12},
+\end{align*}
+其中 $=_*$ 由 Ding 附录引理 C.2 得出。此外，在 $H_{0\mathrm{F}}$ 下，有限总体 CLT 保证了 $W$ 的随机化分布近似服从正态分布：
+\begin{equation}
+  \frac{\sum_{i=1}^n Z_i R_i - \frac{n_1 (n + 1)}{2}}{\sqrt{\frac{n_1 n_0 (n + 1)}{12}}} \to \mathrm{N}(0, 1) \tag{Ding 3.8}
+\end{equation}
+（依分布收敛）。基于式 (3.8)，可以实施渐近检验。在 R 中，函数 \texttt{wilcox.test} 可基于统计量 $W - n_1(n_1 + 1)/2$ 计算精确和渐近 P 值（译注：这一统计量即 Mann--Whitney $U$，$n_1(n_1 + 1)/2$ 是 $W$ 可能取到的最小值）。
+基于若干渐近分析，Lehmann（1975）表明，使用 $W$ 的 FRT 在多种数据生成过程下均具有合理的效能。
+
+\paragraph{例 3.4（Kolmogorov--Smirnov 统计量）}
+处理可能以不同方式影响结局。基于经验分布来汇总处理组结局与对照组结局是很自然的做法：
+\[
+  \hat{F}_1(y) = n_1^{-1} \sum_{i=1}^n Z_i I(Y_i \leq y), \qquad \hat{F}_0(y) = n_0^{-1} \sum_{i=1}^n (1 - Z_i) I(Y_i \leq y).
+\]
+比较这两个经验分布，得到著名的 Kolmogorov--Smirnov 统计量
+\[
+  D = \max_y \left| \hat{F}_1(y) - \hat{F}_0(y) \right|.
+\]
+推导 $D$ 的分布是一个颇具挑战性的数学问题。当样本量较大，即 $n_1 \to \infty$ 且 $n_0 \to \infty$ 时，它的分布函数收敛于
+\[
+  \Pr\left( \sqrt{\frac{n_1 n_0}{n}}\, D \leq x \right) \to \frac{\sqrt{2\pi}}{x} \sum_{j=1}^{\infty} e^{-(2j - 1)^2 \pi^2 / (8x^2)},
+\]
+据此可计算渐近 P 值（Van der Vaart，2000）。在 R 中，函数 \texttt{ks.test} 可计算精确和渐近 P 值。

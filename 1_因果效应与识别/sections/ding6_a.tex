@@ -1,0 +1,344 @@
+% Ding 第 6 章切片 a（6.2–6.5 节）配套译读
+% 原书范围：PDF 第 111–122 页（印刷页 85–96 页，从 6.2 Regression adjustment 至 6.6 Homework Problems 之前）
+
+\compstart{Ding 第 6 章}{再随机化与回归调整}{Rerandomization and Regression Adjustment}
+
+\begin{supnote}[导读：Ding 6.2--6.5 节与随机试验中的协变量调整]
+\textbf{为什么读。} 随机化保证了处理组与对照组在平均意义上可比，但在一次具体的试验中，基线协变量仍可能不平衡。Ding 第 6 章讨论两种利用基线协变量的办法：设计阶段的再随机化（6.1 节，本讲义未收入）和分析阶段的回归调整（6.2 节起）。重点是 Freedman（2008）对 ANCOVA 的批评和 Lin（2013）的回答：把处理与中心化协变量的交互项放进回归，并用 EHW 标准误，即使线性模型不对，也能得到渐近更有效、推断仍然有效的平均效应估计。临床试验中“基线调整”的通常做法就是这里的 ANCOVA。
+
+\textbf{6.1 节的三个记号。} 本片要用到 6.1 节的定义：（1）协变量 $X_i$ 已中心化，$\bar{X} = n^{-1} \sum_i X_i = 0$；（2）$\hat{\tau}_X = \hat{\bar{X}}(1) - \hat{\bar{X}}(0)$ 是协变量的均值差，在 CRE 下均值为 0；（3）ReM 是基于 Mahalanobis 距离的再随机化：反复随机分配，只接受 $M = \hat{\tau}_X^{\mathsf{T}} \{\mathrm{cov}(\hat{\tau}_X)\}^{-1} \hat{\tau}_X \leq a$ 的那一次，$a$ 为预先给定的阈值。
+
+\textbf{记号与衔接。} $Z$ 为处理（What If 的 $A$），$X$ 为基线协变量（What If 的 $L$），$Y(z)$ 为潜在结局（What If 的 $Y^a$）。$\hat{\tau}$、$\hat{V}$ 与 EHW 标准误见 Ding 第 4 章（本讲义 C02）。线性模型中的协方差分析见《GLM 与纵向数据》讲义 Dobson 6.5 节；纵向试验中如何处理基线测量（协方差分析与变化得分）见同一讲义 Fitzmaurice 5.6、5.7 节。
+\end{supnote}
+
+\compsub{Ding 6.2}{回归调整}
+
+如果在设计阶段没有实施再随机化，而是希望在 CRE 的分析阶段调整协变量不平衡，该如何处理？下文将讨论几种回归调整策略。
+
+\paragraph{6.2.1\quad 协变量调整的 FRT}
+
+协变量 $\boldsymbol{X}$ 全部固定；此外，在 $H_{0\mathrm{F}}$ 下，观测结局也全部固定。因此，我们可以模拟任意检验统计量 $T = T(\boldsymbol{Z}, \boldsymbol{Y}, \boldsymbol{X})$ 的分布并计算 P 值。在存在额外协变量时，FRT 的基本思想保持不变。
+
+构造检验统计量有两种通用策略，前文 Ding 第 3 章习题 3.6 对两者均有所提示。下面采用 Zhao 和 Ding（2021a）的术语加以概括。
+
+\paragraph{定义 6.2（协变量调整 FRT 的伪结局策略）}
+可以基于拟合统计模型得到的残差构造检验统计量。将 $Y_i$ 对 $X_i$ 回归得到残差 $\hat{\varepsilon}_i$，再将 $\hat{\varepsilon}_i$ 视为伪结局来构造检验统计量。
+
+\paragraph{定义 6.3（协变量调整 FRT 的模型输出策略）}
+可以将回归系数作为检验统计量。将 $Y_i$ 对 $(Z_i, X_i)$ 回归，取 $Z_i$ 的系数作为检验统计量。
+
+在定义 6.2 的伪结局策略中，$Y_i$ 对 $X_i$ 的回归不应包含处理 $Z_i$，因为需要保证当原始结局满足 $H_{0\mathrm{F}}$ 时，伪结局也满足 $H_{0\mathrm{F}}$。在定义 6.3 的模型输出策略中，$Y_i$ 对 $(Z_i, X_i)$ 的回归包含处理 $Z_i$，因为需要用 $Z_i$ 的系数衡量对 $H_{0\mathrm{F}}$ 的偏离。从计算上看，第一种策略只需做一次回归，而第二种策略需要做多次回归。
+
+上述“回归”是一个泛指，可以是线性回归、logistic 回归，甚至机器学习算法。采用这两种策略得到的任意检验统计量，其 FRT 在 $H_{0\mathrm{F}}$ 下均是有限样本精确的，尽管它们在备择假设下有所不同。本节其余部分将回顾若干基于 OLS 的检验统计量。
+
+\paragraph{6.2.2\quad 协方差分析及其扩展}
+
+现在转向直接估计平均因果效应 $\tau$，并在估计中调整观测协变量。
+
+历史上，Fisher（1925）提出使用协方差分析（ANCOVA）提高估计效率。这在许多领域至今仍是标准策略。他建议用 OLS 将 $Y_i$ 对 $(1, Z_i, X_i)$ 回归，取 $Z_i$ 的系数作为 $\tau$ 的估计量。记 $\hat{\tau}_{\mathrm{F}}$ 为 Fisher 的 ANCOVA 估计量。
+
+前伯克利统计学教授 David A. Freedman 在 Neyman（1923）的潜在结局框架下重新分析了 Fisher 的 ANCOVA。Freedman（2008a, b）得到以下负面结果：
+\begin{enumerate}
+  \item $\hat{\tau}_{\mathrm{F}}$ 是有偏的，而简单均值差 $\hat{\tau}$ 是无偏的。
+  \item 当 $n_1 \neq n_0$ 时，$\hat{\tau}_{\mathrm{F}}$ 的渐近方差甚至可能大于 $\hat{\tau}$ 的渐近方差。
+  \item 在 CRE 下，OLS 给出的标准误对 $\hat{\tau}_{\mathrm{F}}$ 的真实标准误是不相合的。
+\end{enumerate}
+
+前伯克利博士生 Winston Lin 撰写学位论文回应了 Freedman 的批评。Lin（2013）得到以下正面结果：
+\begin{enumerate}
+  \item $\hat{\tau}_{\mathrm{F}}$ 的偏倚在大样本下很小，且随样本量趋于无穷而趋于零。
+  \item 将 $Y_i$ 对 $(1, Z_i, X_i, Z_i \times X_i)$ 作 OLS 回归并取 $Z_i$ 的系数，可以同时提高 $\hat{\tau}$ 与 $\hat{\tau}_{\mathrm{F}}$ 的渐近效率。记 $\hat{\tau}_{\mathrm{L}}$ 为 Lin（2013）的估计量。此外，在 CRE 下，EHW 标准误是 $\hat{\tau}_{\mathrm{L}}$ 真实标准误的保守估计量。
+  \item 在 $Y_i$ 对 $(1, Z_i, X_i)$ 的 OLS 拟合中，$\hat{\tau}_{\mathrm{F}}$ 的 EHW 标准误\footnote{无协变量时，HC2 校正给出的方差估计量与 Neyman（1923）的经典方差估计量完全相同，见 Ding 第 4 章习题 4.3。为保持一致，对带协变量调整的 Lin（2013）估计量也可以使用 HC2 校正。当协变量个数相对样本量较小且协变量不含离群值时，EHW 标准误的各类变体与原始版本表现相近。当协变量个数相对样本量较大或协变量含有离群值时，这些变体可以优于原始版本。在这些情形下，Lei 和 Ding（2021）建议使用 EHW 标准误的 HC3 变体。}在 CRE 下也是 $\hat{\tau}_{\mathrm{F}}$ 真实标准误的保守估计量。
+\end{enumerate}
+
+\paragraph{6.2.2.1\quad Lin（2013）结果的启发式说明}
+
+Neyman（1923）的结果表明，均值差估计量 $\hat{\tau}$ 的方差取决于潜在结局的方差。直观上，可以通过减小潜在结局的方差来减小估计量的方差。一族线性调整估计量为
+\begin{align}
+  \hat{\tau}(\beta_1, \beta_0) &= n_1^{-1} \sum_{i=1}^{n} Z_i (Y_i - \beta_1^{\mathsf{T}} X_i) - n_0^{-1} \sum_{i=1}^{n} (1 - Z_i)(Y_i - \beta_0^{\mathsf{T}} X_i) \tag{Ding 6.2} \\
+  &= \left\{ \hat{\bar{Y}}(1) - \beta_1^{\mathsf{T}} \hat{\bar{X}}(1) \right\} - \left\{ \hat{\bar{Y}}(0) - \beta_0^{\mathsf{T}} \hat{\bar{X}}(0) \right\}, \tag{Ding 6.3}
+\end{align}
+其中 $\{\hat{\bar{Y}}(1), \hat{\bar{Y}}(0)\}$ 为结局的样本均值，$\{\hat{\bar{X}}(1), \hat{\bar{X}}(0)\}$ 为协变量的样本均值。这一协变量调整估计量 $\hat{\tau}(\beta_1, \beta_0)$ 试图通过将潜在结局残差化来减小 $\hat{\tau}$ 的方差。当 $\beta_1 = \beta_0 = 0$ 时，它退化为 $\hat{\tau}$。由于 $\bar{X} = 0$，对任意固定的 $\beta_1$ 和 $\beta_0$，它的均值均为 $\tau$。我们希望找到使 $\hat{\tau}(\beta_1, \beta_0)$ 方差最小的 $(\beta_1, \beta_0)$。该估计量本质上是调整后潜在结局 $\{Y_i(1) - \beta_1^{\mathsf{T}} X_i, Y_i(0) - \beta_0^{\mathsf{T}} X_i\}_{i=1}^{n}$ 的均值差。应用 Neyman（1923）的结果，该估计量的方差为
+\[
+  \mathrm{var}\{\hat{\tau}(\beta_1, \beta_0)\} = \frac{S^2(1; \beta_1)}{n_1} + \frac{S^2(0; \beta_0)}{n_0} - \frac{S^2(\tau; \beta_1, \beta_0)}{n},
+\]
+其中 $S^2(z; \beta_z)$（$z = 1, 0$）和 $S^2(\tau; \beta_1, \beta_0)$ 分别是调整后潜在结局和个体因果效应的有限总体方差；此外，一个保守的方差估计为
+\[
+  \hat{V}(\beta_1, \beta_0) = \frac{\hat{S}^2(1; \beta_1)}{n_1} + \frac{\hat{S}^2(0; \beta_0)}{n_0},
+\]
+其中
+\begin{align*}
+  \hat{S}^2(1; \beta_1) &= (n_1 - 1)^{-1} \sum_{i=1}^{n} Z_i (Y_i - \gamma_1 - \beta_1^{\mathsf{T}} X_i)^2, \\
+  \hat{S}^2(0; \beta_0) &= (n_0 - 1)^{-1} \sum_{i=1}^{n} (1 - Z_i)(Y_i - \gamma_0 - \beta_0^{\mathsf{T}} X_i)^2
+\end{align*}
+是调整后潜在结局的样本方差，$\gamma_1$ 和 $\gamma_0$ 分别为处理组中 $Y_i - \beta_1^{\mathsf{T}} X_i$ 的样本均值与对照组中 $Y_i - \beta_0^{\mathsf{T}} X_i$ 的样本均值。为极小化 $\hat{V}(\beta_1, \beta_0)$，需要求解两个 OLS 问题\footnote{也可以极小化 $\hat{\tau}(\beta_1, \beta_0)$ 的真实方差，详见 Ding 习题 6.6。}：
+\[
+  \min_{\gamma_1, \beta_1} \sum_{i=1}^{n} Z_i (Y_i - \gamma_1 - \beta_1^{\mathsf{T}} X_i)^2, \qquad \min_{\gamma_0, \beta_0} \sum_{i=1}^{n} (1 - Z_i)(Y_i - \gamma_0 - \beta_0^{\mathsf{T}} X_i)^2.
+\]
+我们对处理组和对照组分别用 OLS 将 $Y_i$ 对 $X_i$ 回归，得到 $(\hat{\gamma}_1, \hat{\beta}_1)$ 与 $(\hat{\gamma}_0, \hat{\beta}_0)$。最终的估计量为
+\begin{align*}
+  \hat{\tau}(\hat{\beta}_1, \hat{\beta}_0) &= n_1^{-1} \sum_{i=1}^{n} Z_i (Y_i - \hat{\beta}_1^{\mathsf{T}} X_i) - n_0^{-1} \sum_{i=1}^{n} (1 - Z_i)(Y_i - \hat{\beta}_0^{\mathsf{T}} X_i) \\
+  &= \left\{ \hat{\bar{Y}}(1) - \hat{\beta}_1^{\mathsf{T}} \hat{\bar{X}}(1) \right\} - \left\{ \hat{\bar{Y}}(0) - \hat{\beta}_0^{\mathsf{T}} \hat{\bar{X}}(0) \right\}.
+\end{align*}
+由 OLS 拟合的性质（见 Ding 附录 B 式 (B.5)）可知，
+\[
+  \hat{\bar{Y}}(1) = \hat{\gamma}_1 + \hat{\beta}_1^{\mathsf{T}} \hat{\bar{X}}(1), \qquad \hat{\bar{Y}}(0) = \hat{\gamma}_0 + \hat{\beta}_0^{\mathsf{T}} \hat{\bar{X}}(0).
+\]
+因此，可将上述估计量改写为
+\begin{equation}
+  \hat{\tau}(\hat{\beta}_1, \hat{\beta}_0) = \hat{\gamma}_1 - \hat{\gamma}_0. \tag{Ding 6.4}
+\end{equation}
+式 (6.4) 的等价形式表明，可以通过下面单次 OLS 拟合得到 $\hat{\tau}(\hat{\beta}_1, \hat{\beta}_0)$。
+
+\paragraph{命题 6.2}
+式 (6.4) 中的估计量 $\hat{\tau}(\hat{\beta}_1, \hat{\beta}_0)$ 等于将 $Y_i$ 对 $(1, Z_i, X_i, Z_i \times X_i)$ 作 OLS 拟合时 $Z_i$ 的系数，即前文引入的 Lin（2013）估计量 $\hat{\tau}_{\mathrm{L}}$。
+
+我将命题 6.2 的证明留作 Ding 习题 6.7，这是一个纯线性代数结论。
+
+基于上述讨论，$\hat{\tau}_{\mathrm{L}}$ 的一个保守方差估计量为
+\begin{align*}
+  \hat{V}(\hat{\beta}_1, \hat{\beta}_0) &= \frac{1}{n_1 (n_1 - 1)} \sum_{i=1}^{n} Z_i (Y_i - \hat{\gamma}_1 - \hat{\beta}_1^{\mathsf{T}} X_i)^2 \\
+  &\quad + \frac{1}{n_0 (n_0 - 1)} \sum_{i=1}^{n} (1 - Z_i)(Y_i - \hat{\gamma}_0 - \hat{\beta}_0^{\mathsf{T}} X_i)^2.
+\end{align*}
+通过相当繁复的技术性计算，Lin（2013）进一步证明，命题 6.2 中 OLS 回归得到的 EHW 方差估计量与 $\hat{V}(\hat{\beta}_1, \hat{\beta}_0)$ 几乎相同，后者在 CRE 下是 $\hat{\tau}_{\mathrm{L}}$ 真实方差的保守估计量。直观上，这是因为我们并未假定线性模型设定正确，而 EHW 标准误对模型误设具有稳健性。
+
+上述讨论存在一个微妙之处。方差公式 $\mathrm{var}\{\hat{\tau}(\beta_1, \beta_0)\}$ 适用于固定的 $(\beta_1, \beta_0)$，但估计量 $\hat{\tau}(\hat{\beta}_1, \hat{\beta}_0)$ 使用了两个估计系数 $(\hat{\beta}_1, \hat{\beta}_0)$。估计系数引入的额外不确定性可能会导致最终估计量产生有限样本偏倚。Lin（2013）证明，这一问题在渐近意义下会消失，因为 $\hat{\tau}(\hat{\beta}_1, \hat{\beta}_0)$ 的表现与 $\hat{\tau}(\tilde{\beta}_1, \tilde{\beta}_0)$ 相似，其中 $\tilde{\beta}_1$ 与 $\tilde{\beta}_0$ 分别是 $\hat{\beta}_1$ 与 $\hat{\beta}_0$ 的极限。启发式地看，$\hat{\tau}(\hat{\beta}_1, \hat{\beta}_0)$ 与 $\hat{\tau}(\tilde{\beta}_1, \tilde{\beta}_0)$ 的差取决于
+\[
+  (\hat{\beta}_z - \tilde{\beta}_z)^{\mathsf{T}} \hat{\bar{X}}(z), \qquad (z = 0, 1)
+\]
+它是两个小阶项的乘积。需要警惕的是，上述渐近理论要求样本量较大，且潜在结局与协变量满足一定正则条件。在有限样本下，由于估计系数 $\hat{\beta}_1$ 和 $\hat{\beta}_0$ 带来的额外不确定性，回归调整甚至可能有害。
+
+\begin{supfig}{Freedman 的批评与 Lin 的改进：三种估计量的真实标准差}
+\begin{center}
+\includegraphics[width=0.95\linewidth]{figures/sup/C03-freedman-lin.pdf}
+\end{center}
+固定一个 200 人的模拟科学表，只对处理分配随机化 4000 次，横轴是处理组所占比例。A 中 $Y(1)$ 与 $Y(0)$ 对 $X$ 的斜率相同（都为 1），ANCOVA 与 Lin 估计量几乎重合，都比不调整的均值差好得多。B 中两个斜率不同（1.5 与 $-0.5$）：两组人数相等时 ANCOVA 与 Lin 估计量相同；人数不等时 ANCOVA 只估计一个公共斜率，调整的方向和幅度都不对，处理组比例为 0.1、0.2、0.8、0.9 时甚至比不调整还差（Freedman 的第 2 条），而 Lin 估计量在各种比例下都不差于均值差。按式 (6.11)，三者都是 $\hat{\tau} - \gamma^{\mathsf{T}} \hat{\tau}_X$ 的形式：不调整取 $\gamma = 0$，ANCOVA 的 $\gamma$ 约为 $\frac{n_1}{n} \beta_1 + \frac{n_0}{n} \beta_0$，而使方差最小的是 $\frac{n_0}{n} \beta_1 + \frac{n_1}{n} \beta_0$，两组的权重正好对调，与 Ding 第 4 章 OLS 方差中分母对调是同一个现象。A 中处理组比例很小或很大时 Lin 估计量略逊于 ANCOVA，是多估计一个交互项的有限样本代价。三种估计量的偏倚都在 0.01 以内。（\texttt{code/C03\_freedman\_lin.R}，图由 \texttt{code/supfig\_C03.py} 绘制）
+\end{supfig}
+
+\paragraph{6.2.2.2\quad 从预测潜在结局理解 Lin（2013）的估计量}
+
+我们可以将 Lin（2013）的估计量视为一种基于潜在结局对协变量 OLS 拟合的\term{预测估计量}{predictive estimator}。利用处理组数据，基于 $X$ 为 $Y(1)$ 建立预测模型：
+\begin{equation}
+  \hat{\mu}_1(X) = \hat{\gamma}_1 + \hat{\beta}_1^{\mathsf{T}} X. \tag{Ding 6.5}
+\end{equation}
+类似地，利用对照组数据，基于 $X$ 为 $Y(0)$ 建立预测模型：
+\begin{equation}
+  \hat{\mu}_0(X) = \hat{\gamma}_0 + \hat{\beta}_0^{\mathsf{T}} X. \tag{Ding 6.6}
+\end{equation}
+Ding 表 6.1 展示了潜在结局的预测过程。如果预测缺失的潜在结局，便得到如下预测估计量：
+\begin{equation}
+  \hat{\tau}_{\mathrm{pred}} = n^{-1} \left\{ \sum_{Z_i = 1} Y_i + \sum_{Z_i = 0} \hat{\mu}_1(X_i) - \sum_{Z_i = 1} \hat{\mu}_0(X_i) - \sum_{Z_i = 0} Y_i \right\}. \tag{Ding 6.7}
+\end{equation}
+可以验证，代入式 (6.5) 和式 (6.6) 后，预测估计量等于 Lin（2013）的估计量：
+\begin{equation}
+  \hat{\tau}_{\mathrm{pred}} = \hat{\tau}_{\mathrm{L}}. \tag{Ding 6.8}
+\end{equation}
+如果对所有潜在结局（即便已经观测到）都作预测，便得到如下\term{投影估计量}{projective estimator}：
+\begin{equation}
+  \hat{\tau}_{\mathrm{proj}} = n^{-1} \sum_{i=1}^{n} \{ \hat{\mu}_1(X_i) - \hat{\mu}_0(X_i) \}. \tag{Ding 6.9}
+\end{equation}
+可以验证，代入式 (6.5) 和式 (6.6) 后，投影估计量也等于 Lin（2013）的估计量：
+\begin{equation}
+  \hat{\tau}_{\mathrm{proj}} = \hat{\tau}_{\mathrm{L}}. \tag{Ding 6.10}
+\end{equation}
+我将式 (6.8) 和式 (6.10) 的证明留作 Ding 习题 6.8。
+
+\begin{table}[htbp]
+  \centering
+  \caption*{\textbf{Ding 表 6.1}\quad 预测潜在结局} % book: Table 6.1
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{cccccc}
+    \toprule
+    $X$ & $Z$ & $Y(1)$ & $Y(0)$ & $\hat{Y}(1)$ & $\hat{Y}(0)$ \\
+    \midrule
+    $X_1$ & $1$ & $Y_1(1)$ & $?$ & $\hat{\mu}_1(X_1)$ & $\hat{\mu}_0(X_1)$ \\
+    $\vdots$ & & & & & \\
+    $X_{n_1}$ & $1$ & $Y_{n_1}(1)$ & $?$ & $\hat{\mu}_1(X_{n_1})$ & $\hat{\mu}_0(X_{n_1})$ \\
+    $X_{n_1 + 1}$ & $0$ & $?$ & $Y_{n_1 + 1}(0)$ & $\hat{\mu}_1(X_{n_1 + 1})$ & $\hat{\mu}_0(X_{n_1 + 1})$ \\
+    $\vdots$ & & & & & \\
+    $X_n$ & $0$ & $?$ & $Y_n(0)$ & $\hat{\mu}_1(X_n)$ & $\hat{\mu}_0(X_n)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+“预测”和“投影”这两个术语源自抽样调查文献（Firth 和 Bennett，1998；Ding 和 Li，2018）。更一般的式 (6.7) 和式 (6.9) 在采用其他潜在结局预测子时同样有明确定义。为与 Lin（2013）的估计量建立联系，这里聚焦于线性预测子。预测子 $\hat{\mu}_1(X)$ 和 $\hat{\mu}_0(X)$ 可以相当一般，包括复杂得多的机器学习算法。不过，构造点估计量只是分析 CRE 的第一步；更重要的第二步是量化估计量的不确定性，这取决于潜在结局预测子的性质。尽管如此，无需额外理论分析，我们总可以将式 (6.7) 和式 (6.9) 作为 FRT 中的检验统计量。
+
+\paragraph{6.2.2.3\quad 从调整协变量不平衡理解 Lin（2013）的估计量}
+
+线性调整估计量具有等价形式
+\begin{equation}
+  \hat{\tau}(\beta_1, \beta_0) = \hat{\tau} - \gamma^{\mathsf{T}} \hat{\tau}_X \tag{Ding 6.11}
+\end{equation}
+其中 $\gamma = \frac{n_0}{n}\beta_1 + \frac{n_1}{n}\beta_0$，因此也可记作 $\hat{\tau}(\gamma) = \hat{\tau}(\beta_1, \beta_0)$。类似地，Lin（2013）的估计量具有等价形式
+\begin{equation}
+  \hat{\tau}_{\mathrm{L}} = \hat{\tau} - \hat{\gamma}^{\mathsf{T}} \hat{\tau}_X, \tag{Ding 6.12}
+\end{equation}
+其中 $\hat{\gamma} = \frac{n_0}{n}\hat{\beta}_1 + \frac{n_1}{n}\hat{\beta}_0$。我将式 (6.11) 和式 (6.12) 的证明留作 Ding 习题 6.9。式 (6.11) 和式 (6.12) 正是“调整协变量不平衡”的数学表述：它们本质上是从 $\hat{\tau}$ 中减去协变量均值差的某种线性组合。由于在 CRE 下 $\hat{\tau}$ 与 $\hat{\tau}_X$ 相关，选取恰当的 $\gamma$ 作协变量调整可以减小 $\hat{\tau}$ 的方差。式 (6.11) 和式 (6.12) 的另一个有趣特征是，最终估计量只依赖于 $\gamma$ 或 $\hat{\gamma}$，因此 $\beta$ 系数的选择并不唯一。Li 和 Ding（2020）指出了这一简单事实。由此，Lin（2013）的估计量只是众多最优估计量之一。但它可通过标准 OLS 配合 EHW 标准误轻松实现，这正是本书聚焦于它的原因。
+
+\begin{supderiv}[补充推导：式 (6.11)，以及协变量为什么要中心化]
+由 $\bar{X} = 0$，$n_1 \hat{\bar{X}}(1) + n_0 \hat{\bar{X}}(0) = n \bar{X} = 0$，与 $\hat{\bar{X}}(1) - \hat{\bar{X}}(0) = \hat{\tau}_X$ 联立，得 $\hat{\bar{X}}(1) = \frac{n_0}{n} \hat{\tau}_X$，$\hat{\bar{X}}(0) = -\frac{n_1}{n} \hat{\tau}_X$。代入式 (6.3)：
+\[
+  \hat{\tau}(\beta_1, \beta_0) = \hat{\tau} - \beta_1^{\mathsf{T}} \frac{n_0}{n} \hat{\tau}_X - \beta_0^{\mathsf{T}} \frac{n_1}{n} \hat{\tau}_X = \hat{\tau} - \Bigl(\frac{n_0}{n} \beta_1 + \frac{n_1}{n} \beta_0\Bigr)^{\mathsf{T}} \hat{\tau}_X .
+\]
+命题 6.2 也依赖中心化：在 $Y_i$ 对 $(1, Z_i, X_i, Z_i X_i)$ 的回归中，$Z_i$ 的系数是 $X = 0$ 处两条回归线的高度差。$X$ 以全体样本均值中心化后，$X = 0$ 就是全体的平均协变量，这个差才等于平均效应的估计。不中心化时，这个系数是协变量取 0 的人的效应，往往没有意义（本节复现框中，STAR 数据不中心化时这个系数为 1.89，而平均效应的估计只有 0.07）。6.4 节代码中的 \texttt{scale(x)} 同时做了中心化与标准化，标准化只改变交互项系数的尺度，不影响 $Z_i$ 的系数及其标准误。
+\end{supderiv}
+
+\paragraph{6.2.3\quad 关于回归调整的若干补充说明}\mbox{}\par
+
+\paragraph{6.2.3.1\quad ReM 与回归调整的对偶性}
+
+Li 等（2018b）指出，在利用协变量方面，ReM 与 Lin（2013）的回归调整分别是试验设计阶段和分析阶段的对偶方法。更具体地说，当 $a$ 较小时，ReM 下 $\hat{\tau}$ 的渐近分布与 CRE 下 $\hat{\tau}_{\mathrm{L}}$ 的渐近分布几乎相同。因此，ReM 在设计阶段利用协变量，Lin（2013）的回归调整在分析阶段利用协变量，当 $a$ 较小时两者获得几乎相同的渐近效率提升。
+
+\paragraph{6.2.3.2\quad 回归调整与事后分层的等价性}
+
+若离散协变量 $C_i$ 有 $K$ 个类别，则可构造 $K - 1$ 个中心化哑变量
+\[
+  X_i = (I(C_i = 1) - \pi_{[1]}, \ldots, I(C_i = K - 1) - \pi_{[K-1]})
+\]
+其中 $\pi_{[k]}$ 等于满足 $C_i = k$ 的个体比例。此时，Lin（2013）的回归调整等价于事后分层，如下述命题所总结。
+
+\paragraph{命题 6.3}
+基于 $X_i$ 的 $\hat{\tau}_{\mathrm{L}}$ 在数值上与基于 $C_i$ 的事后分层估计量 $\hat{\tau}_{\mathrm{PS}}$ 完全相同（见 Ding 第 5 章 5.4 节）。
+
+我将命题 6.3 的证明留作 Ding 习题 6.11。
+
+\paragraph{6.2.3.3\quad 作为协变量调整 $\hat{\tau}(\beta_1, \beta_0)$ 特例的双重差分}
+
+在许多研究中，一个重要的协变量 $X$ 是处理前的滞后结局。例如，在教育研究中，若结局 $Y$ 是后测成绩，协变量 $X$ 就是前测成绩；若结局 $Y$ 是职业培训项目后的对数工资，协变量 $X$ 就是项目前的对数工资。以滞后结局 $X$ 为协变量时，一种常用估计量是在式 (6.2) 和式 (6.3) 中取 $\beta_1 = \beta_0 = 1$ 的\term{增益得分}{gain score}估计量或\term{双重差分}{difference-in-difference}估计量：
+\begin{align*}
+  \hat{\tau}(1, 1) &= n_1^{-1} \sum_{i=1}^{n} Z_i (Y_i - X_i) - n_0^{-1} \sum_{i=1}^{n} (1 - Z_i)(Y_i - X_i) \\
+  &= \left\{ \hat{\bar{Y}}(1) - \hat{\bar{Y}}(0) \right\} - \left\{ \hat{\bar{X}}(1) - \hat{\bar{X}}(0) \right\}.
+\end{align*}
+$\hat{\tau}(1, 1)$ 的第一种形式解释了“增益得分”这一名称，因为它本质上是增益得分 $g_i = Y_i - X_i$ 的均值差。$\hat{\tau}(1, 1)$ 的第二种形式解释了“双重差分”这一名称，因为它是两个均值差之差。该估计量不同于 Lin（2013）的估计量：它预先固定 $\beta_1 = \beta_0 = 1$，而 Lin（2013）的估计量包含两个估计出的 $\beta$。$\hat{\tau}(1, 1)$ 是无偏的，其保守方差估计量为
+\begin{align*}
+  \hat{V}(1, 1) &= \frac{1}{n_1 (n_1 - 1)} \sum_{i=1}^{n} Z_i \{ g_i - \hat{\bar{g}}(1) \}^2 \\
+  &\quad + \frac{1}{n_0 (n_0 - 1)} \sum_{i=1}^{n} (1 - Z_i) \{ g_i - \hat{\bar{g}}(0) \}^2,
+\end{align*}
+其中 $\hat{\bar{g}}(1)$ 和 $\hat{\bar{g}}(0)$ 分别是处理组和对照组中增益得分 $g_i = Y_i - X_i$ 的样本均值。当滞后结局是结局的强预测变量时，增益得分 $g_i = Y_i - X_i$ 的方差通常远小于结局本身的方差。此时，$\hat{\tau}(1, 1)$ 往往能大幅减小结局简单均值差的方差。更多细节见 Ding 习题 6.12。
+
+\begin{supnote}[补充理解：增益得分、ANCOVA 与纵向数据中的基线调整]
+Fitzmaurice 5.6、5.7 节在纵向数据中比较了两种处理基线测量的做法：分析变化得分（即这里的增益得分 $Y_i - X_i$），或把基线测量作为协变量做 ANCOVA。Ding 的式 (6.11) 把它们放进同一族：增益得分取 $\beta_1 = \beta_0 = 1$，即 $\gamma = 1$；ANCOVA 用估计出的公共斜率；Lin 估计量用两组各自的斜率。在随机试验中三者都以 $\tau$ 为目标，区别只在方差。结局与基线的回归斜率接近 1 时增益得分已接近最优；最优的 $\gamma$ 小于 0.5 时（例如基线测量误差大、与结局相关较弱），增益得分反而比不调整还差，因为方差随 $(\gamma - \gamma_{\mathrm{opt}})^2$ 增大。观察性研究中两种做法可以给出不同的答案（Lord 悖论），那时的问题不再是效率，而是识别假定不同。
+\end{supnote}
+
+理论上，在大样本下，Lin（2013）的估计量总是比 $\hat{\tau}(1, 1)$ 更有效。然而，Lin（2013）的估计量在有限样本下有偏，而 $\hat{\tau}(1, 1)$ 始终无偏。
+
+\paragraph{6.2.4\quad 向 SRE 的推广}
+
+有时试验已按离散变量 $C$ 分层，同时还观测到额外协变量 $X$。如果所有层都较大，可以在各层内求得 Lin（2013）的估计量 $\hat{\tau}_{\mathrm{L},[k]}$，并得到最终估计量
+\[
+  \hat{\tau}_{\mathrm{L,S}} = \sum_{k=1}^{K} \pi_{[k]} \hat{\tau}_{\mathrm{L},[k]}.
+\]
+一个保守的方差估计量为
+\[
+  \hat{V}_{\mathrm{L,S}} = \sum_{k=1}^{K} \pi_{[k]}^2 \hat{V}_{\mathrm{EHW},[k]},
+\]
+其中 $\hat{V}_{\mathrm{EHW},[k]}$ 是在第 $k$ 层内将结局对截距、处理指示变量、协变量及其交互项作 OLS 拟合得到的 EHW 方差估计量。重要的是，必须用层特异均值对协变量作中心化。
+
+\compsub{Ding 6.3}{统一、结合与比较}
+
+Li 和 Ding（2020）统一了相关文献，并证明可以将再随机化与回归调整结合起来。也就是说，若在设计阶段实施再随机化，在分析阶段仍可使用 Lin（2013）的估计量及 EHW 标准误。将再随机化与回归调整结合，既能在设计阶段改善协变量平衡，又能在分析阶段提高估计效率。
+
+Ding 表 6.2 概括了从 Neyman（1923）到 Li 和 Ding（2020）的文献脉络。箭头 1 说明了 CRE 中协变量调整带来的效率提升：渐近地，$\hat{\tau}_{\mathrm{L}}$ 比 $\hat{\tau}$ 具有更小的方差。箭头 2 说明了 ReM 带来的效率提升：渐近地，$\hat{\tau}$ 在 ReM 下比在 CRE 下具有更窄的分位数区间。箭头 3 和箭头 4 说明了结合 ReM 与回归调整的好处。
+
+\begin{table}[htbp]
+  \centering
+  \caption*{\textbf{Ding 表 6.2}\quad 试验的设计与分析} % book: Table 6.2
+  \begin{tabular}{llccc}
+    \toprule
+    & \multicolumn{4}{c}{分析} \\
+    \midrule
+    \multirow{3}{*}{设计} & CRE & $\hat{\tau}$（Neyman，1923） & $\xrightarrow{\;\;1\;\;}$ & $\hat{\tau}_{\mathrm{L}}$（Lin，2013） \\
+    & & ${\scriptstyle 2}\!\Big\downarrow$ & & $\Big\downarrow\!{\scriptstyle 4}$ \\
+    & ReM & $\hat{\tau}$（Li 等，2018b） & $\xrightarrow{\;\;3\;\;}$ & $\hat{\tau}_{\mathrm{L}}$（Li 和 Ding，2020） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\compsub{Ding 6.4}{模拟}
+
+Angrist 等（2009）在加拿大一所大学开展了一项试验，评估提高大学新生学业成绩的不同策略。这里使用原始数据的一个子集，重点关注对照组以及获得学业支持服务和优良成绩经济激励的处理组。结局为第一学年结束时的 GPA。我用观测均值插补缺失结局，这种做法略显武断（见 Ding 习题 6.14）。两个协变量为性别和基线 GPA。
+\begin{RCode}[读入 star.dta 并插补缺失结局]
+angrist  = read.dta("star.dta")
+angrist2 = subset(angrist, control == 1||sfsp == 1)
+## imputing missing outcomes
+y = angrist2$GPA_year1
+meany    = mean(y, na.rm = TRUE)
+y = ifelse(is.na(y), meany, y)
+z = angrist2$sfsp
+x = angrist2[, c("female", "gpa0")]
+\end{RCode}
+
+以下代码给出未调整估计量与调整估计量的结果（译注：代码第 2 行的 \texttt{||} 只比较第一个元素，第一名学生属于对照组，于是 \texttt{subset} 保留了全部 1656 名学生，另外两个干预组的 500 人也被当作对照；下面的输出是在全部学生上算的。按正文本意应写单竖线 \texttt{|}，R 4.3 起原写法会报错，见本节的复现框）。
+\begin{RCode}[计算未调整（Neyman）与回归调整（Lin）估计量]
+> ## unadjusted estimator
+> fit_unadj = lm(y ~ z)
+> ace_unadj = coef(fit_unadj)[2]
+> se_unadj  = sqrt(hccm(fit_unadj, type = "hc2")[2, 2])
+>
+> ## regression adjustment
+> x         = scale(x)
+> fit_adj   = lm(y ~ z*x)
+> ace_adj   = coef(fit_adj)[2]
+> se_adj    = sqrt(hccm(fit_adj, type = "hc2")[2, 2])
+>
+> res = c(ace_unadj, ace_adj, se_unadj, se_adj)
+> dim(res) = c(2, 2)
+> t.stat   = res[, 1]/res[, 2]
+> p.value  = 2*pnorm(abs(t.stat), lower.tail = FALSE)
+> res      = cbind(res, t.stat, p.value)
+> rownames(res) = c("Neyman", "Lin")
+> colnames(res) = c("estimate", "s.e.", "t-stat", "p-value")
+> round(res, 3)
+\end{RCode}
+\begin{verbatim}
+       estimate  s.e. t-stat p-value
+Neyman    0.054 0.076  0.719   0.472
+Lin       0.075 0.072  1.036   0.300
+\end{verbatim}
+
+调整估计量的标准误更小，尽管它与未调整估计量一样给出了不显著的结果。
+
+\begin{rcheck}[R 复现：STAR 数据的 Neyman、ANCOVA 与 Lin 估计]
+\texttt{code/C03\_star.R} 从 Ding 在 Harvard Dataverse 公开的原始文件读入 \texttt{star.dta}（另需 \texttt{foreign}、\texttt{car} 包）。用全部学生计算时与原书输出逐位相同，说明原书确实用了全部数据；只取对照组与 sfsp 组（1156 人）时，Lin 估计为 0.068（标准误 0.074），结论同样是不显著。脚本还在数值上验证了命题 6.2 与式 (6.12)：交互回归中 $Z$ 的系数、两组分别回归的截距差、$\hat{\tau} - \hat{\gamma}^{\mathsf{T}} \hat{\tau}_X$ 三者相同。
+\begin{RCode}[code/C03\_star.R（运行结果）]
+全部学生 1656 人；对照组 1006 人，sfsp 组 150 人，另两组 500 人
+
+== 原书实际用到的数据（全部学生，另两组也算作对照）
+              estimate  s.e. t-stat p-value
+Neyman           0.054 0.076  0.719   0.472
+Fisher_ANCOVA    0.074 0.072  1.019   0.308
+Lin              0.075 0.072  1.036   0.300
+
+== 按正文本意：只取对照组与 sfsp 组
+              estimate  s.e. t-stat p-value
+Neyman           0.052 0.078  0.669   0.504
+Fisher_ANCOVA    0.067 0.074  0.910   0.363
+Lin              0.068 0.074  0.925   0.355
+
+== 命题 6.2 与式 (6.12) 的数值验证（对照组与 sfsp 组）
+交互回归中 z 的系数 0.068166；两组分别回归的截距差 0.068166；tauhat - gamma' tauX = 0.068166
+协变量不中心化时，交互回归中 z 的系数 1.886316（是 female = 0、gpa0 = 0 处的效应，不是平均效应）
+\end{RCode}
+\end{rcheck}
+
+我也用该数据集开展模拟研究，评估 Ding 表 6.2 中汇总的四种设计与分析策略。我分别在处理组和对照组中拟合结局关于协变量的二次函数，并用以插补所有缺失的潜在结局。为展示 ReM 和回归调整的改进效果，我还将误差项分别按 0.1 和 0.25 缩放以提高信噪比。基于插补得到的科学表，生成 2000 次处理分配，得到观测数据并计算各估计量。在模拟中，“真实”结局模型是非线性的，但估计时仍采用线性调整。借此，即使在线性模型误设时，也能评估各估计量的性质。
+
+Ding 图 6.2 展示了四种组合的小提琴图\footnote{小提琴图类似于箱线图，并在两侧各添加了一幅旋转后的核密度图。}，其中估计值已减去真实 $\tau$。如理论所预测，所有估计量都近似无偏，且 ReM 与回归调整均提高了效率。当噪声水平较小时，两者的效果更为明显。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding6-2.pdf} % book: Figure 6.2
+  \caption*{\textbf{Ding 图 6.2}\quad 2000 次蒙特卡罗重复的模拟结果，ReM 取 $a = 0.05$}
+\end{figure}
+
+\compsub{Ding 6.5}{结语}
+
+ReM 使用 Mahalanobis 距离作为平衡准则。我们也可以考虑更一般的再随机化，其平衡准则定义为 $\boldsymbol{Z}$ 和 $\boldsymbol{X}$ 的函数。例如，可以基于 $X_i = (x_{i1}, \ldots, x_{iK})^{\mathsf{T}}$ 全部坐标的边际检验构造如下准则：当且仅当
+\begin{equation}
+  \left| \frac{\hat{\tau}_{xk}}{\sqrt{\frac{n}{n_1 n_0} S_{xk}^2}} \right| \le a \qquad (k = 1, \ldots, K) \tag{Ding 6.13}
+\end{equation}
+时接受 $\boldsymbol{Z}$，其中 $a > 0$ 为预先设定的常数，$S_{xk}^2$ 为协变量 $x_{ik}$ 的有限总体方差。例如，$a$ 可取标准正态分布的某个上分位数。关于基于准则 (6.13) 及其他准则的再随机化理论，见 Zhao 和 Ding（2021b）。
+
+对于连续结局，Fisher 的 ANCOVA 多年来一直是标准方法。即使在线性模型误设时，Lin（2013）的改进方法也具有更好的理论性质。对于二分类结局，常见做法是将观测结局对截距、处理指示变量和协变量作 logistic 回归，并用处理项的系数估计因果效应。然而，Freedman（2008c）证明，这种 logistic 回归在潜在结局框架下并不具备良好性质。即使 logistic 模型设定正确，该系数估计的也是条件比值比的对数（见 Ding 附录 B 第 B.6 节），这未必是所关注的参数；当 logistic 模型不正确时，该系数就更难解释。由上述讨论可知，若所关注的参数是平均因果效应，在 CRE 中分析二分类结局数据时仍可使用 Lin（2013）的估计量。Guo 和 Basse（2023）推广了 Lin（2013）的理论，使其允许在潜在结局框架下利用广义线性模型构造平均因果效应的估计量。
+
+Lin（2013）理论的其他扩展关注高维协变量。Bloniarz 等（2016）关注协变量个数多于样本量的情形，建议在结局对截距、处理、协变量及其交互项的回归中，用最小绝对收缩和选择算子（lasso）拟合（Tibshirani，1996）替代 OLS 拟合。Lei 和 Ding（2021）关注不假定稀疏性、协变量个数发散的情形，并在一定正则条件下证明 Lin（2013）的估计量仍然相合且渐近正态。Wager 等（2016）提出使用机器学习方法分析高维试验数据。

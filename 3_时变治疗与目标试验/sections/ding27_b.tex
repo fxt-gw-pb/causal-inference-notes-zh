@@ -1,0 +1,193 @@
+% Ding 第 27 章（27.4–27.5 节）配套译读（切片 b）
+% 原书范围：PDF 第 400–403 页（印刷页 374–377 页，从 27.4 至 27.6 Homework problems 之前）
+
+\compsub{Ding 27.4}{线性模型下的中介公式}
+
+定理 27.1 给出了中介分析的非参数识别公式。借助该公式，我们可以推导出不同模型下的各类中介分析公式。下面介绍线性模型下著名的 Baron–Kenny 法。VanderWeele（2015）给出了许多常用模型下自然直接效应与自然间接效应的显式公式。其他模型的细节留到 27.6 节（译注：原书 27.6 节为本章习题，本讲义未收入；含交互项的模型见本章自测题）。
+
+\paragraph{27.4.1\quad Baron–Kenny 法}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (X) at (2cm, 2cm) {$X$};
+    \node (Z) at (0cm, 0cm) {$Z$};
+    \node (M) at (2cm, 0cm) {$M$};
+    \node (Y) at (4cm, 0cm) {$Y$};
+    \draw (X) -- (Z);
+    \draw (X) -- (M) node[midway, right, font=\footnotesize] {$\beta_2$};
+    \draw (X) -- (Y) node[midway, above right, font=\footnotesize] {$\theta_4$};
+    \draw (Z) -- (M) node[midway, above, font=\footnotesize] {$\beta_1$};
+    \draw (M) -- (Y) node[midway, above, font=\footnotesize] {$\theta_2$};
+    \draw (Z) to[bend right=40] node[midway, below, font=\footnotesize] (t1) {$\theta_1$} (Y);
+    \node (ind) at (6.6cm, 0cm) {间接效应：$\beta_1\theta_2$};
+    \node at (ind |- t1) {直接效应：$\theta_1$};
+  \end{causaldag} % book: Figure 27.3
+  \caption*{\textbf{Ding 图 27.3}\quad 线性模型下用于中介分析的 Baron–Kenny 法}
+\end{figure}
+
+Baron–Kenny 法假定，给定处理与协变量时，中介变量与结局服从如下线性模型。
+
+\paragraph{假定 27.6（Baron–Kenny 法的线性模型）}
+中介变量与结局均服从线性模型：
+\[
+  \left\{
+  \begin{aligned}
+    \E(M \mid Z, X) &= \beta_0 + \beta_1 Z + \beta_2^{\mathsf{T}} X, \\
+    \E(Y \mid Z, M, X) &= \theta_0 + \theta_1 Z + \theta_2 M + \theta_4^{\mathsf{T}} X.
+  \end{aligned}
+  \right.
+\]
+
+在这些线性模型下，自然直接效应与自然间接效应的公式简化为这些系数的函数。
+
+\paragraph{推论 27.3（中介分析的 Baron–Kenny 公式）}
+在假定 27.2–27.5 与假定 27.6 下，有
+\[
+  \mathrm{NDE} = \theta_1, \qquad \mathrm{NIE} = \theta_2 \beta_1.
+\]
+
+结合 Ding 图 27.3，推论 27.3 中的公式很直观。直接效应等于路径 $Z \to Y$ 上的系数，间接效应等于路径 $Z \to M \to Y$ 上系数的乘积。下面基于定理 27.1 给出证明。
+
+\paragraph{推论 27.3 的证明}
+条件 NDE 等于
+\[
+  \mathrm{NDE}(x) = \sum_{m} \theta_1 \Pr(M = m \mid Z = 0, X = x) = \theta_1,
+\]
+条件 NIE 等于
+\begin{align*}
+  \mathrm{NIE}(x)
+  &= \sum_{m} (\theta_0 + \theta_1 + \theta_2 m + \theta_4^{\mathsf{T}} x) \\
+  &\qquad \times \{\Pr(M = m \mid Z = 1, X = x) - \Pr(M = m \mid Z = 0, X = x)\} \\
+  &= \theta_2 \{\E(M \mid Z = 1, X = x) - \E(M \mid Z = 0, X = x)\} \\
+  &= \theta_2 \beta_1,
+\end{align*}
+两者均不依赖于 $x$。因此，它们也是无条件自然直接效应与自然间接效应的公式。证毕。
+
+\begin{supderiv}[补充推导：推论 27.3 证明中省略的两步]
+记 $\mu_{zm}(x) = \E(Y \mid Z = z, M = m, X = x)$。在假定 27.6 下，对每个 $m$ 都有 $\mu_{1m}(x) - \mu_{0m}(x) = \theta_1$，所以
+\begin{align*}
+\mathrm{NDE}(x) &= \sum_m \{\mu_{1m}(x) - \mu_{0m}(x)\} \Pr(M = m \mid Z = 0, X = x) \tag*{\small （定理 27.1）}\\
+&= \theta_1 \sum_m \Pr(M = m \mid Z = 0, X = x) = \theta_1. \tag*{\small （概率之和为 1）}
+\end{align*}
+自然间接效应里，把 $\mu_{1m}(x) = (\theta_0 + \theta_1 + \theta_4^{\mathsf{T}} x) + \theta_2 m$ 拆成不含 $m$ 与含 $m$ 的两部分：
+\begin{align*}
+\mathrm{NIE}(x) &= (\theta_0 + \theta_1 + \theta_4^{\mathsf{T}} x) \sum_m \{\Pr(M = m \mid Z = 1, X = x) - \Pr(M = m \mid Z = 0, X = x)\} \\
+&\qquad + \theta_2 \sum_m m \{\Pr(M = m \mid Z = 1, X = x) - \Pr(M = m \mid Z = 0, X = x)\} \\
+&= (\theta_0 + \theta_1 + \theta_4^{\mathsf{T}} x)(1 - 1) + \theta_2 \{\E(M \mid Z = 1, X = x) - \E(M \mid Z = 0, X = x)\} \\
+&= \theta_2 \{(\beta_0 + \beta_1 + \beta_2^{\mathsf{T}} x) - (\beta_0 + \beta_2^{\mathsf{T}} x)\} = \theta_2 \beta_1. \tag*{\small （中介变量的线性模型）}
+\end{align*}
+$M$ 为连续变量时，把求和换成积分，推导不变。结局模型的系数下标跳过了 $\theta_3$，原书习题 27.7 用它表示交互项 $ZM$ 的系数。推导中用到了“$\mu_{1m}(x) - \mu_{0m}(x)$ 不依赖于 $m$”，即结局模型没有 $Z$ 与 $M$ 的交互项；有交互项时两个公式都要改，见 27.4.2 节末的补充图。
+\end{supderiv}
+
+若求得这些系数的 OLS 估计量，则可用下式估计直接效应与间接效应：
+\[
+  \widehat{\mathrm{NDE}} = \hat{\theta}_1, \qquad \widehat{\mathrm{NIE}} = \hat{\theta}_2 \hat{\beta}_1.
+\]
+这种方法称为 Baron–Kenny 法（Judd 和 Kenny，1981；Baron 和 Kenny，1986），尽管此前已有若干先行研究（如 Hyman，1955；Alwin 和 Hauser，1975；Judd 和 Kenny，1981；Sobel，1982）。
+
+标准软件包会报告 $\widehat{\mathrm{NDE}}$ 的 OLS 标准误。Sobel（1982，1986）利用 delta 方法（delta method）求得了 $\widehat{\mathrm{NIE}}$ 的标准误。根据 Ding 附录 A 例 A.2 中的公式，$\hat{\theta}_2 \hat{\beta}_1$ 的渐近方差等于 $\mathrm{var}(\hat{\theta}_2)\beta_1^2 + \theta_2^2 \mathrm{var}(\hat{\beta}_1)$。因此，估计方差为
+\[
+  \widehat{\mathrm{var}}(\hat{\theta}_2)\hat{\beta}_1^2 + \hat{\theta}_2^2 \widehat{\mathrm{var}}(\hat{\beta}_1).
+\]
+在中介分析文献中，基于 $\hat{\theta}_2 \hat{\beta}_1$ 与上述估计方差对原假设 $\mathrm{NIE} = 0$ 所作的检验称为 \term{Sobel 检验}{Sobel's test}。
+
+\begin{supnote}[补充理解：Sobel 方差里为什么没有协方差项]
+按 delta 方法，$\hat{\theta}_2 \hat{\beta}_1$ 的渐近方差本应是 $\beta_1^2 \mathrm{var}(\hat{\theta}_2) + \theta_2^2 \mathrm{var}(\hat{\beta}_1) + 2 \theta_2 \beta_1 \mathrm{cov}(\hat{\theta}_2, \hat{\beta}_1)$。最后一项渐近为 0：$\hat{\beta}_1 - \beta_1$ 近似为中介模型残差 $\varepsilon_M$ 与 $(1, Z, X)$ 乘积的平均，$\hat{\theta}_2 - \theta_2$ 近似为结局模型残差 $\varepsilon_Y$ 与 $(1, Z, M, X)$ 乘积的平均；结局模型设定正确时 $\E(\varepsilon_Y \mid Z, M, X) = 0$，而 $\varepsilon_M$ 是 $(Z, M, X)$ 的函数，所以两者乘积的期望为 0。这一结论不要求方差齐性。下面代码中的 \texttt{hccm()} 默认给出 HC3 型异方差稳健协方差矩阵，因此表中的 $\mathrm{se}$ 是稳健标准误，不是 \texttt{lm()} 默认的标准误。
+\end{supnote}
+
+\paragraph{27.4.2\quad 一个示例}
+
+我们可以通过以下代码方便地实现 Baron–Kenny 法。
+
+\begin{RCode}[BKmediation：实现 Baron–Kenny 法]
+library("car")
+BKmediation = function(Z, M, Y, X)
+{
+  ## two regressions and coefficients
+  mediator.reg   = lm(M ~ Z + X)
+  mediator.Zcoef = mediator.reg$coef[2]
+  mediator.Zse   = sqrt(hccm(mediator.reg)[2, 2])
+  outcome.reg    = lm(Y ~ Z + M + X)
+  outcome.Zcoef  = outcome.reg$coef[2]
+  outcome.Zse    = sqrt(hccm(outcome.reg)[2, 2])
+  outcome.Mcoef  = outcome.reg$coef[3]
+  outcome.Mse    = sqrt(hccm(outcome.reg)[3, 3])
+
+  ## Baron-Kenny point estimates
+  NDE = outcome.Zcoef
+  NIE = outcome.Mcoef*mediator.Zcoef
+
+  ## Sobel's variance estimate based the delta method
+  NDE.se = outcome.Zse
+  NIE.se = sqrt(outcome.Mse^2*mediator.Zcoef^2 +
+                  outcome.Mcoef^2*mediator.Zse^2)
+
+  res = matrix(c(NDE, NIE,
+                 NDE.se, NIE.se,
+                 NDE/NDE.se, NIE/NIE.se),
+               2, 3)
+  rownames(res) = c("NDE", "NIE")
+  colnames(res) = c("est", "se", "t")
+
+  res
+}
+\end{RCode}
+
+回到例 27.3，得到直接效应与间接效应的如下估计值：
+
+\begin{RCode}[例 27.3 的 Baron–Kenny 中介分析]
+> jobsdata = read.csv("jobsdata.csv")
+> Z = jobsdata$treat
+> M = jobsdata$job_seek
+> Y = jobsdata$depress2
+> getX     = lm(treat ~ econ_hard + depress1 +
++                 sex + age + occp + marital +
++                 nonwhite + educ + income,
++               data = jobsdata)
+> X = model.matrix(getX)[, -1]
+> res = BKmediation(Z, M, Y, X)
+> round(res, 3)
+\end{RCode}
+\begin{verbatim}
+       est    se      t
+NDE -0.037 0.042 -0.885
+NIE -0.014 0.009 -1.528
+\end{verbatim}
+
+\begin{rcheck}[R 复现：例 27.3 的 Baron--Kenny 中介分析]
+原书读入 \texttt{jobsdata.csv}，即 R 包 \texttt{mediation} 自带的 \texttt{jobs} 数据（JOBS II 就业干预试验，899 人）。\texttt{code/C12\_bk\_jobs.R} 改为从该包读入，其余代码照原书，输出与原书逐位相同：
+\begin{RCode}[code/C12\_bk\_jobs.R（运行结果）]
+       est    se      t
+NDE -0.037 0.042 -0.885
+NIE -0.014 0.009 -1.528
+n = 899
+\end{RCode}
+\end{rcheck}
+
+直接效应与间接效应的估计值均为负，但均不显著。
+
+\begin{supfig}{结局模型有交互项时，Baron--Kenny 法估计的是什么}
+\begin{center}
+\includegraphics[width=0.82\linewidth]{figures/sup/C12-interaction.pdf}
+\end{center}
+模拟 100 万人：$X \sim N(0, 1)$，处理 $Z$ 依赖于 $X$，二分类中介变量 $M(z)$ 服从 logistic 模型（$\Pr\{M(0) = 1\} = 0.38$，$\Pr\{M(1) = 1\} = 0.66$），结局 $Y(z, m) = 1 + 0.5z + 1.0m + 0.8zm + 0.5X + \varepsilon$，即有交互项 $\theta_3 = 0.8$；假定 27.2--27.5 都成立。空心圆为由全部潜在结局算出的真值。Baron--Kenny 法用的两个线性模型不含交互项，它的 $\hat{\theta}_1 = 0.92$ 既不是自然直接效应（0.81），也不是任何一个 $m$ 下的受控直接效应（0.50 或 1.30），而是两者之间的某种加权平均；$\hat{\theta}_2 \hat{\beta}_1 = 0.38$ 低估了自然间接效应（0.50）。总效应的估计仍接近真值：按 Ding 习题 27.5，$\hat{\theta}_1 + \hat{\theta}_2 \hat{\beta}_1$ 恰好等于 $Y$ 对 $Z$、$X$ 回归时 $Z$ 的系数。按定理 27.1 用含交互项的结局模型与 logistic 中介模型计算，各效应都回到真值附近。（\texttt{code/C12\_interaction.R}，图由 \texttt{code/supfig\_C12.py} 绘制）
+\end{supfig}
+
+\begin{rcheck}[R 复现：有交互项时的三种直接效应]
+\begin{RCode}[code/C12\_interaction.R（运行结果）]
+模拟 1000000 人；Pr{M(0)=1} = 0.384，Pr{M(1)=1} = 0.660
+结局模型的交互项系数 theta3 = 0.791 
+ 效应  真值 BaronKenny 中介公式
+   TE 1.303      1.308    1.307
+  NDE 0.807      0.924    0.812
+  NIE 0.496      0.384    0.495
+ CDE0 0.500      0.924    0.508
+ CDE1 1.300      0.924    1.299
+\end{RCode}
+自然直接效应的真值 $0.807 = 0.5 + 0.8 \times \Pr\{M(0) = 1\}$，受控直接效应 $\mathrm{CDE}(m) = 0.5 + 0.8m$ 随 $m$ 变化（Ding 第 28 章）；自然间接效应 $0.496 = (1.0 + 0.8) \times (0.660 - 0.384)$。没有交互项时三者合一，Baron--Kenny 法的两个系数才分别等于自然直接效应与自然间接效应。
+\end{rcheck}
+
+\compsub{Ding 27.5}{敏感性分析}
+
+中介分析依赖强且不可检验的假定。其中一项关键假定是处理、中介变量与结局之间无未测量混杂。文献中出现了多种敏感性分析方法。特别地，Ding 和 VanderWeele（2016）提出了 Cornfield 型敏感性界（Cornfield-type sensitivity bounds）；Zhang 和 Ding（2022）基于线性结构方程模型提出了一种专门针对 Baron–Kenny 法的敏感性分析方法。这些内容超出本书范围。

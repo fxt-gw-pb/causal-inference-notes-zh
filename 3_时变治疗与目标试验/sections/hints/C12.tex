@@ -1,0 +1,6 @@
+\textbf{配套：Ding 第 27--28 章}\par
+1. 这是 Cochran 公式（Ding 习题 16.2）：把 $Y \sim Z + M + X$ 的拟合式中的 $M$ 换成它对 $(Z, X)$ 的 OLS 拟合值加残差；残差与 $(1, Z, X)$ 正交，所以 $Y$ 对 $(Z, X)$ 回归时 $Z$ 的系数为 $\hat{\theta}_1 + \hat{\theta}_2 \hat{\beta}_1$。
+
+2. 按定理 27.1 的写法逐项代入。$\mathrm{NDE}(x) = \sum_m (\theta_1 + \theta_3 m)\Pr(M = m \mid Z = 0, X = x) = \theta_1 + \theta_3(\beta_0 + \beta_2^{\mathsf{T}} x)$，对 $X$ 取平均得 $\mathrm{NDE} = \theta_1 + \theta_3(\beta_0 + \beta_2^{\mathsf{T}} \E X)$；$\mathrm{NIE} = (\theta_2 + \theta_3)\beta_1$；$\mathrm{CDE}(m) = \theta_1 + \theta_3 m$。补充图中 $\theta_1 = 0.5$、$\theta_3 = 0.8$、$\Pr\{M(0) = 1\} = 0.384$，故 $\mathrm{NDE} = 0.807$。
+
+3. 是 $\mathrm{CDE}(0)$：所有人的 $M$ 都被设为 0，不是“设为各人在 $Z = 0$ 时本来的吸烟状态”。它不需要跨世界独立性，只需要假定 28.1 那样的序贯可忽略性；若戒烟可以被确实执行，在同时随机化 $Z$ 与是否戒烟的 $2 \times 2$ 析因试验中，比较“$Z = 1$、戒烟”与“$Z = 0$、戒烟”两组即可估计它；现实中戒烟难以强制，这正是第 22 章所说的依从问题。

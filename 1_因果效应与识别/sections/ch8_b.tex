@@ -1,0 +1,367 @@
+\subsection{选择偏倚与删失}
+
+假设某研究者开展了一项边际随机试验，以估计摄入芥末对一年死亡风险（$Y = 1$）的平均因果效应。在 60 名研究参与者中，一半随机分配食用添加芥末的膳食（$A = 1$），直至随访结束或死亡（以先发生者为准）；另一半分配食用不含芥末的膳食（$A = 0$）。1 年后，两组各有 17 人死亡。也就是说，关联风险比 $\Pr[Y = 1 \mid A = 1] / \Pr[Y = 1 \mid A = 0]$ 为 1。由于实施了随机化，因果风险比 $\Pr[Y^{a=1} = 1] / \Pr[Y^{a=0} = 1]$ 预期也为 1。（如果忽略随机变异令你感到困扰，请设想这项研究纳入的是 6000 万名患者，而不是 60 名。）
+
+遗憾的是，研究者无法观测到两组各自发生的 17 例死亡，因为许多患者在研究结束前（即死亡或治疗分配后一年之前）失访，也就是发生了删失。在研究开始时患有心脏病的患者（$L = 1$）以及分配至添加芥末组的患者（$A = 1$）中，删失（$C = 1$）的比例更高。事实上，芥末组只有 9 人、另一组只有 22 人未失访。研究者在芥末组观测到 4 例死亡，在另一组观测到 11 例死亡。也就是说，在未删失者中，关联风险比 $\Pr[Y = 1 \mid A = 1, C = 0] / \Pr[Y = 1 \mid A = 0, C = 0]$ 为 $(4/9)/(11/22) = 0.89$。未删失者中的风险比 0.89 不同于整个总体中的因果风险比 1：对共同效应 $C$ 取条件导致了选择偏倚。
+
+图 8.3 中的因果图刻画了这项芥末随机试验中变量 $L$、$A$、$C$ 与 $Y$ 之间的关系。$U$ 表示动脉粥样硬化，这是一个未测量变量，同时影响心脏病 $L$ 与死亡 $Y$。图 8.3 表明 $A$ 与 $Y$ 没有共同原因，正如边际随机试验所预期，因此计算 $A$ 对 $Y$ 的因果效应时无需调整混杂。另一方面，图 8.3 表明 $C$ 与 $Y$ 存在共同原因 $U$。这条后门路径 $C \leftarrow L \leftarrow U \rightarrow Y$ 的存在意味着，如果研究者希望估计删失 $C$ 对 $Y$ 的因果效应（在图 8.3 中为零），就必须调整共同原因 $U$ 所致的混杂。根据后门准则，这一调整是可行的，因为可以用已测变量 $L$ 阻断后门路径 $C \leftarrow L \leftarrow U \rightarrow Y$。
+
+截至目前，我们所考虑的因果对比是“假如所有人都接受治疗时的风险”$\Pr[Y^{a=1} = 1]$ 与“假如所有人都保持未接受治疗时的风险”$\Pr[Y^{a=0} = 1]$ 之间的比较，这一因果对比完全不涉及 $C$。那么，我们为何要讨论 $C$ 的因果效应所受的混杂？实际上，在存在删失（或更一般地，存在选择）时，需要修改所关注的因果对比。由于假如所有人都保持未删失（$C = 0$），就不会存在选择偏倚，因此我们希望考虑一个能反映在无删失情况下本会发生什么的因果对比。
+
+设 $Y^{a=1,c=0}$ 为某个个体假如接受了治疗（$A = 1$）\emph{且}保持未删失（$C = 0$）时的反事实结局。类似地，设 $Y^{a=0,c=0}$ 为某个个体假如未接受治疗（$A = 0$）\emph{且}保持未删失（$C = 0$）时的反事实结局。此时，我们关注的因果对比变为“假如所有人都接受治疗且保持未删失时的风险”$\Pr[Y^{a=1,c=0} = 1]$ 与“假如所有人都保持未接受治疗且未删失时的风险”$\Pr[Y^{a=0,c=0} = 1]$。
+\mnote{如第 3 章所述，考虑反事实 $Y^{a,c=0}$ 意味着我们相信存在能够将 $C$ 的取值设为 0 的无直接效应干预。}
+\mnote{例如，我们可能希望计算因果风险比 $\E[Y^{a=1,c=0}] / \E[Y^{a=0,c=0}]$ 或因果风险差 $\E[Y^{a=1,c=0}] - \E[Y^{a=0,c=0}]$。}
+
+通常可以合理地假定删失对结局没有因果效应（一个例外是失访会妨碍患者获得额外治疗的情形）。由于删失 $C$ 对结局 $Y$ 没有效应，人们可能会认为因果效应的定义可以忽略删失，即省略上标 $c = 0$。然而，省略这一上标会掩盖一个事实：存在选择偏倚时，计算 $A$ 对 $Y$ 的因果效应必须把 $C$ 的混杂问题放在核心位置。事实上，以 $Y^{a,c=0}$ 来概念化所关注的因果对比时，我们可以把删失 $C$ 视作另一种治疗。也就是说，分析的目标是计算对 $A$ 和 $C$ 实施联合干预的因果效应。要消除治疗 $A$ 效应中的选择偏倚，就需要调整治疗 $C$ 效应中的混杂。
+\mnote{若因果图中没有从删失 $C$ 指向观测结局 $Y$ 的箭头，我们可以用反事实结局 $Y^{c=0}$ 替换 $Y$，并添加箭头 $Y^{c=0} \longrightarrow Y$ 和 $C \longrightarrow Y$。}
+
+既然删失 $C$ 现已视作一种治疗，那么我们就需要：（i）确保可交换性、正性与一致性这三条可识别性条件不仅对 $A$ 成立，对 $C$ 也同样成立；（ii）采用与估计删失 $C$ 的效应时完全相同的分析方法。在这些可识别性条件下，运用这些方法即可通过分析调整消除选择偏倚；若同时不存在测量误差与混杂，就能识别治疗 $A$ 对结局 $Y$ 的因果效应。下一节将说明具体做法。
+
+\subsection{如何调整选择偏倚}
+
+尽管选择偏倚有时可以通过合理的研究设计来避免（见细节要点 8.1），但它往往难以避免。例如，无论研究者多么谨慎，失访、自选择，以及更一般地会引发偏倚的缺失数据，仍可能发生。在这些情形下，需要在分析中显式校正选择偏倚。这种校正有时可以通过 IP 加权（或标准化）实现：其思路是给每位入选个体（$C = 0$）赋予权重 $W^C$，使其在分析中不仅代表自己，还代表与其相似（即具有相同 $L$ 和 $A$ 取值）但未入选的个体（$C = 1$）。IP 权重 $W^C$ 即为该个体入选概率 $\Pr[C = 0 \mid L, A]$ 的倒数。
+
+为说明如何应用 IP 加权调整选择偏倚，下面再次考虑上一节介绍的芥末随机试验。图 8.10 的树图展示了该试验的数据。在试验的 60 名个体中，随机化时有 40 人患有心脏病（$L = 1$），20 人没有心脏病（$L = 0$）。无论 $L$ 的状态如何，所有个体被分配至添加芥末组（$A = 1$）的概率均为 50\%。因此，$L = 0$ 组有 10 人、$L = 1$ 组有 20 人接受了治疗 $A = 1$。$L$ 对 $A$ 没有效应，这在图 8.3 的因果图中体现为缺少从 $L$ 指向 $A$ 的箭头。保持未删失的概率在树图的各个分支间有所不同。例如，无心脏病且分配至芥末组的个体（$L = 0, A = 1$）中有 50\% 保持未删失，而有心脏病且分配至无芥末组的个体（$L = 1, A = 0$）中有 60\% 保持未删失。$A$ 与 $L$ 对 $C$ 的这种效应在图 8.3 的因果图中体现为从 $A$ 和 $L$ 指向 $C$ 的箭头。最后，该树图展示了未删失与删失个体中各自会有多少人死亡（$Y = 1$）。当然，在现实中，研究者永远不会知道删失个体中发生了多少例死亡。正是缺乏这一信息，迫使研究者将分析限定在未删失者之中，从而为选择偏倚打开了大门。我们在这里列出删失者中的死亡人数，是为了说明正如图 8.3 所刻画的，治疗 $A$ 与 $Y$ 边际独立，而删失 $C$ 在 $L$ 的各层内与 $Y$ 独立。也可以核验，整个总体（研究者无法获取）中的风险比为 1，而未删失者（研究者可以获取）中的风险比为 0.89。
+\mnote{我们已介绍了用于调整混杂的 IP 权重 $W^A = 1/f(A \mid L)$ 与用于调整选择偏倚的 IP 权重 $W^C = 1/\Pr[C = 0 \mid A, L]$。当混杂与选择偏倚同时存在时，在满足第 12 章和第三部分所述的假定下，可以使用乘积权重 $W^A W^C$ 同时调整这两种偏倚。}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, line width=0.5pt]
+    % 左侧圆圈：L 分叉
+    \coordinate (L) at (0cm, 0cm);
+    \draw (L) circle[radius=1.20cm];
+    \coordinate (L0) at ($(L)+(38:1.20cm)$);
+    \coordinate (L1) at ($(L)+(-38:1.20cm)$);
+    \draw ($(L)+(180:1.20cm)$) -- (L0)
+      node[pos=0.48, above, sloped, inner sep=1pt] {$L=0\ (1/3)$}
+      node[pos=0.50, below, sloped, inner sep=1pt] {$20$};
+    \draw ($(L)+(180:1.20cm)$) -- (L1)
+      node[pos=0.58, above, sloped, inner sep=1pt] {$L=1\ (2/3)$}
+      node[pos=0.50, below, sloped, inner sep=1pt] {$40$};
+
+    % 中间 A 分支端点（无圆圈）
+    \coordinate (A00) at (4.6cm,  4.2cm);
+    \coordinate (A01) at (4.6cm,  1.4cm);
+    \coordinate (A10) at (4.6cm, -1.4cm);
+    \coordinate (A11) at (4.6cm, -4.2cm);
+
+    \draw (L0) -- (A00)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=0\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (L0) -- (A01)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=1\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (L1) -- (A10)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=0\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+    \draw (L1) -- (A11)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=1\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+
+    % 右侧 8 个圆圈：Y 分叉（半径 0.88cm，与图 2.2 一致）
+    \coordinate (C1) at (10.6cm,  6.72cm);
+    \coordinate (C2) at (10.6cm,  4.80cm);
+    \coordinate (C3) at (10.6cm,  2.88cm);
+    \coordinate (C4) at (10.6cm,  0.96cm);
+    \coordinate (C5) at (10.6cm, -0.96cm);
+    \coordinate (C6) at (10.6cm, -2.88cm);
+    \coordinate (C7) at (10.6cm, -4.80cm);
+    \coordinate (C8) at (10.6cm, -6.72cm);
+
+    % C 分支
+    \draw (A00) -- ($(C1)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (1)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (A00) -- ($(C2)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$0$};
+
+    \draw (A01) -- ($(C3)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$5$};
+    \draw (A01) -- ($(C4)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$5$};
+
+    \draw (A10) -- ($(C5)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (0.6)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$12$};
+    \draw (A10) -- ($(C6)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0.4)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$8$};
+
+    \draw (A11) -- ($(C7)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (0.2)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$4$};
+    \draw (A11) -- ($(C8)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0.8)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$16$};
+
+    % 各右侧圆圈内部及结局人数
+    \draw (C1) circle[radius=0.88cm];
+    \draw ($(C1)+(180:0.88cm)$) -- ($(C1)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.8)$};
+    \draw ($(C1)+(180:0.88cm)$) -- ($(C1)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.2)$};
+    \node[right=2.5pt] at ($(C1)+(20:0.88cm)$) {$8$};
+    \node[right=2.5pt] at ($(C1)+(-20:0.88cm)$) {$2$};
+
+    \draw (C2) circle[radius=0.88cm];
+    \draw ($(C2)+(180:0.88cm)$) -- ($(C2)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0$};
+    \draw ($(C2)+(180:0.88cm)$) -- ($(C2)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1$};
+    \node[right=2.5pt] at ($(C2)+(20:0.88cm)$) {$0$};
+    \node[right=2.5pt] at ($(C2)+(-20:0.88cm)$) {$0$};
+
+    \draw (C3) circle[radius=0.88cm];
+    \draw ($(C3)+(180:0.88cm)$) -- ($(C3)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.8)$};
+    \draw ($(C3)+(180:0.88cm)$) -- ($(C3)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.2)$};
+    \node[right=2.5pt] at ($(C3)+(20:0.88cm)$) {$4$};
+    \node[right=2.5pt] at ($(C3)+(-20:0.88cm)$) {$1$};
+
+    \draw (C4) circle[radius=0.88cm];
+    \draw ($(C4)+(180:0.88cm)$) -- ($(C4)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.8)$};
+    \draw ($(C4)+(180:0.88cm)$) -- ($(C4)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.2)$};
+    \node[right=2.5pt] at ($(C4)+(20:0.88cm)$) {$4$};
+    \node[right=2.5pt] at ($(C4)+(-20:0.88cm)$) {$1$};
+
+    \draw (C5) circle[radius=0.88cm];
+    \draw ($(C5)+(180:0.88cm)$) -- ($(C5)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C5)+(180:0.88cm)$) -- ($(C5)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C5)+(20:0.88cm)$) {$3$};
+    \node[right=2.5pt] at ($(C5)+(-20:0.88cm)$) {$9$};
+
+    \draw (C6) circle[radius=0.88cm];
+    \draw ($(C6)+(180:0.88cm)$) -- ($(C6)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C6)+(180:0.88cm)$) -- ($(C6)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C6)+(20:0.88cm)$) {$2$};
+    \node[right=2.5pt] at ($(C6)+(-20:0.88cm)$) {$6$};
+
+    \draw (C7) circle[radius=0.88cm];
+    \draw ($(C7)+(180:0.88cm)$) -- ($(C7)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C7)+(180:0.88cm)$) -- ($(C7)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C7)+(20:0.88cm)$) {$1$};
+    \node[right=2.5pt] at ($(C7)+(-20:0.88cm)$) {$3$};
+
+    \draw (C8) circle[radius=0.88cm];
+    \draw ($(C8)+(180:0.88cm)$) -- ($(C8)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C8)+(180:0.88cm)$) -- ($(C8)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C8)+(20:0.88cm)$) {$4$};
+    \node[right=2.5pt] at ($(C8)+(-20:0.88cm)$) {$12$};
+  \end{tikzpicture}
+  \caption{} % book: Figure 8.10
+\end{figure}
+% 概率树核对（图 8.10）：L=0(1/3)[20] -> A=0(0.5)[10] -> C=0(1)[10]: Y=0(0.8)[8], Y=1(0.2)[2]; C=1(0)[0]: Y=0[0], Y=1[0] | A=1(0.5)[10] -> C=0(0.5)[5]: Y=0(0.8)[4], Y=1(0.2)[1]; C=1(0.5)[5]: Y=0(0.8)[4], Y=1(0.2)[1]；L=1(2/3)[40] -> A=0(0.5)[20] -> C=0(0.6)[12]: Y=0(0.25)[3], Y=1(0.75)[9]; C=1(0.4)[8]: Y=0(0.25)[2], Y=1(0.75)[6] | A=1(0.5)[20] -> C=0(0.2)[4]: Y=0(0.25)[1], Y=1(0.75)[3]; C=1(0.8)[16]: Y=0(0.25)[4], Y=1(0.75)[12]
+
+下面说明使用 IP 加权调整选择偏倚的直观原理。观察图 8.10 树图的最下方：有 20 名患有心脏病（$L = 1$）的个体分配至添加芥末组（$A = 1$）。其中 4 人保持未删失，16 人失访。也就是说，该组保持未删失的条件概率为 $1/5$，即 $\Pr[C = 0 \mid L = 1, A = 1] = 4/20 = 0.2$。在 IP 加权分析中，这 16 名删失个体获得权重 0（即不对分析作贡献），而这 4 名未删失个体获得权重 5，等于其未删失概率（$1/5$）的倒数。IP 加权用这 4 名未删失个体每人 5 份副本替代了原来的 20 名个体。对树图的其余分支重复同样步骤（如图 8.11 所示），即可构造出一个与原研究总体规模相同、但无人失访的伪总体。（各分支的 IP 权重留给读者自行推导。）伪总体中的关联风险比为 1，与假如原总体中无人删失时会算得的风险比 $\Pr[Y^{a=1,c=0} = 1] / \Pr[Y^{a=0,c=0} = 1]$ 相同。
+
+\begin{rcheck}[R 复现：芥末试验的 IP 加权]
+\begin{RCode}[code/S08\_wasabi.R（节选）]
+d <- expand.grid(Y = 0:1, C = 0:1, A = 0:1, L = 0:1)
+d$n <- c(8,2, 0,0,  4,1, 4,1,  3,9, 2,6,  1,3, 4,12)    # 图 8.10
+pc  <- with(d, tapply(n * (C == 0), list(L, A), sum) /
+               tapply(n, list(L, A), sum))              # Pr[C=0|L,A]
+u   <- d[d$C == 0, ]
+u$ipw <- 1 / pc[cbind(u$L + 1, u$A + 1)]
+\end{RCode}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $L=0,A=0$ & $L=0,A=1$ & $L=1,A=0$ & $L=1,A=1$\\
+\midrule
+总人数 & 10 & 10 & 20 & 20\\
+未删失人数 & 10 & 5 & 12 & 4\\
+$\Pr[C=0\mid L,A]$ & 1 & 0.5 & 0.6 & 0.2\\
+权重 $W^{C}$ & 1 & 2 & 1.67 & 5\\
+未删失者中的死亡人数 & 2 & 1 & 9 & 3\\
+伪总体中的死亡人数 & 2 & 2 & 15 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+未加权的风险比为 $(4/9)/(11/22)=0.89$；加权后两组各有 30 人、17 人死亡，风险比为 1。这就是正文留给读者计算的权重。
+\end{rcheck}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, line width=0.5pt]
+    % 左侧圆圈：L 分叉
+    \coordinate (L) at (0cm, 0cm);
+    \draw (L) circle[radius=1.20cm];
+    \coordinate (L0) at ($(L)+(38:1.20cm)$);
+    \coordinate (L1) at ($(L)+(-38:1.20cm)$);
+    \draw ($(L)+(180:1.20cm)$) -- (L0)
+      node[pos=0.48, above, sloped, inner sep=1pt] {$L=0\ (1/3)$}
+      node[pos=0.50, below, sloped, inner sep=1pt] {$20$};
+    \draw ($(L)+(180:1.20cm)$) -- (L1)
+      node[pos=0.58, above, sloped, inner sep=1pt] {$L=1\ (2/3)$}
+      node[pos=0.50, below, sloped, inner sep=1pt] {$40$};
+
+    % 中间 A 分支端点（无圆圈）
+    \coordinate (A00) at (4.6cm,  4.2cm);
+    \coordinate (A01) at (4.6cm,  1.4cm);
+    \coordinate (A10) at (4.6cm, -1.4cm);
+    \coordinate (A11) at (4.6cm, -4.2cm);
+
+    \draw (L0) -- (A00)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=0\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (L0) -- (A01)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=1\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (L1) -- (A10)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=0\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+    \draw (L1) -- (A11)
+      node[midway, above, sloped, inner sep=1.2pt] {$A=1\ (0.5)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+
+    % 右侧 8 个圆圈：Y 分叉（半径 0.88cm，与图 2.2 一致）
+    \coordinate (C1) at (10.6cm,  6.72cm);
+    \coordinate (C2) at (10.6cm,  4.80cm);
+    \coordinate (C3) at (10.6cm,  2.88cm);
+    \coordinate (C4) at (10.6cm,  0.96cm);
+    \coordinate (C5) at (10.6cm, -0.96cm);
+    \coordinate (C6) at (10.6cm, -2.88cm);
+    \coordinate (C7) at (10.6cm, -4.80cm);
+    \coordinate (C8) at (10.6cm, -6.72cm);
+
+    % C 分支（加权后无人删失）
+    \draw (A00) -- ($(C1)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (1)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (A00) -- ($(C2)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$0$};
+
+    \draw (A01) -- ($(C3)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (1)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$10$};
+    \draw (A01) -- ($(C4)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$0$};
+
+    \draw (A10) -- ($(C5)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (1)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+    \draw (A10) -- ($(C6)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$0$};
+
+    \draw (A11) -- ($(C7)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=0\ (1)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$20$};
+    \draw (A11) -- ($(C8)+(180:0.88cm)$)
+      node[midway, above, sloped, inner sep=1.2pt] {$C=1\ (0)$}
+      node[midway, below, sloped, inner sep=1.2pt] {$0$};
+
+    % 各右侧圆圈内部及结局人数
+    \draw (C1) circle[radius=0.88cm];
+    \draw ($(C1)+(180:0.88cm)$) -- ($(C1)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.8)$};
+    \draw ($(C1)+(180:0.88cm)$) -- ($(C1)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.2)$};
+    \node[right=2.5pt] at ($(C1)+(20:0.88cm)$) {$8$};
+    \node[right=2.5pt] at ($(C1)+(-20:0.88cm)$) {$2$};
+
+    \draw (C2) circle[radius=0.88cm];
+    \draw ($(C2)+(180:0.88cm)$) -- ($(C2)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0$};
+    \draw ($(C2)+(180:0.88cm)$) -- ($(C2)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1$};
+    \node[right=2.5pt] at ($(C2)+(20:0.88cm)$) {$0$};
+    \node[right=2.5pt] at ($(C2)+(-20:0.88cm)$) {$0$};
+
+    \draw (C3) circle[radius=0.88cm];
+    \draw ($(C3)+(180:0.88cm)$) -- ($(C3)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.8)$};
+    \draw ($(C3)+(180:0.88cm)$) -- ($(C3)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.2)$};
+    \node[right=2.5pt] at ($(C3)+(20:0.88cm)$) {$8$};
+    \node[right=2.5pt] at ($(C3)+(-20:0.88cm)$) {$2$};
+
+    \draw (C4) circle[radius=0.88cm];
+    \draw ($(C4)+(180:0.88cm)$) -- ($(C4)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0$};
+    \draw ($(C4)+(180:0.88cm)$) -- ($(C4)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1$};
+    \node[right=2.5pt] at ($(C4)+(20:0.88cm)$) {$0$};
+    \node[right=2.5pt] at ($(C4)+(-20:0.88cm)$) {$0$};
+
+    \draw (C5) circle[radius=0.88cm];
+    \draw ($(C5)+(180:0.88cm)$) -- ($(C5)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C5)+(180:0.88cm)$) -- ($(C5)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C5)+(20:0.88cm)$) {$5$};
+    \node[right=2.5pt] at ($(C5)+(-20:0.88cm)$) {$15$};
+
+    \draw (C6) circle[radius=0.88cm];
+    \draw ($(C6)+(180:0.88cm)$) -- ($(C6)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0$};
+    \draw ($(C6)+(180:0.88cm)$) -- ($(C6)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1$};
+    \node[right=2.5pt] at ($(C6)+(20:0.88cm)$) {$0$};
+    \node[right=2.5pt] at ($(C6)+(-20:0.88cm)$) {$0$};
+
+    \draw (C7) circle[radius=0.88cm];
+    \draw ($(C7)+(180:0.88cm)$) -- ($(C7)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0\ (0.25)$};
+    \draw ($(C7)+(180:0.88cm)$) -- ($(C7)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1\ (0.75)$};
+    \node[right=2.5pt] at ($(C7)+(20:0.88cm)$) {$5$};
+    \node[right=2.5pt] at ($(C7)+(-20:0.88cm)$) {$15$};
+
+    \draw (C8) circle[radius=0.88cm];
+    \draw ($(C8)+(180:0.88cm)$) -- ($(C8)+(20:0.88cm)$) node[midway, above, sloped, inner sep=1pt] {$Y=0$};
+    \draw ($(C8)+(180:0.88cm)$) -- ($(C8)+(-20:0.88cm)$) node[midway, below, sloped, inner sep=1pt] {$Y=1$};
+    \node[right=2.5pt] at ($(C8)+(20:0.88cm)$) {$0$};
+    \node[right=2.5pt] at ($(C8)+(-20:0.88cm)$) {$0$};
+  \end{tikzpicture}
+  \caption{} % book: Figure 8.11
+\end{figure}
+% 概率树核对（图 8.11）：L=0(1/3)[20] -> A=0(0.5)[10] -> C=0(1)[10]: Y=0(0.8)[8], Y=1(0.2)[2]; C=1(0)[0]: Y=0[0], Y=1[0] | A=1(0.5)[10] -> C=0(1)[10]: Y=0(0.8)[8], Y=1(0.2)[2]; C=1(0)[0]: Y=0[0], Y=1[0]；L=1(2/3)[40] -> A=0(0.5)[20] -> C=0(1)[20]: Y=0(0.25)[5], Y=1(0.75)[15]; C=1(0)[0]: Y=0[0], Y=1[0] | A=1(0.5)[20] -> C=0(1)[20]: Y=0(0.25)[5], Y=1(0.75)[15]; C=1(0)[0]: Y=0[0], Y=1[0]
+
+若满足以下三条可识别性条件，则伪总体中的关联度量等于原总体中的效应度量。
+
+第一，未删失个体的平均结局必须等于具有相同 $A$ 和 $L$ 取值的删失个体中未观测到的平均结局。如果计算入选概率 $\Pr[C = 0 \mid L, A]$ 时，以治疗 $A$ 及所有同时独立预测选择与结局的额外因素为条件——即 $A$ 和 $L$ 中的变量足以阻断 $C$ 与 $Y$ 之间的全部后门路径——那么这一要求就能满足。遗憾的是，研究者永远无法确信这些额外因素均已查明并记录在 $L$ 中；因此，对如此调整选择偏倚所得结果作因果解释，依赖于这一不可检验的\emph{可交换性}假定。
+
+第二，IP 加权要求在给定 $A$ 和 $L$ 中变量的条件下，所有保持未删失的条件概率都必须大于 0。注意到这一\emph{正性}条件仅针对未删失概率（$C = 0$），而不针对删失概率（$C = 1$），因为我们并不打算推断假如研究对象发生删失时的情形，因而没有必要构造一个所有人都删失的伪总体。例如，图 8.10 的树图显示 $\Pr[C = 1 \mid L = 0, A = 0] = 0$，但这一零概率并不妨碍我们构造无人删失的伪总体。
+
+第三个条件是一致性，其中包括\emph{定义足够明确的干预}。IP 加权用于构造一个消除了删失 $C$、且治疗 $A$ 的效应与原总体相同的伪总体。因此，伪总体中的效应度量等于假如无人删失时的效应度量。当删失源于失访或无应答时，这一效应度量可能具有相对明确的定义；但当删失定义为发生\term{竞争事件}{competing event}时，则并非如此。例如，若一项研究的目标是估计某种治疗对阿尔茨海默病风险的效应，那么其他原因导致的死亡（癌症、心脏病等）就是竞争事件。将死亡定义为一种删失存在问题：我们可能并不希望基于一个消除了所有其他死因的伪总体来估计效应，因为即便在概念上，也不清楚何种干预能够产生这样的总体。此外，也不存在任何可行的干预，能够只消除某一种死因而不影响其他死因。
+\mnote{\emph{竞争事件}是指阻止所关注结局发生的事件。竞争事件的一个典型例子是死亡，因为个体一旦死亡，就不会再发生其他结局。}
+
+最后，有人可能会提出，在图 8.3 所描述的情形中，调整选择偏倚并不一定需要 IP 加权。相反，可以尝试通过分层（即在给定变量 $L$ 的条件下估计效应度量）而非 IP 加权来消除选择偏倚。分层可以在 $L$ 的各层内得到无偏的条件效应度量，因为对 $L$ 取条件足以阻断从 $C$ 到 $Y$ 的后门路径。也就是说，条件风险比
+\[
+  \Pr[Y = 1 \mid A = 1, C = 0, L = l] / \Pr[Y = 1 \mid A = 0, C = 0, L = l]
+\]
+可以解释为在 $L = l$ 的未删失个体中治疗的效应。出于同样的原因，在原假设下，如果数据可以用图 8.5 的因果结构表示，分层也是有效的（即能够提供无偏的条件效应度量）。然而，在图 8.4 和图 8.6 所刻画的结构下，分层并不有效。
+
+以图 8.4 为例。对 $L$ 取条件虽然阻断了从 $C$ 到 $Y$ 的后门路径，但同时也打开了从 $A$ 到 $Y$ 的路径 $A \rightarrow L \leftarrow U \rightarrow Y$，因为 $L$ 是该路径上的对撞节点。因此，即使 $A$ 对 $Y$ 的因果效应为零，给定 $L$ 的条件风险比一般也不等于 1。图 8.6 的情形与此类似。相比之下，IP 加权在图 8.3–8.6 中都能妥善调整选择偏倚，因为这种方法并非基于在协变量 $L$ 条件下估计效应度量，而是先依据个体的治疗和 $L$ 取值重新加权，再估计无条件效应度量。
+
+这是我们首次讨论这样一种情形：即使可交换性、正性与一致性三条条件都成立，也无法用分层有效计算治疗的因果效应。我们将在第三部分考察时变治疗的效应时，讨论其他具有类似结构的情形。
+
+\begin{supfig}{四种删失结构中的三种分析}
+\supgraphic[0.88]{S08-select.pdf}
+设 $A$ 对 $Y$ 没有效应，真实的风险比为 1，用假想的概率精确计算。分层一栏先求 $L$ 各层内未删失者的风险，再按 $L$ 在全体中的分布合并。
+\begin{itemize}
+  \item 只比较未删失者，四种结构都有偏倚。
+  \item 图 8.3 和图 8.5 中，$L$ 不是 $A$（或 $W$）的后代，分层可以消除偏倚。
+  \item 图 8.4 和图 8.6 中，$L$ 是对撞节点，分层打开了 $A\to L\leftarrow U\to Y$ 或 $A\leftarrow W\to L\leftarrow U\to Y$，偏倚反而更大。
+  \item IP 加权不对 $L$ 取条件，只用 $L$ 计算权重，四种结构都得到 1。
+\end{itemize}
+\end{supfig}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (A) at (0cm, 1.1cm) {$A$};
+    \node (E) at (0cm, 0cm) {$E$};
+    \node[cond] (Y) at (2.2cm, 1.1cm) {$Y$};
+    \draw (A) -- (Y);
+    \draw (E) -- (Y);
+  \end{causaldag}
+  \caption{} % book: Figure 8.12
+\end{figure}
+% 箭头：A->Y, E->Y（方框节点：Y）
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node[cond] (YO) at (1.6cm, 1.2cm) {$Y_O$};
+    \node (A) at (0cm, 0cm) {$A$};
+    \node[cond] (YA) at (1.6cm, 0cm) {$Y_A$};
+    \node[cond] (Y) at (3.2cm, 0cm) {$Y$};
+    \node (E) at (0cm, -1.2cm) {$E$};
+    \node[cond] (YE) at (1.6cm, -1.2cm) {$Y_E$};
+    \draw (YO) -- (Y);
+    \draw (A) -- (YA);
+    \draw (YA) -- (Y);
+    \draw (E) -- (YE);
+    \draw (YE) -- (Y);
+  \end{causaldag}
+  \caption{} % book: Figure 8.13
+\end{figure}
+% 箭头：A->Y_A, E->Y_E, Y_O->Y, Y_A->Y, Y_E->Y（方框节点：Y_O, Y_A, Y_E, Y）

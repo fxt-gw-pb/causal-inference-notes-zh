@@ -1,0 +1,36 @@
+\begin{rcheck}[R 复现：戒烟对体重的影响是否因人而异]
+对主线的 NHEFS 数据（1566 人）拟合因果森林（\texttt{code/M05\_nhefs.R}），协变量与主线第 12--15 章相同。
+\begin{RCode}[code/M05\_nhefs.R（节选）]
+library(grf)
+cf <- causal_forest(X, Y, W, num.trees = 10000)   # 自动估计 m(x)、e(x)
+average_treatment_effect(cf)                      # 3.49 (SE 0.47)
+phi <- get_scores(cf)                             # 每个人的正交信号
+tapply(phi, X[, "sex"], mean)                     # 分组平均效应
+test_calibration(cf)                              # 异质性的检验
+\end{RCode}
+\supgraphic[0.96]{M05-nhefs.pdf}
+左图为各亚组的平均效应，右图为每个人的 CATE 估计值。
+\begin{itemize}[leftmargin=*]
+  \item \textbf{估计值的分散不等于效应有异质性。}各人的估计值大多在 2--5 kg，但校准检验中异质性一项的系数为 0.42（标准误 0.58，单侧 $P=0.23$）。若森林找到的差别真实，该系数应接近 1。现有数据不足以说明效应因人而异。
+  \item \textbf{亚组的差别也不明确。}每日吸烟不超过 10 支者的效应为 1.9 kg，11--20 支者为 4.1 kg，差值为 2.2 kg（95\% CI：0.1，4.3）。这里比较了多个亚组，没有作多重性校正，不能据此下结论。
+  \item \textbf{与主线一致。}主线 15.1 节的模型含有戒烟与吸烟量的乘积项，效应在每日 5 支时为 2.8 kg，40 支时为 4.4 kg，方向相同，区间也有大部分重叠。
+\end{itemize}
+\end{rcheck}
+
+\begin{extbox}[延伸：阅读亚组分析和“个体化效应”论文时应核对的内容]
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{比较的是效应之差。}“一个亚组显著、另一个不显著”不能说明效应不同，应直接估计两个亚组的效应之差及其置信区间。
+  \item \textbf{尺度。}各亚组的基线风险不同且效应不为零时，风险差相同则风险比必然不同，反之亦然（主线第 4 章）。论文应写明在哪个尺度上讨论。
+  \item \textbf{亚组是否事先确定。}由数据找出的亚组应在另一份数据或留出的样本中评价，否则差别会被高估。
+  \item \textbf{整体检验。}使用因果森林时，应报告校准检验或类似的整体检验，再讨论哪些变量与异质性有关。变量重要性高只说明森林常用它切分。
+  \item \textbf{效应修饰不等于交互作用。}某变量能区分效应大小，不表示改变这个变量就会改变效应（主线第 5 章）。
+\end{enumerate}
+\end{extbox}
+
+\begin{selftest}
+\begin{enumerate}
+  \item 用同一份数据拟合随机森林，再用它的拟合值（不是折外预测值）构造正交信号。分组平均效应的置信区间会偏宽还是偏窄？为什么？
+  \item 某随机试验的处理概率为 0.1，真实的 CATE 处处为 0。为什么 T-学习器仍可能给出随 $x$ 起伏的估计？
+  \item 某研究用因果森林分析 800 名患者，各人的 CATE 估计值从 $-3$ 到 5 不等，作者据此认为“部分患者受害”。还需要哪些证据？
+\end{enumerate}
+\end{selftest}

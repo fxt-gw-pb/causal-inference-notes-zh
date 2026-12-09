@@ -1,0 +1,357 @@
+\subsection{通用去偏（或双重）机器学习}
+
+\subsubsection{核心要素}
+
+在一般框架下，我们考虑针对某个低维目标参数 $\theta_0$ 的 DML 估计与推断，它采用基于如下矩条件经验对应形式的矩估计量：
+\begin{equation}
+  \E[\psi(W; \theta_0, \eta_0)] = 0. \tag{CML 9.4.1}
+\end{equation}
+
+在式 (9.4.1) 中，$\psi$ 为\term{得分函数}{score function}，$W$ 表示数据向量，$\theta_0$ 表示所关注低维参数的真值，$\eta$ 表示多余参数，其真值为 $\eta_0$。
+
+\begin{algobox}{第一项核心要素}{}
+通用 DML 过程的第一项核心要素是选取满足以下两项性质的得分函数 $\psi(W; \theta, \eta)$：(i) 当 $\eta = \eta_0$ 时，
+\[
+  \mathsf{M}(\theta, \eta) = \E[\psi(W; \theta, \eta)]
+\]
+能够识别 $\theta_0$，即
+\[
+  \mathsf{M}(\theta, \eta_0) = 0 \quad \text{当且仅当} \quad \theta = \theta_0;
+\]
+且 (ii) 满足 Neyman 正交性条件：
+\begin{equation}
+  \left.\partial_\eta \mathsf{M}(\theta_0, \eta)\right|_{\eta=\eta_0} = 0. \tag{CML 9.4.2}
+\end{equation}
+\end{algobox}
+
+此处，式 (9.4.2) 保证用于识别和估计 $\theta_0$ 的矩条件 (9.4.1) 对多余函数 $\eta$ 在 $\eta_0$ 附近的微小扰动不敏感。
+
+\paragraph{注 9.4.1}
+正交性条件以 Neyman（1959）命名，因为他在含多余参数的参数模型中最早提出这一条件。
+
+采用 Neyman 正交得分能够消除以机器学习估计量 $\hat{\eta}_0$ 替代 $\eta_0$ 所产生的一阶偏倚。消除这一偏倚十分关键，因为在高维情形下，估计量 $\hat{\eta}_0$ 必须施加强正则化，因而在一般情况下是有偏的。Neyman 正交性正是这类估计量具备自适应性的原因——只要估计 $\hat{\eta}_0$ 中的误差足够轻微，这些估计量的近似分布就不会因 $\hat{\eta}_0$ 含有误差而改变。
+
+\paragraph{注 9.4.2（导数的定义）}
+导数 $\partial_\eta$ 表示路径（Gateaux）导数算子。形式上，它通过沿不同方向取通常导数来定义：给定任意“容许”方向 $\Delta = \eta - \eta_0$ 以及标量偏离量 $t$，有
+\[
+  \partial_\eta \mathsf{M}(\theta, \eta)[\Delta] := \left.\partial_t \mathsf{M}(\theta, \eta + t\Delta)\right|_{t=0}.
+\]
+记号
+\[
+  \partial_\eta \mathsf{M}(\theta_0, \eta_0) = 0
+\]
+表示对任意容许方向 $\Delta$ 均有 $\partial_\eta \mathsf{M}(\theta_0, \eta_0)[\Delta] = 0$。若对所有充分小的 $t$，$\eta_0 + t\Delta$ 均位于 $\eta$ 的参数空间内，则称方向 $\Delta$ 是容许的。
+
+\begin{algobox}{第二项核心要素}{}
+第二项核心要素是对多余参数采用高质量的机器学习估计量。在前述例子中，一项充分条件包含如下要求：
+\[
+  n^{1/4}\|\hat{\eta} - \eta_0\|_{L^2} \approx 0.
+\]
+\end{algobox}
+
+针对 $\eta_0$ 的不同结构化假定允许我们采用不同的机器学习工具来估计 $\eta_0$。例如：
+\begin{enumerate}[label=\textbf{\arabic*)}]
+  \item 若 $\eta_0$ 关于某一字典具有近似稀疏性，则宜采用 lasso、后 lasso（Post-Lasso）或其他基于稀疏性的方法；
+  \item 若 $\eta_0$ 可由树良好逼近，则宜采用回归树与随机森林；
+  \item 若 $\eta_0$ 可由稀疏深度神经网络良好逼近，则宜采用 $\ell_1$ 惩罚深度神经网络；
+  \item 若 $\eta_0$ 可由上述 1)--3) 中至少一种模型良好逼近，则宜对 1)--3) 中的估计方法采用集成或最优选择方法。
+\end{enumerate}
+
+上述大多数机器学习方法均有性能保证，使其能够满足充分速率条件 $n^{1/4}\|\hat{\eta} - \eta_0\|_{L^2} \approx 0$。不过，其中许多收敛保证依赖于特定的构造与调节参数选择，而这些做法未必与这些方法在实际中常见的应用方式相一致。因此，在理解机器学习估计量的行为方面仍有待进一步研究。最后，采用集成与最优选择方法可确保其性能保证不差于表现最优的单一方法。
+
+\begin{algobox}{第三项核心要素}{}
+第三项核心要素是采用样本拆分：在构造主参数 $\theta_0$ 的估计量时，用于估计多余函数的数据与对其求值所用的数据相互分离。样本拆分能够避免因过拟合产生的\emph{偏倚}。
+\end{algobox}
+
+使用 boosting、随机森林、深度神经网络、集成以及其他组合机器学习方法等高度复杂的拟合方法时，很容易出现过拟合。直观上，可以将过拟合理解为模型在捕捉信号之外，还捕捉了拟合所用观测特有的噪声。若使用估计目标参数的同一批数据来得到过拟合的多余参数估计，直观上就会使这些参数的估计误差与结局相关，从而引入某种偏倚。正如图 25.2 所示，这种偏倚可能非常大。为避免这一问题，我们在估计 $\theta_0$ 时专门采用经验矩的交叉拟合形式，具体步骤见下文的\textbf{通用 DML 算法}。
+
+\subsubsection{回归问题的 Neyman 正交得分}
+
+\paragraph{部分线性回归模型的得分}
+在 PLM 中，我们采用如下得分函数：
+\begin{equation}
+  \psi(W; \theta, \eta) := \{Y - \ell(X) - \theta(D - m(X))\}(D - m(X)), \tag{CML 9.4.3}
+\end{equation}
+其中 $W = (Y, D, X)$ 为可观测变量，$\eta = (\ell, m)$ 为多余参数，其真值为 $\eta_0 = (\ell_0, m_0)$。这里，$\ell$ 与 $m$ 是将 $X$ 的支集映射到 $\mathbb{R}$ 的平方可积函数，其真值由下式给出：
+\[
+  \ell_0(X) = \E[Y \mid X], \quad m_0(X) = \E[D \mid X].
+\]
+
+通过初等计算即可验证上述得分满足 Neyman 正交性，具体推导见附录 9.B。此外，PLM 得分函数 (9.4.3) 中的 $Y - \ell(X)$ 与 $D - m(X)$ 显然也是 CML 第 1 章所讨论的线性模型取残差做法的灵活对应形式。
+
+\paragraph{交互回归模型的得分}
+对于 IRM 模型中 ATE 参数的估计，我们采用如下得分：
+\begin{equation}
+  \begin{aligned}
+    \psi_1(W; \theta, \eta) &:= (g(1, X) - g(0, X)) \\
+    &\quad + H(D, X)(Y - g(D, X)) - \theta,
+  \end{aligned} \tag{CML 9.4.4}
+\end{equation}
+其中
+\begin{equation}
+  H(D, X) := \frac{D}{m(X)} - \frac{(1 - D)}{1 - m(X)}, \tag{CML 9.4.5}
+\end{equation}
+$W = (Y, D, X)$ 为可观测变量，$\eta := (g, m)$ 为多余参数，其真值为 $\eta_0 = (g_0, m_0)$。这里，$g$ 是将 $(D, X)$ 的支集映射到 $\mathbb{R}$ 的平方可积函数，$m$ 是将 $X$ 的支集映射到 $(\varepsilon, 1 - \varepsilon)$ 的函数（其中 $\varepsilon \in (0, 1/2)$）。$g$ 与 $m$ 的真值由下式给出：
+\begin{equation}
+  g_0(D, X) = \E[Y \mid D, X], \quad m_0(X) = \Pr[D = 1 \mid X]. \tag{CML 9.4.6}
+\end{equation}
+
+通过初等计算即可验证上述得分满足 Neyman 正交性，具体推导见附录 9.B。
+
+对于 GATE 的估计，我们采用得分
+\begin{equation}
+  \psi(W; \theta, \eta) := \frac{G}{p}\psi_1(W; \theta, \eta); \tag{CML 9.4.7}
+\end{equation}
+其中 $G$ 表示分组归属指示变量，多余参数 $\eta = (g, m, p)$ 的真值为 $\eta_0 = (g_0, m_0, p_0)$（$g_0$ 与 $m_0$ 由式 (9.4.6) 定义，$p_0 = \Pr(G = 1)$），$\psi_1$ 为式 (9.4.4) 所定义的 ATE 参数得分。
+
+对于 ATET 参数的估计，我们采用得分
+\begin{equation}
+  \psi(W; \theta, \eta) := H(D, X)\frac{m(X)}{p}(Y - g(0, X)) - \frac{D\theta}{p}, \tag{CML 9.4.8}
+\end{equation}
+其中 $H(D, X)$ 由式 (9.4.5) 给出，多余参数 $\eta = (g, m, p)$ 的真值为 $\eta_0 = (g_0, m_0, p_0)$（$g_0$ 与 $m_0$ 由式 (9.4.6) 定义，$p_0 = \Pr(D = 1)$）。注意到该得分不需要估计 $g_0(1, X)$。
+
+通过与附录 9.B 类似的计算，同样可以验证 GATE 与 ATET 的得分满足 Neyman 正交性。
+
+\subsubsection{DML 推断方法}
+
+假定我们拥有样本 $\{W_i\}_{i=1}^n$，将其建模为随机变量 $W$ 的独立同分布复制，其分布律由概率测度 $P$ 确定。
+
+\begin{algobox}{通用 DML 算法}{}
+\begin{enumerate}
+  \item \textbf{输入：}提供数据框 $\{W_i\}_{i=1}^n$、能够识别目标统计参数的 Neyman 正交得分／矩函数 $\psi(W, \theta, \eta)$，以及 $\eta$ 的一种或多种估计方法。
+  \item \textbf{按折训练机器学习预测模型：}对观测下标集 $\{1, \dots, n\}$ 作 $K$ 折随机划分 $(I_k)_{k=1}^K$，使各折样本量大致相等。对每个 $k \in \{1, \dots, K\}$，仅利用排除第 $k$ 折后的数据子集 $(W_i)_{i \notin I_k}$，构造高质量的机器学习估计量 $\hat{\eta}_{[k]}$。
+  \item \textbf{估计矩方程：}令 $k(i) = \{k : i \in I_k\}$，构造矩方程估计
+  \[
+    \hat{\mathsf{M}}(\theta, \hat{\eta}) = \frac{1}{n}\sum_{i=1}^n \psi(W_i; \theta, \hat{\eta}_{[k(i)]})
+  \]
+  \item \textbf{计算估计量：}取如下方程的解作为估计量 $\hat{\theta}$：
+  \begin{equation}
+    \hat{\mathsf{M}}(\hat{\theta}, \hat{\eta}) = 0. \tag{CML 9.4.9}
+  \end{equation}
+  \item \textbf{估计其方差：}按如下公式估计 $\hat{\theta}$ 的渐近方差：
+  \[
+    \begin{aligned}
+      \hat{\mathsf{V}} &= \frac{1}{n}\sum_{i=1}^n \bigl[\hat{\varphi}(W_i)\hat{\varphi}(W_i)'\bigr] \\
+      &\quad - \frac{1}{n}\sum_{i=1}^n \bigl[\hat{\varphi}(W_i)\bigr] \frac{1}{n}\sum_{i=1}^n \bigl[\hat{\varphi}(W_i)\bigr]',
+    \end{aligned}
+  \]
+  其中
+  \[
+    \hat{\varphi}(W_i) = -\hat{J}_0^{-1}\psi(W_i; \hat{\theta}, \hat{\eta}_{[k(i)]})
+  \]
+  且
+  \[
+    \hat{J}_0 := \partial_\theta \frac{1}{n}\sum_{i=1}^n \psi(W_i; \hat{\theta}, \hat{\eta}_{[k(i)]}).
+  \]
+  \item \textbf{置信区间：}对任意常数向量 $c$ 所定义的泛函 $c'\theta_0$，构造近似 $(1 - \alpha) \times 100\%$ 置信区间：
+  \[
+    \bigl[c'\hat{\theta} \pm z_{1-\alpha/2}\sqrt{c'\hat{\mathsf{V}}c/n}\bigr],
+  \]
+  其中 $z_{1-\alpha/2}$ 为 $N(0, 1)$ 分布的 $(1 - \alpha/2)$ 分位数。
+\end{enumerate}
+\end{algobox}
+
+\paragraph{注 9.4.3（线性得分情形）}
+我们多数例子中的得分函数关于 $\theta$ 是线性的，即得分可写作
+\[
+  \psi(W; \theta, \eta) = \psi^b(W; \eta) - \psi^a(W; \eta)\theta.
+\]
+在此情形下，估计量具有如下形式：
+\begin{equation}
+  \hat{\theta} = -\hat{J}_0^{-1}\frac{1}{n}\sum_{i=1}^n \psi^b(W_i; \hat{\eta}_{[k(i)]}), \tag{CML 9.4.10}
+\end{equation}
+其中 $\hat{J}_0 = -\frac{1}{n}\sum_{i=1}^n \psi^a(W_i; \hat{\eta}_{[k(i)]})$。
+
+\paragraph{注 9.4.4（样本拆分）}
+在第 2 步中，只要构造估计量时仅使用第 $k$ 折之外的数据 $(W_i)_{i \notin I_k}$，估计量 $\hat{\eta}_{[k]}$ 就可以是若干估计量的集成或聚合。
+
+\paragraph{注 9.4.5（折数的选择）}
+根据我们的经验，对于中等规模的数据集，取 $K = 4\text{--}5$ 在多种实证案例与模拟研究中表现良好。对于较小的数据集，较大的 $K$ 似乎表现更佳，我们通常建议小数据集取 $K \ge 10$。关于如何更深入地理解 $K$ 的影响以及为其选择提供更有原则性的指导，仍有待进一步研究。
+
+\subsubsection{一般 DML 估计量的性质}
+
+下面转向强识别假定下 DML 估计量的性质。
+
+\paragraph{定义 9.4.1（强识别）}
+满足 $\mathsf{M}(\theta, \eta_0) = 0$ 当且仅当 $\theta = \theta_0$，且
+\[
+  J_0 := \partial_\theta \E[\psi(W; \theta_0, \eta_0)]
+\]
+的奇异值具有严格大于零的下界。
+
+在 PLM 语境下，若 $\E[\tilde{D}^2]$ 具有严格大于零的下界，即剔除控制变量的影响后 $\tilde{D}$ 仍保留非平凡变异，则后一条件成立。在 IRM 语境下，若重叠性条件成立，则后一条件成立。
+
+\paragraph{定理 9.4.1（DML 的通用自适应推断）}
+假定多余参数的估计量如 Chernozhukov 等（2018）所规定的那样具有充分高的质量，并假定强识别成立。
+
+于是，多余参数的估计在一阶上不影响目标参数估计量的行为，即
+\[
+  \sqrt{n}(\hat{\theta} - \theta_0) \approx \sqrt{n}\mathbb{E}_n[\varphi_0(W)],
+\]
+其中
+\[
+  \varphi_0(W) = -J_0^{-1}\psi(W; \theta_0, \eta_0), \quad J_0 := \partial_\theta \E[\psi(W; \theta_0, \eta_0)],
+\]
+且对线性得分有 $J_0 = -\E[\psi^a(W; \eta_0)]$（见注 9.4.3）。
+
+因此，$\hat{\theta}$ 集中在 $\theta_0$ 的 $1/\sqrt{n}$ 邻域内，抽样误差 $\sqrt{n}(\hat{\theta} - \theta_0)$ 近似服从正态分布：
+\[
+  \sqrt{n}(\hat{\theta} - \theta_0) \overset{\mathrm{a}}{\sim} N(0, \mathsf{V}), \quad \mathsf{V} := \E[\varphi_0(W)\varphi_0(W)'].
+\]
+
+\paragraph{定理 9.4.2}
+在相同的正则条件下，区间 $\bigl[c'\hat{\theta} \pm z_{1-\alpha/2}\sqrt{c'\hat{\mathsf{V}}c/n}\bigr]$（其中 $z_{1-\alpha/2}$ 为 $N(0, 1)$ 分布的 $(1 - \alpha/2)$ 分位数）在约 $(1 - \alpha) \times 100\%$ 的数据实现值中包含 $c'\theta_0$：
+\[
+  \Pr\Bigl(c'\theta_0 \in \bigl[c'\hat{\theta} \pm z_{1-\alpha/2}\sqrt{c'\hat{\mathsf{V}}c/n}\bigr]\Bigr) \approx (1 - \alpha).
+\]
+
+\paragraph{为极小化偏倚上界选择 DML 的最优机器学习方法}
+在许多问题中，多余参数是形如
+\[
+  \eta_m = \E[V_m \mid X_m], \quad m \in \{1, \dots, M\}
+\]
+的回归函数，其中 $V_m$ 为响应变量，$X_m$ 为协变量向量。考虑一组以 $j \in \{1, \dots, J\}$ 编号的机器学习方法，将其应用于排除第 $k$ 折后的数据，得到估计 $\hat{\eta}_{mj[k]}$。于是有
+\[
+  \check{V}_{i,mj} = V_i - \hat{\eta}_{mj[k(i)]}(X_i), \quad i \in I_k.
+\]
+
+\begin{algobox}{为极小化偏倚选择 DML 的最优机器学习方法}{}
+\begin{itemize}
+  \item 对每种方法 $j$，计算交叉拟合 MSPE：
+  \[
+    \mathbb{E}_n[\check{V}_{mj}^2].
+  \]
+  \item 通过下式选择预测 $V_m$ 的最优机器学习方法：
+  \[
+    \hat{j}_m = \arg\min_j \mathbb{E}_n[\check{V}_{mj}^2].
+  \]
+  \item 在通用 DML 算法中采用方法 $\hat{j}_m$ 作为 $\eta_m$ 的学习器。
+\end{itemize}
+\end{algobox}
+
+\paragraph{推论 9.4.3}
+当 $J$ 较小时，定理 9.4.1 与定理 9.4.2 的结论仍然成立。
+
+具体所需条件可能取决于手头的问题；关于部分线性模型情形的讨论见注 9.2.3。
+
+\subsection{文献注记}
+
+关于详尽的文献综述以及各项定理所需的技术正则条件，可参见 Chernozhukov 等（2018）；该文还概述了在各类问题中构造 Neyman 正交得分的多种解析方法。
+
+Mackey 等（2018）进一步介绍了构造高阶正交得分的方法：
+\[
+  \partial_\eta \partial_\eta \E[\psi(\theta_0, \eta_0)] = 0.
+\]
+采用高阶正交得分可将对机器学习估计量质量的要求进一步放宽至如下形式：
+\[
+  n^{1/6}\|\hat{\eta} - \eta_0\|_{L^2} \approx 0,
+\]
+但需注意，对某些分布子集而言，这类高阶正交得分未必总是存在。
+
+由 Chernozhukov、Chetverikov、Demirer、Duflo、Hansen、Newey 和 Robins（2018）发展的 DML 方法本质上是一套实用的元方案，明确融合了参数与半参数计量经济学及统计学文献中的许多经典思想；例如见 Neyman（1959）；Bickel、Klaassen、Ritov 和 Wellner（1993）；Newey（1994）；Robinson（1988）；以及 Robins 和 Rotnitzky（1995）。其初衷是将经典半参数学习文献的思想与现代机器学习文献的预测方法相结合，提供可直接投入实用、并能对预测效应和因果效应作严格统计推断的方法。从本质上看，该方法可视为 Neyman 所提出“一步”去偏校正的现代化版本；相关综述可参见 Chernozhukov 等（2015）。
+
+剔除协变量影响方法在经典计量经济学中已有悠久的应用历史。Robinson（1988）最早在核回归语境下采用了这一方法。Chernozhukov 等（2018）将其推广至采用机器学习估计量来剔除协变量影响的现代情形，而交叉拟合正是实现这一推广的关键。
+
+对于 ATE、GATE 和 ATET 参数，DML（或“双重稳健”机器学习）退化为结合交叉拟合与机器学习估计的“双重稳健得分”。使用双重稳健得分（亦称增广逆概率加权得分）的思想归功于 Robins 和 Rotnitzky（1995），同时也是 Newey（1994）奠基性分析的一个特例。
+
+目标极大似然估计（TMLE）是构造正交估计量的另一种通用方法，见 van der Laan 和 Rose（2011）。该方法利用针对目标参数的最不利参数子模型作为似然函数，对目标参数实施极大似然估计。与 DML 类似，TMLE 在配合一般机器学习估计量使用时也须结合交叉拟合，以避免过拟合。在模型设定正确时，DML 与交叉拟合 TMLE 通常会给出一阶等价的结果；不过，使用 TMLE 可以改善有限样本性质。
+
+在 ATE 语境下，TMLE 可以视为对非线性回归函数施加一次校准校正。将 $\check{Y}_i = Y_i - \hat{g}(D_i, X_i)$ 对 $\hat{H}_i$ 回归，得
+\[
+  \hat{b} = \mathbb{E}_n[\check{Y}\hat{H}]/\mathbb{E}_n[\hat{H}^2].
+\]
+随后将回归函数估计校正为 $\bar{g}(D_i, X_i) = \hat{g}(D_i, X_i) + \hat{b}\hat{H}_i$。这一校正最早由 Scharfstein、Rotnitzky 和 Robins（1999）提出。其基本思想是：我们知道 $Y_i - g(D_i, X_i)$ 应当与 $H_i$ 正交；因此，若所得回归函数估计不具备这一性质，便可对该回归函数作再校准，使该性质成立。
+
+关于在实证研究中使用 DML 以及 DML 相关超参数调节的实用指南，可参阅 Bach 等（2024）。
+
+\subsection*{附录 9.A\quad 代理处理下的偏倚界}
+
+此处说明在存在处理测量误差的部分线性结构方程模型中的测量误差偏倚：
+\[
+  \begin{aligned}
+    Y &:= \alpha G + g_Y(X) + \epsilon_Y; \\
+    D &:= G + g_D(X) + \epsilon_D; \\
+    G &:= g_G(X) + \epsilon_G; \\
+    X &:= \epsilon_X;
+  \end{aligned}
+\]
+其中各 $\epsilon$ 相互独立且已中心化。第二个方程表明，$D$ 按部分线性结构作为实际处理 $G$ 的代理生成。写成剔除协变量影响后的形式：
+\[
+  \begin{aligned}
+    \tilde{Y} &:= \alpha\epsilon_G + \epsilon_Y; \\
+    \tilde{D} &:= \epsilon_G + \epsilon_D; \\
+    \tilde{G} &:= \epsilon_G.
+  \end{aligned}
+\]
+
+将 $\tilde{Y}$ 投影到 $\tilde{D}$ 上可还原投影系数：
+\[
+  \beta = \E[\tilde{Y}\tilde{D}]/\E[\tilde{D}^2] = \alpha\E[\epsilon_G^2]/(\E[\epsilon_G^2] + \E[\epsilon_D^2]).
+\]
+
+因此，可以估计的量 $\beta$ 相对于目标参数 $\alpha$ 存在衰减偏倚：
+\[
+  |\beta| < |\alpha|.
+\]
+
+当代理误差 $\E[\epsilon_D^2]$ 变小时，$\beta$ 与 $\alpha$ 之间的差异随之缩小。具体而言，若 $\E[\epsilon_D^2] \to 0$，则 $\beta \to \alpha$。
+
+若我们通过某种方式已知
+\[
+  R^2_{\tilde{D}\sim\tilde{G}} := \E[\epsilon_G^2]/(\E[\epsilon_G^2] + \E[\epsilon_D^2]) \ge \underline{r}
+\]
+——即已知真实处理 $G$ 至少解释了代理处理 $D$ 方差中的比例 $\underline{r}$——那么便可由 $\beta$ 构造 $\alpha$ 的上下界。例如，当 $\beta > 0$ 时，有
+\[
+  \beta \le \alpha = \beta/R^2_{\tilde{D}\sim\tilde{G}} \le (1/\underline{r})\beta.
+\]
+
+%%box:atten
+\begin{supnote}[补充理解：处理的测量误差与衰减]
+附录 9.A 的结论与流行病学中的回归稀释偏倚相同：暴露有独立的随机测量误差时，回归系数向零偏移，偏移的倍数是真实暴露的方差占测量值方差的比例。这里的方差都是剔除 $X$ 之后的方差，所以调整的协变量越多，真实暴露剩余的变异越小，衰减可能越严重。测量误差的结构见主线第 9 章。
+\end{supnote}
+%%endbox
+
+\subsection*{附录 9.B\quad Neyman 正交性计算示例}
+
+\paragraph{部分线性模型中的得分}
+考虑式 (9.4.3) 给出的 PLM 得分。由 $\beta_0$ 与 $\eta_0$ 的定义，有
+\[
+  \E[\psi(W; \beta_0, \eta_0)] = 0.
+\]
+设 $U = (Y - \ell_0(X)) - (D - m_0(X))\beta_0$。于是，对任意平方可积的 $\eta = (m, \ell)$，沿方向
+\[
+  \Delta = \eta - \eta_0 = (m - m_0, \ell - \ell_0)
+\]
+的 Gateaux 导数为
+\[
+  \begin{aligned}
+    &\partial_\eta \E[\psi(W; \beta_0, \eta_0)][\Delta] \\
+    &\quad = -\E\bigl[U(m(X) - m_0(X))\bigr] \\
+    &\quad\quad - \E\Bigl[\bigl(-(m(X) - m_0(X))\beta_0 + (\ell(X) - \ell_0(X))\bigr)(D - m_0(X))\Bigr] \\
+    &\quad = 0,
+  \end{aligned}
+\]
+由于 $\E[D - m_0(X) \mid X] = 0$ 且 $\E[U \mid D, X] = 0$，由迭代期望定律即得上式为零。
+
+\paragraph{IRM 中的得分}
+考虑式 (9.4.4) 给出的 IRM 中 ATE 的得分。由 $\theta_0$ 与 $\eta_0$ 的定义，有
+\[
+  \E[\psi(W; \theta_0, \eta_0)] = 0.
+\]
+此外，对任意满足 $1/m + 1/(1 - m)$ 一致有界的平方可积函数 $\eta = (g, m)$，沿方向
+\[
+  \Delta = \eta - \eta_0 = (g - g_0, m - m_0)
+\]
+的 Gateaux 导数为
+\[
+  \begin{aligned}
+    &\partial_\eta \E[\psi(W; \theta_0, \eta_0)][\Delta] \\
+    &\quad = \E\bigl[g(1, X) - g_0(1, X)\bigr] \\
+    &\quad\quad - \E\bigl[g(0, X) - g_0(0, X)\bigr] \\
+    &\quad\quad - \E\biggl[\frac{D(g(1, X) - g_0(1, X))}{m_0(X)}\biggr] \\
+    &\quad\quad + \E\biggl[\frac{(1 - D)(g(0, X) - g_0(0, X))}{1 - m_0(X)}\biggr] \\
+    &\quad\quad - \E\biggl[\frac{D(Y - g_0(1, X))(m(X) - m_0(X))}{m_0^2(X)}\biggr] \\
+    &\quad\quad - \E\biggl[\frac{(1 - D)(Y - g_0(0, X))(m(X) - m_0(X))}{(1 - m_0(X))^2}\biggr],
+  \end{aligned}
+\]
+由于 $\E[D \mid X] = m_0(X)$、$\E[1 - D \mid X] = 1 - m_0(X)$、$\E[D(Y - g_0(1, X)) \mid X] = 0$ 且 $\E[(1 - D)(Y - g_0(0, X)) \mid X] = 0$，由迭代期望定律可知上式为 $0$。

@@ -1,0 +1,12 @@
+% S21b 差异说明（位置 & 原书 & 本讲义 & 说明）
+细节要点 21.3（原书第 293 页） & the mean of $H_0(\psi)$ in Table 21.2；the mean of $H_0(\psi)$ was equal to the mean of $Y$；structural equation model & $H_1(\psi)$（两处）；结构嵌套模型 & 表 21.2 列的是 $H_1(\psi)$\\
+技术要点 21.7（原书第 294 页） & where $a_0 = \E[Y^{\bar{0}_K}]$ & $\alpha_0$ & 与上式的常数项一致\\
+21.4 节（原书第 294 页） & effects of the treatments from time $j$ through $K$ & 从时点 $k$ 到 $K$ & 对应 $H_k$\\
+21.4 节（原书第 295--296 页） & $\{A_i - \operatorname{expit}(\cdot)\}$（两个估计方程）；(iii) $\alpha_0 + \alpha_0 W_k$ & $A_{i,k}$；$\alpha_0 + \alpha_2 W_k$ & 下标与系数笔误\\
+技术要点 21.8（原书第 296 页） & $\sum A_{i,k} X_{i,k} Q_{i,k} S_{i,k}^T$（两处），$S_{i,k} = \sum_{i=1, j=k}^{i=N, j=K} R_{i,j}$；estimator of $\psi$ & 去掉 $A_{i,k}$，$S_{i,k} = \sum_{j=k}^{K} A_{i,j} R_{i,j}$；$\beta$ & 由估计方程直接解出，见补充推导与 R 复现\\
+技术要点 21.9（原书第 297 页） & $a_{v,j} = g_j(\bar{l}_{v,j-1})$ & $g_j(\bar{l}_{v,j})$ & 与步骤 3(b) 及动态策略的定义一致\\
+技术要点 21.10（原书第 299 页） & IP 加权法所拟合的危险率 $\Pr[D_{k+1} = 1 \mid \bar{A}_k = \bar{a}_k, \bar{L}_k = \bar{l}_k, D_k = C_{k+1} = 0]$；$W_k^{\bar{C}}$ 连乘到 $m = k$ & 去掉 $\bar{L}_k = \bar{l}_k$；连乘到 $k + 1$ & 加权模型是边际结构模型，不以时变 $L$ 为条件；时点 $k$ 的记录以 $C_{k+1} = 0$ 为条件，见补充框\\
+21.5 节边注（原书第 298 页） & $\Pr(C_k = 0 \mid \bar{A}_{k-1}, C_{k-1} = 0, \bar{L}_k)$ & $\bar{L}_{k-1}$ & 与正文的分母一致，$C_k$ 先于 $L_k$\\
+21.5 节（原书第 299 页） & Regardless of the type of IP weights used, \dots\ no arrows from $L_k$ and $A_k$ into future $C_m$ & 两种权重都去掉 $L_k \to C_m$；只有非稳定化权重也去掉 $A_k \to C_m$ & 稳定化权重的分子含 $\bar{A}_{k-1}$，与 12.6 节一致，见补充框与 R 复现\\
+技术要点 21.12（原书第 302 页） & $C^a = (M^{a'}, A)$；the non-collider $M^{a'}$ & $M^a$（两处） & SWIG $G^a$ 中的节点是 $M^a$\\
+技术要点 21.13（原书第 303 页） & Zahn et al. (2022) & Shahn 等（2022） & 与下一段一致\\

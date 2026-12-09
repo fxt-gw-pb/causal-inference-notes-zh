@@ -1,0 +1,44 @@
+\begin{rcheck}[R 复现：按式 (3.16)–(3.18) 计算 AIPW 估计值和置信区间]
+以下函数只需要折外预测值 $\hat\mu_{(1)}$、$\hat\mu_{(0)}$、$\hat e$，与所用的学习器无关（模拟见 \texttt{code/M03\_sim.R}）。
+\begin{RCode}[AIPW 的估计与区间]
+aipw <- function(y, w, mu1, mu0, e, level = .95) {
+  # G 即式 (3.17) 的 Gamma
+  G <- mu1 - mu0 + w * (y - mu1) / e - (1 - w) * (y - mu0) / (1 - e)
+  est <- mean(G); se <- sd(G) / sqrt(length(y))
+  z <- qnorm(1 - (1 - level) / 2)
+  c(est = est, se = se, lower = est - z * se, upper = est + z * se)
+}
+\end{RCode}
+模拟数据中 ATE 的真值为 1.5，$n=1000$，重复 2000 次，结果如下。
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+估计量 & 偏倚 & $\sqrt n\times$ 标准差 & 95\% CI 覆盖率 \\
+\midrule
+AIPW，真实倾向评分，随机森林 & 0.000 & 2.17 & 95.1\% \\
+AIPW，真实倾向评分，$k$ 近邻 & $-0.001$ & 2.27 & 95.1\% \\
+AIPW，倾向评分和结局模型都用随机森林 & $-0.002$ & 2.49 & 96.0\% \\
+回归估计量，随机森林 & 0.010 & 2.14 & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+三种 AIPW 的置信区间都达到名义覆盖率。回归估计量在这里的标准差也很小，但没有现成的标准误公式，偏倚也没有第二个模型加以校正。
+\end{rcheck}
+
+\begin{extbox}[延伸：在随机试验中使用 AIPW]
+随机试验的倾向评分由设计决定，例如 1:1 随机化时 $e(x)=0.5$。推论 3.3 用在这里有三点含义。
+\begin{enumerate}[leftmargin=*]
+  \item 用基线协变量建立结局模型，再以 AIPW 合并，所得估计量严格无偏，结局模型不准确也不会带来偏倚。
+  \item 结局模型越能解释结局的变异，标准误越小，相当于增加了样本量。
+  \item 为了避免事后选择协变量和模型，应在方案或统计分析计划中预先写明所用的协变量、学习器和折数。
+\end{enumerate}
+美国食品药品监督管理局 2023 年发布的随机试验协变量调整指南讨论了线性和非线性模型的调整，也把预先规定列为专门的议题；具体方法能否用于注册试验，应以指南原文为准。
+\end{extbox}
+
+\begin{selftest}
+\begin{enumerate}
+  \item 某观察性研究中，结局模型的均方根误差按 $n^{-0.2}$ 下降，倾向评分模型按 $n^{-0.35}$ 下降。AIPW 是否满足定理 3.2 的速度条件？单独使用回归估计量或 IPW 估计量时呢？
+  \item 在误差分解的三项中，哪几项的论证用到了交叉拟合？如果不作交叉拟合，为什么第一项不再是均值为零的独立项之和？
+  \item 两项研究的样本量和结局方差相同，研究甲的倾向评分都在 0.4–0.6，研究乙有许多个体的倾向评分低于 0.05。由 $V^*$ 的表达式，哪项研究的 ATE 估计更精确？
+\end{enumerate}
+\end{selftest}

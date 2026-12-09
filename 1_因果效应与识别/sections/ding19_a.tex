@@ -1,0 +1,211 @@
+% Ding 第 19 章（19.1–19.3 节）配套译读
+% 原书范围：PDF 第 283–289 页（印刷页 257–263 页，至 19.4 Homework Problems 之前）
+\compstart{Ding 第 19 章}{未测量混杂下匹配观察性研究的 Rosenbaum 式 P 值}{Rosenbaum-Style p-Values for Matched Observational Studies with Unmeasured Confounding}
+
+Rosenbaum（1987b）针对匹配观察性研究提出了一种敏感性分析技术。尽管该方法适用于一般的匹配研究（Rosenbaum，2002b），但其理论在一对一匹配下最为简洁优美。与 Ding 第 17 章和第 18 章不同，Rosenbaum 型敏感性分析最适用于在匹配观察性研究中检验无个体处理效应的精确原假设。
+
+\compsub{Ding 19.1}{匹配数据敏感性分析的模型}
+
+考虑一项匹配观察性研究，用 $(i, j)$ 标记第 $i$ 对中的第 $j$ 个个体（$i = 1, \ldots, n; j = 1, 2$）。在精确匹配对中，个体 $(i, 1)$ 与个体 $(i, 2)$ 具有相同的协变量 $X_i$。假定采用独立同分布（IID）抽样，将 Ding 定义 11.1 推广，定义倾向评分为
+\[
+  e_{ij} = \Pr\{Z_{ij} = 1 \mid X_i, Y_{ij}(1), Y_{ij}(0)\}.
+\]
+（译注：与 Ding 定义 11.1 的倾向评分不同，这里还对潜在结局取条件；无混杂性成立时 $e_{ij}$ 只依赖 $X_i$，未测量混杂就体现为 $e_{ij}$ 还依赖潜在结局。）
+
+记 $\mathbb{S}_i = \{Y_{i1}(1), Y_{i1}(0), Y_{i2}(1), Y_{i2}(0)\}$ 为第 $i$ 对内全部潜在结局的集合。在事件 $Z_{i1} + Z_{i2} = 1$ 的条件下，有
+\begin{align*}
+  \pi_{i1}
+  &= \Pr\{Z_{i1} = 1 \mid X_i, \mathbb{S}_i, Z_{i1} + Z_{i2} = 1\} \\
+  &= \frac{\Pr\{Z_{i1} = 1, Z_{i2} = 0 \mid X_i, \mathbb{S}_i\}}{\Pr\{Z_{i1} + Z_{i2} = 1 \mid X_i, \mathbb{S}_i\}} \\
+  &= \frac{\Pr\{Z_{i1} = 1, Z_{i2} = 0 \mid X_i, \mathbb{S}_i\}}{\Pr\{Z_{i1} = 1, Z_{i2} = 0 \mid X_i, \mathbb{S}_i\} + \Pr\{Z_{i1} = 0, Z_{i2} = 1 \mid X_i, \mathbb{S}_i\}} \\
+  &= \frac{e_{i1}(1 - e_{i2})}{e_{i1}(1 - e_{i2}) + (1 - e_{i1})e_{i2}}.
+\end{align*}
+
+定义 $o_{ij} = e_{ij} / (1 - e_{ij})$ 为个体 $(i, j)$ 接受处理的比值，则有
+\[
+  \pi_{i1} = \frac{o_{i1}}{o_{i1} + o_{i2}}.
+\]
+
+在可忽略性下，$e_{ij}$ 仅为 $X_i$ 的函数，因此 $e_{i1} = e_{i2}$ 且 $\pi_{i1} = 1/2$。由此，给定协变量与潜在结局时的处理分配机制等价于处理与对照概率相等的配对随机试验（MPE）。这正是我们在 Ding 15.1 节讨论的分析匹配观察性研究的策略。
+
+一般而言，$e_{ij}$ 还是未观测潜在结局的函数，其取值可在 0 到 1 之间。Rosenbaum（1987b）的敏感性分析模型对比值比 $o_{i1} / o_{i2}$ 施加了界限。
+
+\paragraph{假定 19.1（Rosenbaum 敏感性分析模型）}
+对某个预先指定的 $\Gamma \geq 1$，比值比满足如下界限：
+\[
+  o_{i1} / o_{i2} \leq \Gamma, \quad o_{i2} / o_{i1} \leq \Gamma \quad (i = 1, \ldots, n).
+\]
+等价地，对某个预先指定的 $\Gamma \geq 1$，有
+\[
+  \frac{1}{1 + \Gamma} \leq \pi_{i1} \leq \frac{\Gamma}{1 + \Gamma} \quad (i = 1, \ldots, n).
+\]
+
+在假定 19.1 下，得到的是一个有偏 MPE，各对内处理与对照的概率不相等，且随配对而异。当 $\Gamma = 1$ 时，$\pi_{i1} = 1/2$，从而退化为标准 MPE。因此，$\Gamma > 1$ 度量了因匹配中遗漏变量而偏离理想 MPE 的程度。
+
+\compsub{Ding 19.2}{Rosenbaum 敏感性分析模型下的最坏情况 P 值}
+
+考虑基于配对内差值 $\hat{\tau}_i = (2Z_{i1} - 1)(Y_{i1} - Y_{i2})$（$i = 1, \ldots, n$）检验如下精确原假设：
+\[
+  H_{0\mathrm{F}} : Y_{ij}(1) = Y_{ij}(0) \quad \text{对 } i = 1, \ldots, n \text{ 和 } j = 1, 2.
+\]
+在 $H_{0\mathrm{F}}$ 下，$|\hat{\tau}_i|$ 固定不变，而当 $\hat{\tau}_i \neq 0$ 时，$S_i = I(\hat{\tau}_i > 0)$ 是随机的。考虑如下一类检验统计量：
+\[
+  T = \sum_{i=1}^{n} S_i q_i,
+\]
+其中 $q_i \geq 0$ 是 $(|\hat{\tau}_1|, \ldots, |\hat{\tau}_n|)$ 的函数。特例包括符号统计量、配对 $t$ 统计量（相差一个常数平移；译注：差值和满足 $\sum_{i} \hat{\tau}_i = 2\sum_{i} S_i |\hat{\tau}_i| - \sum_{i} |\hat{\tau}_i|$，原假设下 $|\hat{\tau}_i|$ 固定，故二者只差一个正倍数和常数平移；带标准差分母的配对 $t$ 统计量是差值和的严格增函数，随机化检验的 P 值相同）以及 Wilcoxon 符号秩统计量：
+\[
+  T = \sum_{i=1}^{n} S_i, \quad T = \sum_{i=1}^{n} S_i |\hat{\tau}_i|, \quad T = \sum_{i=1}^{n} S_i R_i,
+\]
+其中 $(R_1, \ldots, R_n)$ 是 $(|\hat{\tau}_1|, \ldots, |\hat{\tau}_n|)$ 的秩。
+
+在一般 $\Gamma$ 对应的假定 19.1 下，检验统计量 $T$ 的原假设分布是什么？它可能相当复杂，因为假定 19.1 并未完全指定各 $\pi_{i1}$ 的确切取值。幸运的是，我们不必知道 $T$ 的精确分布，只需知道 $T$ 在假定 19.1 下使 P 值达到最大的最坏情况分布。这一最坏情况分布对应于
+\[
+  S_i \stackrel{\mathrm{IID}}{\sim} \mathrm{Bernoulli}\left(\frac{\Gamma}{1 + \Gamma}\right).
+\]
+（译注：精确原假设下 $|\hat{\tau}_i|$ 固定，$\hat{\tau}_i \neq 0$ 时 $S_i = 1$ 的概率是 $\pi_{i1}$ 或 $1 - \pi_{i1}$，都落在 $[1/(1+\Gamma), \Gamma/(1+\Gamma)]$ 内（$\hat{\tau}_i = 0$ 时 $S_i \equiv 0$，不影响上限）；$q_i \ge 0$，所以每个概率都取上限时 $T$ 在随机序意义下最大，即对任意 $t$，$\Pr(T \ge t)$ 最大，右侧 P 值也最大。）
+相应的 $T$ 的分布具有均值
+\[
+  \E_\Gamma(T) = \frac{\Gamma}{1 + \Gamma} \sum_{i=1}^{n} q_i,
+\]
+和方差
+\[
+  \mathrm{var}_\Gamma(T) = \frac{\Gamma}{(1 + \Gamma)^2} \sum_{i=1}^{n} q_i^2,
+\]
+并有正态近似
+\[
+  \frac{T - \frac{\Gamma}{1 + \Gamma} \sum_{i=1}^{n} q_i}{\sqrt{\frac{\Gamma}{(1 + \Gamma)^2} \sum_{i=1}^{n} q_i^2}} \to \mathrm{N}(0, 1)
+\]
+（依分布收敛）。实际应用中，可以将一系列 P 值作为 $\Gamma$ 的函数加以报告。
+
+\compsub{Ding 19.3}{实例}
+
+\paragraph{19.3.1\quad 重访 LaLonde 数据}
+
+我们对匹配后的 LaLonde 数据开展 Rosenbaum 式敏感性分析。利用 \texttt{Matching} 包，可以构造匹配数据集。
+
+\begin{RCode}[构造匹配后的 LaLonde 数据集]
+library("Matching")
+library("sensitivitymv")
+library("sensitivitymw")
+dat <- read.table("cps1re74.csv",header=T)
+dat$u74 <- as.numeric(dat$re74==0)
+dat$u75 <- as.numeric(dat$re75==0)
+y = dat$re78
+z = dat$treat
+x = as.matrix(dat[, c("age", "educ", "black",
+                      "hispan", "married", "nodegree",
+                      "re74", "re75", "u74", "u75")])
+matchest = Match(Y = y, Tr = z, X = x)
+ytreated = y[matchest$index.treated]
+ycontrol = y[matchest$index.control]
+datamatched = cbind(ytreated, ycontrol)
+\end{RCode}
+
+考虑使用检验统计量 $T = \sum_{i=1}^{n} S_i |\hat{\tau}_i|$。在 $\Gamma = 1$ 的理想 MPE 下，可以模拟 $T$ 的分布并得到 P 值 0.002，如 Ding 图 19.1 的第一幅子图所示。当 $\Gamma$ 略微增大至 1.1 时，$T$ 的最坏情况分布向右平移，P 值增至 0.011。若将 $\Gamma$ 进一步增大至 1.3，$T$ 的最坏情况分布继续右移，P 值超过 0.05。Ding 图 19.2 展示了 $\hat{\tau}_i$ 的直方图以及 P 值关于 $\Gamma$ 的函数图像；$\Gamma = 1.233$ 度量了在 0.05 水平下仍能拒绝原假设的最大混杂程度。
+
+我们也可以使用 \texttt{sensitivitymw} 包中的 \texttt{senmw} 函数，求得对应一系列 $\Gamma$ 的 P 值。
+
+\begin{RCode}[用 senmw 计算不同 Gamma 下的 P 值]
+Gamma  = seq(1, 1.4, 0.001)
+Pvalue = Gamma
+for(i in 1:length(Gamma))
+{
+  Pvalue[i] = senmw(datamatched, gamma = Gamma[i],
+                    method = "t")$pval
+}
+\end{RCode}
+
+Ding 图 19.2 给出了 P 值随 $\Gamma$ 变化的图像。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding19-1.pdf} % book: Figure 19.1
+  \caption*{\textbf{Ding 图 19.1}\quad 当 $S_i$ 独立同分布服从 $\mathrm{Bernoulli}(\Gamma / (1 + \Gamma))$ 时，$T = \sum_{i=1}^{n} S_i |\hat{\tau}_i|$ 的最坏情况分布（基于匹配后的 LaLonde 数据）}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding19-2.pdf} % book: Figure 19.2
+  \caption*{\textbf{Ding 图 19.2}\quad P 值关于 $\Gamma$ 的函数图像（基于匹配后的 LaLonde 数据）}
+\end{figure}
+
+\paragraph{19.3.2\quad Rosenbaum 软件包中的两个例子}
+
+\texttt{erpcp} 数据集来自 R 包 \texttt{sensitivitymw}，包含 $n = 39$ 个匹配对，每对由一名焊工与一名对照组成，按已观测协变量年龄和吸烟情况匹配。结局为 DNA 洗脱率。Ding 图 19.3(a) 展示了结局配对内差值的直方图，以及基于配对 $t$ 统计量的 P 值随 $\Gamma$ 变化的曲线。以下 R 代码用于生成 Ding 图 19.3(a)。
+
+\begin{figure}[!tbp]
+  \centering
+  \compfig[0.6]{ding19-3.pdf} % book: Figure 19.3
+  \caption*{\textbf{Ding 图 19.3}\quad 两个例子：$\hat{\tau}_i$ 的直方图与 P 值关于 $\Gamma$ 的函数。(a) \texttt{erpcp} 数据；(b) \texttt{lead250} 数据（原图子图标签漏印首字母，作 ead250）。}
+\end{figure}
+
+\begin{RCode}[erpcp 数据的敏感性分析（生成 Ding 图 19.3(a)）]
+par(mfrow = c(1, 2), mai = c(0.8, 0.8, 0.3, 0.3))
+data(erpcp)
+hist(erpcp[, 1] - erpcp[, 2], main = "erpcp",
+     xlab = expression(hat(tau)[i]),
+     freq = FALSE)
+
+Gamma  = seq(1, 5, 0.005)
+Pvalue = Gamma
+for(i in 1:length(Gamma))
+{
+  Pvalue[i] = senmw(erpcp, gamma = Gamma[i], method = "t")$pval
+}
+gammastar = Gamma[which(Pvalue >= 0.05)[1]]
+gammastar
+
+plot(Pvalue ~ Gamma, type = "l",
+     xlab = expression(Gamma),
+     ylab = "p-value")
+abline(h = 0.05, lty = 2)
+abline(v = gammastar, lty = 2)
+\end{RCode}
+
+\texttt{lead250} 数据集来自 R 包 \texttt{sensitivitymw}，包含 $n = 250$ 个匹配对，每对由一名每日吸烟者与一名非吸烟对照者组成，数据取自 NHANES，按已观测协变量性别、年龄、种族、受教育程度和家庭收入匹配。结局为血铅水平（单位：$\mu\mathrm{g/l}$）。Ding 图 19.3(b) 展示了结局配对内差值的直方图，以及基于配对 $t$ 统计量的 P 值随 $\Gamma$ 变化的曲线。以下 R 代码用于生成 Ding 图 19.3(b)。
+
+\begin{RCode}[lead250 数据的敏感性分析（生成 Ding 图 19.3(b)）]
+par(mfrow = c(1, 2), mai = c(0.8, 0.8, 0.3, 0.3))
+data(lead250)
+hist(lead250[, 1] - lead250[, 2],
+     main = "lead250",
+     xlab = expression(hat(tau)[i]),
+     freq = FALSE)
+
+Gamma  = seq(1, 2.5, 0.001)
+Pvalue = Gamma
+for(i in 1:length(Gamma))
+{
+  Pvalue[i] = senmw(lead250, gamma = Gamma[i], method = "t")$pval
+}
+gammastar = Gamma[which(Pvalue >= 0.05)[1]]
+gammastar
+
+plot(Pvalue ~ Gamma, type = "l",
+     xlab = expression(Gamma), ylab = "p-value")
+abline(h = 0.05, lty = 2)
+abline(v = gammastar, lty = 2)
+\end{RCode}
+
+\begin{rcheck}[R 复现：Ding 19.3 节的 Rosenbaum 敏感性分析]
+\texttt{code/C05\_rosenbaum.R} 读入 Ding 在 Harvard Dataverse 公开的 \texttt{cps1re74.csv}，按原书代码匹配（另需 \texttt{Matching}、\texttt{sensitivitymv}、\texttt{sensitivitymw} 包）。$\Gamma^{*} = 1.233$ 与原书相同；图 19.1 的三个 P 值是模拟结果，原书没有给随机种子，这里 1 万次模拟得 0.003、0.010、0.082，与原书的 0.002、0.011、0.084 只差模拟误差。两个软件包数据的 $\Gamma^{*}$ 分别为 3.805 与 1.872，与图 19.3 中虚线的位置一致。
+\begin{RCode}[code/C05\_rosenbaum.R（运行结果）]
+匹配对数 248 ；平均差 1581.4 
+Gamma = 1.0：模拟 p = 0.003
+Gamma = 1.1：模拟 p = 0.010
+Gamma = 1.3：模拟 p = 0.082
+senmw：p 首次 >= 0.05 时 Gamma = 1.233 
+erpcp： 39 对；p 首次 >= 0.05 时 Gamma = 3.805 
+lead250： 250 对；p 首次 >= 0.05 时 Gamma = 1.872 
+Lambda = Delta 时：LaLonde 1.954 ；erpcp 7.476 ；lead250 3.455 
+\end{RCode}
+\end{rcheck}
+
+\begin{supnote}[补充理解：$\Gamma$ 有多大才算大]
+$\Gamma$ 只说匹配对内两人接受处理的比值最多相差几倍，没有说未测量混杂 $U$ 与结局有多强的关联。Rosenbaum 与 Silber（2009）把它拆成两个参数：$\Lambda$ 是 $U$ 使接受处理的比值放大的倍数，$\Delta$ 是 $U$ 使配对内结局差为正的比值放大的倍数，二者满足
+\[
+  \Gamma = \frac{\Lambda \Delta + 1}{\Lambda + \Delta}.
+\]
+这与 Ding 第 17 章 E 值的边界 $\mathrm{RR}_{ZU}\mathrm{RR}_{UY}/(\mathrm{RR}_{ZU} + \mathrm{RR}_{UY} - 1)$ 形式相近：同一个 $\Gamma$ 可以由“处理关联强、结局关联弱”或相反的组合造成。取 $\Lambda = \Delta$ 解得 $\Lambda = \Gamma + \sqrt{\Gamma^2 - 1}$。LaLonde 数据 $\Gamma^{*} = 1.233$ 对应 $\Lambda = \Delta \approx 1.95$：一个使参加培训的比值和结局差为正的比值都翻倍的未测量因素，就足以让结论不再显著。焊工数据 $\Gamma^{*} = 3.805$ 对应约 7.5，吸烟与血铅数据 $\Gamma^{*} = 1.872$ 对应约 3.5，后两者稳健得多。
+\end{supnote}
+

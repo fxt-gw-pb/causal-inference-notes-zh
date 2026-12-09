@@ -1,0 +1,490 @@
+% Ding 第 1 章（1.1–1.4 节）配套译读
+% 原书范围：PDF 第 29–39 页（印刷页 3–13 页，至 1.5 Homework Problems 之前）
+\compstart{Ding 第 1 章}{相关、关联与 Yule--Simpson 悖论}{Correlation, Association, and the Yule--Simpson Paradox}
+
+因果关系是人类知识的核心。下面引述古希腊人的两句名言。
+
+\begin{quote}
+“我宁愿发现一条因果规律，也不愿成为波斯国王。”\\
+——Democritus
+
+“在掌握一件事物的原因之前，我们并不认识它。”\\
+——Aristotle
+\end{quote}
+
+然而，经典统计学的大部分内容研究的是关联，而非因果关系。本章将回顾几种基本的关联度量，并指出它们的根本局限。
+
+\begin{supnote}[导读：Ding 第 1 章与 What If 第 1、2、7 章]
+\textbf{为什么读。} Ding 第 1 章不用反事实，只用关联度量和几个真实例子说明：控制或不控制一个变量，关联的方向就可能反转（Yule--Simpson 悖论）。“该不该分层”要由因果结构回答（What If 第 2、7 章），数据本身回答不了。
+
+\textbf{对应关系。} 1.2.2 节的风险差、风险比、比值比是 What If 1.3 节三种因果效应度量的“关联版本”；1.3 节肾结石例子中的结石大小就是 What If 第 7 章所说的混杂因素；1.4 节的院系则更像中介变量。
+
+\textbf{记号。} Ding 用 $Z$ 表示处理或暴露（What If 的 $A$），$X$ 表示协变量（What If 的 $L$），$Y$ 为结局；本章还没有出现反事实 $Y(z)$（What If 的 $Y^{a}$）。Ding 的 treatment 译“处理”，即主线的“治疗”。
+
+\textbf{怎么读。} 重点是 1.3 节和 1.4 节，书中的 R 代码都可以在本机重跑。
+\end{supnote}
+
+\compsub{Ding 1.1}{统计学的传统观点}
+
+一种传统的统计学观点认为，统计学的任务是推断变量之间的相关或关联。按照这一观点，因果推断在统计学中没有地位。与这一观点相关的两句著名格言如下：
+\begin{itemize}
+  \item “相关不意味着因果。”
+  \item “无法用统计学证明因果关系。”
+\end{itemize}
+
+本书持截然不同的观点：统计学对理解因果关系至关重要。本书的核心内容是引入因果推断的形式语言，并发展统计方法，以估计随机试验与观察性研究中的因果效应。
+
+\compsub{Ding 1.2}{若干常用的关联度量}
+
+\paragraph{1.2.1\quad 相关与回归}
+两个随机变量 $Z$ 与 $Y$ 之间的 Pearson 相关系数为
+\[
+  \rho_{ZY} = \frac{\mathrm{cov}(Z, Y)}{\sqrt{\mathrm{var}(Z)\mathrm{var}(Y)}},
+\]
+它度量 $Z$ 与 $Y$ 的线性相依性。
+
+$Y$ 对 $Z$ 的线性回归模型为
+\begin{equation}
+  Y = \alpha + \beta Z + \varepsilon, \tag{Ding 1.1}
+\end{equation}
+其中 $\E(\varepsilon) = 0$ 且 $\E(\varepsilon Z) = 0$。可以证明，回归系数 $\beta$ 等于
+\[
+  \beta = \frac{\mathrm{cov}(Z, Y)}{\mathrm{var}(Z)} = \rho_{ZY}\sqrt{\frac{\mathrm{var}(Y)}{\mathrm{var}(Z)}}.
+\]
+因此，$\beta$ 与 $\rho_{ZY}$ 始终同号。
+
+也可以定义 $Y$ 对 $Z$ 和 $X$ 的多重回归：
+\begin{equation}
+  Y = \alpha + \beta Z + \gamma X + \varepsilon, \tag{Ding 1.2}
+\end{equation}
+其中 $\E(\varepsilon) = 0$、$\E(\varepsilon Z) = 0$ 且 $\E(\varepsilon X) = 0$。通常将 $\beta$ 解释为\emph{保持 $X$ 不变}、\emph{以 $X$ 为条件}或\emph{控制 $X$} 时 $Z$ 对 $Y$ 的“效应”。Ding 附录 B 回顾了线性回归的基础知识。
+
+更有意思的是，上述两个回归式 (1.1) 与式 (1.2) 中的 $\beta$ 可以不同，甚至符号相反。下面的 R 代码重新分析了 Hainmueller（2012）使用的 LaLonde 观察性数据。主要关注的问题是一项职业培训项目对收入的“因果效应”。控制全部协变量的回归给出的 \texttt{treat} 系数为 \texttt{1067.5461}，而不控制任何协变量的回归给出的 \texttt{treat} 系数为 \texttt{-8506.4954}。
+
+\begin{RCode}[LaLonde 数据：控制全部协变量的线性回归]
+> dat <- read.table("cps1re74.csv", header = TRUE)
+> dat$u74 <- as.numeric(dat$re74==0)
+> dat$u75 <- as.numeric(dat$re75==0)
+>
+> ## linear regression on the outcome
+> ## . means regression on all other variable in dat
+> lmoutcome = lm(re78 ~ ., data = dat)
+> round(summary(lmoutcome)$coef[2, ], 3)
+\end{RCode}
+\begin{verbatim}
+  Estimate Std. Error    t value   Pr(>|t|)
+  1067.546    554.060      1.927      0.054
+\end{verbatim}
+
+\begin{RCode}[LaLonde 数据：不控制协变量的线性回归]
+> lmoutcome = lm(re78 ~ treat, data = dat)
+> round(summary(lmoutcome)$coef[2, ], 3)
+\end{RCode}
+\begin{verbatim}
+  Estimate Std. Error    t value   Pr(>|t|)
+ -8506.495    712.766    -11.934      0.000
+\end{verbatim}
+
+\paragraph{1.2.2\quad 列联表}
+可以用一个 $2 \times 2$ 列联表来表示两个二分类变量 $Z$ 与 $Y$ 的联合分布。记 $p_{zy} = \Pr(Z = z, Y = y)$，可将联合分布汇总于下表：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $p_{11}$ & $p_{10}$ \\
+$Z = 0$ & $p_{01}$ & $p_{00}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+将 $Z$ 视为处理或暴露、$Y$ 视为结局，可以定义风险差为
+\begin{align*}
+  \mathrm{RD} &= \Pr(Y = 1 \mid Z = 1) - \Pr(Y = 1 \mid Z = 0) \\
+  &= \frac{p_{11}}{p_{11} + p_{10}} - \frac{p_{01}}{p_{01} + p_{00}},
+\end{align*}
+风险比为
+\begin{align*}
+  \mathrm{RR} &= \frac{\Pr(Y = 1 \mid Z = 1)}{\Pr(Y = 1 \mid Z = 0)} \\
+  &= \frac{p_{11}}{p_{11} + p_{10}} \Big/ \frac{p_{01}}{p_{01} + p_{00}},
+\end{align*}
+比值比\footnote{在概率论中，事件的比值定义为该事件发生的概率与不发生的概率之比。}为
+\begin{align*}
+  \mathrm{OR} &= \frac{\Pr(Y = 1 \mid Z = 1)/\Pr(Y = 0 \mid Z = 1)}{\Pr(Y = 1 \mid Z = 0)/\Pr(Y = 0 \mid Z = 0)} \\
+  &= \frac{\frac{p_{11}}{p_{11} + p_{10}} / \frac{p_{10}}{p_{11} + p_{10}}}{\frac{p_{01}}{p_{01} + p_{00}} / \frac{p_{00}}{p_{01} + p_{00}}} \\
+  &= \frac{p_{11}p_{00}}{p_{10}p_{01}}.
+\end{align*}
+
+“风险差”“风险比”与“比值比”这些术语源自流行病学。由于流行病学中的结局通常是疾病，用“风险”来称呼患病概率是很自然的。
+
+关于这些度量，有如下简单事实。
+
+\paragraph{命题 1.1}
+(1) 以下陈述彼此等价\footnote{本书用记号 $\indep$ 表示随机变量的独立性或条件独立性。该记号由 Dawid（1979）提出。}：$Z \indep Y$、$\mathrm{RD} = 0$、$\mathrm{RR} = 1$ 以及 $\mathrm{OR} = 1$。(2) 若所有 $p_{zy}$ 均为正，则 $\mathrm{RD} > 0$ 等价于 $\mathrm{RR} > 1$，也等价于 $\mathrm{OR} > 1$。(3) 若 $\Pr(Y = 1 \mid Z = 1)$ 与 $\Pr(Y = 1 \mid Z = 0)$ 均较小，则 $\mathrm{OR} \approx \mathrm{RR}$。
+
+我将陈述 (1) 与 (2) 的证明留作 Ding 习题 1.1。陈述 (3) 是非正式的。该近似之所以成立，是因为对于 $p \approx 0$ 的罕见病，比值 $p/(1 - p)$ 接近概率 $p$：由 Taylor 展开有 $p/(1 - p) = p + p^2 + \cdots \approx p$。在流行病学中，如果结局表示某种罕见病的发生，那么假定 $\Pr(Y = 1 \mid Z = 1)$ 与 $\Pr(Y = 1 \mid Z = 0)$ 较小是合理的。
+
+\begin{supnote}[补充理解：比值比何时接近风险比]
+命题 1.1(3) 的近似误差可以写得更具体：$\mathrm{OR} / \mathrm{RR} = \{1 - \Pr(Y = 1 \mid Z = 0)\} / \{1 - \Pr(Y = 1 \mid Z = 1)\}$。两组风险都低于 10\% 时，这个比值约在 0.9 与 1.1 之间；风险较高时 OR 比 RR 离 1 更远。病例对照研究只能估计 OR，所以“罕见病假定”在那里尤其重要。《GLM 与纵向数据》讲义 Dobson 7.9 节（比值比与患病率比）有相同的讨论。
+\end{supnote}
+
+若将上述概率替换为给定另一变量 $X$ 时的条件概率，即 $\Pr(Y = 1 \mid Z = 1, X = x)$ 与 $\Pr(Y = 1 \mid Z = 0, X = x)$，也可以定义条件版本的 $\mathrm{RD}$、$\mathrm{RR}$ 与 $\mathrm{OR}$。
+
+记计数 $n_{zy} = \#\{i : Z_i = z, Y_i = y\}$，可将观测数据汇总于如下 $2 \times 2$ 表：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $n_{11}$ & $n_{10}$ \\
+$Z = 0$ & $n_{01}$ & $n_{00}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+用样本比例 $\hat{p}_{zy} = n_{zy}/n$ 替换真实概率，即可估计 $\mathrm{RD}$、$\mathrm{RR}$ 与 $\mathrm{OR}$，其中 $n$ 为总样本量（见 Ding 附录 A.3.2）。在 R 中，基于观测数据的 $2 \times 2$ 表，函数 \texttt{fisher.test} 对 $Z \indep Y$ 执行精确检验，函数 \texttt{chisq.test} 执行渐近检验。
+
+\paragraph{例 1.1}
+Bertrand 和 Mullainathan（2004）开展了一项简历随机试验，以研究感知种族对面试回电的效应。他们在投递给波士顿和芝加哥报纸招聘广告的虚构简历上，随机分配听起来像黑人或白人的姓名。下面的 $2 \times 2$ 表汇总了感知种族与面试回电情况：
+
+\begin{RCode}[例 1.1：读取简历试验数据并汇总列联表]
+> resume = read.csv("resume.csv")
+> Alltable = table(resume$race, resume$call)
+> Alltable
+\end{RCode}
+\begin{verbatim}
+           0    1
+  black 2278  157
+  white 2200  235
+\end{verbatim}
+
+两行的总计数相同，因此听起来像白人的姓名明显获得了更多回电。下面的 Fisher 精确检验表明，这一差异具有统计显著性。
+
+\begin{RCode}[例 1.1：Fisher 精确检验]
+> fisher.test(Alltable)
+\end{RCode}
+\begin{verbatim}
+        Fisher's Exact Test for Count Data
+
+data:  Alltable
+p-value = 4.759e-05
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 1.249828 1.925573
+sample estimates:
+odds ratio
+  1.549732
+\end{verbatim}
+
+\compsub{Ding 1.3}{Yule--Simpson 悖论的一个例子}
+
+\paragraph{1.3.1\quad 数据}
+经典的肾结石例子出自 Charig 等（1986），其中 $Z$ 为处理（1 表示开放手术，0 表示小穿刺手术），$Y$ 为结局（1 表示成功，0 表示失败）。处理与结局数据可汇总于如下 $2 \times 2$ 表：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $273$ & $77$ \\
+$Z = 0$ & $289$ & $61$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+估计的 $\mathrm{RD}$ 为
+\[
+  \widehat{\mathrm{RD}} = \frac{273}{273 + 77} - \frac{289}{289 + 61} = 78\% - 83\% = -5\% < 0.
+\]
+处理 0 似乎更好，即与开放手术相比，小穿刺手术的成功率更高。
+
+然而，该数据并非来自随机对照试验（RCT）\footnote{在 RCT 中，患者按随机方式分配至各处理组。Ding 第 II 部分将重点讨论 RCT。}。接受处理 1 的患者与接受处理 0 的患者可能存在很大差异。这项研究中的一个“潜伏变量”是病情严重程度：部分患者结石较小，部分患者结石较大。我们可以按结石大小拆分数据。
+
+对于小结石患者，处理与结局数据可汇总于如下 $2 \times 2$ 表：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $81$ & $6$ \\
+$Z = 0$ & $234$ & $36$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+对于大结石患者，处理与结局数据可汇总于如下 $2 \times 2$ 表：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $192$ & $71$ \\
+$Z = 0$ & $55$ & $25$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+后两张表相加必然等于第一张表：
+\[
+  81 + 192 = 273, \quad 6 + 71 = 77, \quad 234 + 55 = 289, \quad 36 + 25 = 61.
+\]
+由小结石患者的表，估计的 $\mathrm{RD}$ 为
+\[
+  \widehat{\mathrm{RD}}_{\mathrm{smaller}} = \frac{81}{81 + 6} - \frac{234}{234 + 36} = 93\% - 87\% = 6\% > 0,
+\]
+表明处理 1 更好。由大结石患者的表，估计的 $\mathrm{RD}$ 为
+\[
+  \widehat{\mathrm{RD}}_{\mathrm{larger}} = \frac{192}{192 + 71} - \frac{55}{55 + 25} = 73\% - 69\% = 4\% > 0,
+\]
+同样表明处理 1 更好。
+
+上述数据分析得到
+\[
+  \widehat{\mathrm{RD}} < 0, \quad \widehat{\mathrm{RD}}_{\mathrm{smaller}} > 0, \quad \widehat{\mathrm{RD}}_{\mathrm{larger}} > 0.
+\]
+通俗而言，无论对小结石患者还是大结石患者，处理 1 都更好，但在整个总体中，处理 1 却更差。如果目标是推断处理效应，这一解释令人十分困惑。在统计学中，这种边际关联与所有分层下的条件关联符号相反的现象，称为 Yule--Simpson 悖论或 Simpson 悖论。
+
+\paragraph{1.3.2\quad 解释}
+设 $X$ 为二分类指示变量，$X = 1$ 表示小结石，$X = 0$ 表示大结石。我们先考察 $X$--$Z$ 关系，比较小结石患者与大结石患者接受处理 1 的概率：
+\begin{align*}
+  &\widehat{\Pr}(Z = 1 \mid X = 1) - \widehat{\Pr}(Z = 1 \mid X = 0) \\
+  ={}& \frac{81 + 6}{81 + 6 + 234 + 36} - \frac{192 + 71}{192 + 71 + 55 + 25} \\
+  ={}& 24\% - 77\% \\
+  ={}& -53\% < 0.
+\end{align*}
+可见，大结石患者更常接受处理 1。从统计上看，$X$ 与 $Z$ 呈负关联。
+
+接着考察 $X$--$Y$ 关系，比较小结石患者与大结石患者的成功概率：在处理 1 下，
+\begin{align*}
+  &\widehat{\Pr}(Y = 1 \mid Z = 1, X = 1) - \widehat{\Pr}(Y = 1 \mid Z = 1, X = 0) \\
+  ={}& \frac{81}{81 + 6} - \frac{192}{192 + 71} \\
+  ={}& 93\% - 73\% \\
+  ={}& 20\% > 0;
+\end{align*}
+在处理 0 下，
+\begin{align*}
+  &\widehat{\Pr}(Y = 1 \mid Z = 0, X = 1) - \widehat{\Pr}(Y = 1 \mid Z = 0, X = 0) \\
+  ={}& \frac{234}{234 + 36} - \frac{55}{55 + 25} \\
+  ={}& 87\% - 69\% \\
+  ={}& 18\% > 0.
+\end{align*}
+因此，在两种处理水平下，小结石患者的成功概率都更高。从统计上看，给定任一处理水平，$X$ 与 $Y$ 均呈正关联。
+
+我们可以用 Ding 图 1.1 中的示意图来概括这些定性关联。用专业术语来说，处理到结局有一条正路径（$Z \to Y$）和一条负向更强的路径（$Z \leftarrow X \to Y$），因此处理与结局之间的总体关联为负。通俗地说，当疗效较差的处理 0 更多地用于病情较轻的患者时，它看起来就可能像是更有效的处理。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{causaldag}
+    \node (X) at (1.4,1.3) {$X$};
+    \node (Z) at (0,0) {$Z$};
+    \node (Y) at (2.8,0) {$Y$};
+    \draw (X) -- (Z) node[midway,above left,font=\small] {$-$};
+    \draw (X) -- (Y) node[midway,above right,font=\small] {$+$};
+    \draw (Z) -- (Y) node[midway,below,font=\small] {$+$};
+  \end{causaldag}
+  \caption*{\textbf{Ding 图 1.1}\quad 肾结石例子的示意图。符号表示给定指向下游变量的其他变量时，两个变量之间的关联方向。} % book: Figure 1.1
+\end{figure}
+
+一般而言，由于 $X$ 与 $Z$ 之间的关联以及 $X$ 与 $Y$ 之间的关联，$Z$ 与 $Y$ 的关联可能在定性上不同于给定 $X$ 时 $Z$ 与 $Y$ 的条件关联。当 Yule--Simpson 悖论发生时，称 $X$ 为 $Z$ 与 $Y$ 关系的\term{混杂变量}{confounding variable}或\term{混杂因素}{confounder}，或者称 $Z$ 与 $Y$ 受到 $X$ 的\term{混杂}{confounded}。更深入的讨论见 Ding 第 10 章和第 17 章。
+
+\begin{supfig}{肾结石例子：每一层中处理 1 都更好，合并后却更差}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{figures/sup/C01-simpson.pdf}
+\end{center}
+横轴是某一组患者中小结石所占的比例，纵轴是成功率。每种处理的成功率随小结石比例线性变化，两端分别是大结石层与小结石层的成功率；处理 1 的直线处处高于处理 0。实心大圆点是两组的实际成功率：处理 1 组中小结石只占 0.25，落在本线的左段（78\%）；处理 0 组中小结石占 0.77，落在本线的右段（83\%），于是合并后的比较反了过来。若两种处理都用于同一批患者（全部 700 人中小结石占 0.51，虚线），成功率为两个空心圆，差为 $+5.4\%$，这就是 What If 2.3 节的标准化。（\texttt{code/C01\_check.R}，图由 \texttt{code/supfig\_C01.py} 绘制）
+\end{supfig}
+
+\paragraph{1.3.3\quad Yule--Simpson 悖论的几何解释}
+假定基于汇总数据的 $2 \times 2$ 表具有如下计数：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+整个总体 & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $n_{11}$ & $n_{10}$ \\
+$Z = 0$ & $n_{01}$ & $n_{00}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+基于亚组的两张 $2 \times 2$ 表，对应 $X = 1$ 亚组的计数为：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+子总体 $X = 1$ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $n_{11|1}$ & $n_{10|1}$ \\
+$Z = 0$ & $n_{01|1}$ & $n_{00|1}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+对应 $X = 0$ 亚组的计数为：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+子总体 $X = 0$ & $Y = 1$ & $Y = 0$ \\
+\midrule
+$Z = 1$ & $n_{11|0}$ & $n_{10|0}$ \\
+$Z = 0$ & $n_{01|0}$ & $n_{00|0}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ding 图 1.2 展示了 Yule--Simpson 悖论的几何解释。$y$ 轴表示成功（$Y = 1$）的计数，$x$ 轴表示失败（$Y = 0$）的计数。两个平行四边形分别对应两种处理水平下成功数与失败数的汇总。$OA_1$ 的斜率大于 $OB_1$ 的斜率，$OA_0$ 的斜率也大于 $OB_0$ 的斜率，因此在 $X$ 的两个水平内，处理对结局似乎都有益。然而，$OA$ 的斜率小于 $OB$ 的斜率，因此在整个总体中，处理对结局似乎有害。Yule--Simpson 悖论由此出现。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding1-2.pdf} % book: Figure 1.2
+  \caption*{\textbf{Ding 图 1.2}\quad Yule--Simpson 悖论的几何解释}
+\end{figure}
+
+\compsub{Ding 1.4}{伯克利研究生院录取数据}
+
+Bickel 等（1975）调查了伯克利研究生院男女学生的录取率。R 包 \texttt{datasets} 收录了原始数据 \texttt{UCBAdmissions}。规模最大的六个院系的原始数据如下：
+
+\begin{RCode}[按六个最大院系查看 UCBAdmissions 原始数据]
+> library(datasets)
+> UCBAdmissions = aperm(UCBAdmissions, c(2, 1, 3))
+> UCBAdmissions
+\end{RCode}
+\begin{verbatim}
+, , Dept = A
+
+        Admit
+Gender   Admitted Rejected
+  Male        512      313
+  Female       89       19
+
+, , Dept = B
+
+        Admit
+Gender   Admitted Rejected
+  Male        353      207
+  Female       17        8
+
+, , Dept = C
+
+        Admit
+Gender   Admitted Rejected
+  Male        120      205
+  Female      202      391
+
+, , Dept = D
+
+        Admit
+Gender   Admitted Rejected
+  Male        138      279
+  Female      131      244
+
+, , Dept = E
+
+        Admit
+Gender   Admitted Rejected
+  Male         53      138
+  Female       94      299
+
+, , Dept = F
+
+        Admit
+Gender   Admitted Rejected
+  Male         22      351
+  Female       24      317
+\end{verbatim}
+
+将数据跨院系汇总，得到一个简单的 $2 \times 2$ 表：
+
+\begin{RCode}[跨院系汇总 UCBAdmissions 数据]
+> UCBAdmissions.sum = apply(UCBAdmissions, c(1, 2), sum)
+> UCBAdmissions.sum
+\end{RCode}
+\begin{verbatim}
+        Admit
+Gender   Admitted Rejected
+  Male       1198     1493
+  Female      557     1278
+\end{verbatim}
+
+下面的函数基于 \texttt{chisq.test} 构建，以 $2 \times 2$ 表为输入，输出估计的 $\mathrm{RD}$ 与 $P$ 值：
+
+\begin{RCode}[定义 risk.difference 函数]
+> risk.difference = function(tb2)
++ {
++   p1      = tb2[1, 1]/(tb2[1, 1] + tb2[1, 2])
++   p2      = tb2[2, 1]/(tb2[2, 1] + tb2[2, 2])
++   testp   = chisq.test(tb2)
++
++   return(list(p.diff = p1 - p2,
++               pv = testp$p.value))
++ }
+\end{RCode}
+
+利用该函数，我们发现男女学生录取率之间存在较大且显著的差异：
+
+\begin{RCode}[计算合并数据的录取率差与 P 值]
+> risk.difference(UCBAdmissions.sum)
+\end{RCode}
+\begin{verbatim}
+$p.diff
+[1] 0.1416454
+
+$pv
+[1] 1.055797e-21
+\end{verbatim}
+
+按院系分层后，男女学生录取率之间的差异更小且不显著。在 A 院系中，差异显著但为负。
+
+\begin{RCode}[按院系分层计算录取率差]
+> P.diff = rep(0, 6)
+> PV     = rep(0, 6)
+> for(dd in 1:6)
++ {
++       department = risk.difference(UCBAdmissions[, , dd])
++       P.diff[dd] = department$p.diff
++       PV[dd]     = department$pv
++ }
+>
+> round(P.diff, 2)
+\end{RCode}
+\begin{verbatim}
+[1] -0.20 -0.05  0.03 -0.02  0.04 -0.01
+\end{verbatim}
+
+\begin{RCode}[输出各院系 P 值]
+> round(PV, 2)
+\end{RCode}
+\begin{verbatim}
+[1] 0.00 0.77 0.43 0.64 0.37 0.64
+\end{verbatim}
+
+\begin{supnote}[补充理解：该看合并的关联还是分层的关联]
+两个例子数据形式相同，答案却不同，区别在于第三个变量在因果结构中的位置。肾结石例子中，结石大小 $X$ 在选择术式之前就已确定，并且同时影响术式与结局（$Z \leftarrow X \to Y$），是混杂因素。要回答“对同一批患者用处理 1 与处理 0 相比如何”，应在 $X$ 的各层内比较再加权平均（补充图中的空心圆），即 What If 2.3 节的标准化。伯克利例子中，性别在前，申请哪个院系在后，院系更像性别影响录取的中介变量（性别 $\to$ 院系 $\to$ 录取）。若问题是“性别对录取的总效应”，不应按院系分层；分层后的差异对应的是不经院系选择的那部分效应，而且若院系与录取之间还有共同原因（如申请者的学术背景），按院系分层还会引入 What If 第 8 章的选择偏倚。数据本身无法区分这两种情形，需要关于变量先后与因果关系的知识。
+\end{supnote}
+
+\begin{rcheck}[R 复现：本章四个例子]
+\texttt{code/C01\_check.R} 重跑本章全部 R 代码。LaLonde 数据与简历数据取自 Ding 在 Harvard Dataverse 公开的原始文件（doi:10.7910/DVN/ZX3VEV），脚本运行时下载；伯克利录取数据为 R 自带。四个例子的输出都与原书逐位相同；肾结石部分另算了按结石大小标准化的风险差（$+5.4\%$，见上面的补充图）。
+\begin{RCode}[code/C01\_check.R（运行结果）]
+== LaLonde： 16177 人，处理组 185 人
+                Estimate Std. Error t value Pr(>|t|)
+控制全部协变量  1067.546    554.060   1.927    0.054
+不控制协变量   -8506.495    712.766 -11.934    0.000
+1974 年收入均值：处理组 2096 ，对照组 14024 
+
+== 简历试验
+       
+           0    1
+  black 2278  157
+  white 2200  235
+p = 4.759e-05，OR = 1.549732，95% CI [1.249828, 1.925573]
+
+== 肾结石
+RD：全体 -0.046；小结石 0.064；大结石 0.043
+按结石大小标准化（权重 357/700 与 343/700）：0.054
+小结石所占比例：处理 1 组 0.249，处理 0 组 0.771
+
+== 伯克利录取
+      p.diff           pv 
+1.416454e-01 1.055797e-21 
+       [,1]  [,2] [,3]  [,4] [,5]  [,6]
+p.diff -0.2 -0.05 0.03 -0.02 0.04 -0.01
+pv      0.0  0.77 0.43  0.64 0.37  0.64
+\end{RCode}
+LaLonde 数据中两组 1974 年平均收入约为 2100 与 14000 美元，不调整时的 $-8500$ 美元主要反映两组人原本的差别；调整后的系数能否解释为因果效应，要到 Ding 第 10 章以后才能讨论。
+\end{rcheck}
+

@@ -1,0 +1,771 @@
+# 因果推断术语表（必须遵守）。没有的词查 glossary_base.yaml（ESL 等三套讲义的术语）。
+# Gemini 起草、Claude 核定，2026-12-07。新术语只用 board.py glossary-add 追加。
+# 与 glossary_base.yaml 冲突时以本表为准：g-formula 本书写“g 公式”（小写）；因果图的 node 译“节点”（决策树仍译“结点”）；
+# consistency 作识别条件译“一致性”，作估计量性质仍译“相合性”。
+terms:
+- {en: "effect in the treated", zh: "接受治疗者中的效应", note: "What If 用语；其他书称 ATT"}
+- {en: "effect in the untreated", zh: "未接受治疗者中的效应", note: "What If 用语；其他书称 ATC 或 ATU"}
+- {en: "Fine Point", zh: "细节要点", avoid: ["精细要点", "细节点"]}
+- {en: "Technical Point", zh: "技术要点", avoid: ["技术点框"]}
+- {en: "g-formula", zh: "g 公式", note: "小写 g；ESL 讲义写作“G 公式”"}
+- {en: "clone-censor-weight", zh: "克隆–删失–加权"}
+# ---- 一、核心概念、处理与因果效应 ----
+- {en: "treatment", zh: "治疗／处理", avoid: ["处置"], note: "What If 主线（第 1–23 章）译“治疗”，treated／untreated 译“接受治疗／未接受治疗”，the treated 译“接受治疗者”；Ding、CML、Wager 和整个卷四译“处理”。各书通用的固定名称（平均处理效应 ATE、ATT、CATE、HTE、SUTVA）一律用“处理”"}
+- {en: "intervention", zh: "干预", note: "与 treatment（处理）、已有表 exposure（暴露）分工：intervention 专指主动施加的外生操作或干预"}
+- {en: "joint intervention", zh: "联合干预", note: "同时对两个及以上处理变量施加干预，是定义因果交互作用（而非效应修饰）的前提"}
+- {en: "sufficiently well-defined intervention; well-defined; ill-defined", zh: "定义足够明确的干预；有明确定义；没有明确定义", avoid: ["良定", "非良定", "足够定义良好的干预"], note: "What If 第 3 章一致性假定的核心要求：不存在导致不同结局的隐含处理版本"}
+- {en: "counterfactual outcome; counterfactual", zh: "反事实结局", note: "What If 首选表述，强调与事实相反的假想结局 Y^a；与 potential outcome（潜在结局）数学等价，按原书用词分别译出"}
+- {en: "potential outcome; potential outcomes framework", zh: "潜在结局", avoid: ["潜在结果"], note: "与已有表 outcome（结局）一致，Ding、Chernozhukov、Wager 首选表述（亦称 Rubin 因果模型框架）；与 counterfactual outcome（反事实结局）数学等价，按原书分别译出"}
+- {en: "deterministic counterfactual", zh: "确定性反事实", note: "假定个体在给定处理水平下的反事实结局为固定取值而非随机变量"}
+- {en: "nondeterministic counterfactual", zh: "非确定性反事实", note: "允许个体在给定处理水平下的反事实结局本身服从概率分布"}
+- {en: "one-step-ahead counterfactual", zh: "单步前瞻反事实", note: "按时间顺序对某变量之前全部可干预变量实施干预后得到的反事实取值，见 What If 技术要点 3.2"}
+- {en: "causation", zh: "因果关系", note: "与 association（关联）相对；What If 第 1 章核心区分因果关系与统计关联"}
+- {en: "association", zh: "关联", note: "观测变量间的统计相依性，不必然反映因果效应"}
+- {en: "association measure", zh: "关联度量", note: "衡量观测变量间统计关联强度的指标，与 effect measure（效应度量）相对"}
+- {en: "effect measure; causal effect measure", zh: "效应度量", note: "量化因果效应的尺度（如风险差、风险比、比值比、危险率比），与 association measure（关联度量）相对"}
+- {en: "additive scale", zh: "加性尺度", note: "以差值（如风险差、均值差）度量的效应尺度"}
+- {en: "multiplicative scale", zh: "乘性尺度", note: "以比值（如风险比、比值比、危险率比）度量的效应尺度"}
+- {en: "individual causal effect", zh: "个体因果效应", note: "单一个体在两种处理下的反事实结局对比 Y_i^{a=1} - Y_i^{a=0}，一般不可识别"}
+- {en: "average causal effect (ACE); population causal effect", zh: "平均因果效应（ACE）", note: "目标总体层面的边际因果效应；What If 与 Ding 多用 ACE，计量经济学与 ML 文献多用 ATE"}
+- {en: "average treatment effect (ATE)", zh: "平均处理效应（ATE）", note: "与 average causal effect（平均因果效应，ACE）同义，按原书用词分别译出"}
+- {en: "marginal causal effect; marginal effect", zh: "边际因果效应", avoid: ["边缘效应", "边缘因果效应"], note: "整个目标总体上的平均因果效应（比较全体处理与全体未处理）；区别于 conditional causal effect（条件因果效应，限定在特定协变量层内）；对不可折叠度量（如 OR、HR），即使无混杂且无效应修饰，边际效应亦不同于条件效应"}
+- {en: "conditional causal effect; conditional effect; stratum-specific effect", zh: "条件因果效应", note: "给定协变量取值 V=v（或 L=l）的特定层或子总体内的因果效应，与 marginal causal effect（边际因果效应）相对，对应 CATE"}
+- {en: "conditional average treatment effect (CATE); conditional average causal effect", zh: "条件平均处理效应（CATE）", note: "给定个体协变量 X=x 时的条件平均因果效应 E[Y(1)-Y(0)|X=x]，异质性处理效应估计的核心估计目标"}
+- {en: "average treatment effect on the treated (ATT); ATET", zh: "处理组平均处理效应（ATT）", note: "限定在实际接受处理者（A=1）子总体中的平均因果效应 E[Y^1-Y^0|A=1]；What If 中 effect in the treated 亦可随文译“接受治疗者中的效应”"}
+- {en: "average treatment effect on the controls (ATC); ATU", zh: "对照组平均处理效应（ATC）", note: "限定在实际未处理者（A=0）子总体中的平均因果效应 E[Y^1-Y^0|A=0]；What If 中 effect in the untreated 亦可随文译“未接受治疗者中的效应”"}
+- {en: "group average treatment effect (GATE)", zh: "分组平均处理效应（GATE）", note: "按预定义亚组或预测 CATE 分位分组后的平均处理效应，介于 ATE 与 CATE 之间"}
+- {en: "attributable fraction", zh: "归因分数", note: "总发病或死亡风险中可归因于处理／暴露的比例，What If 细节要点 3.1 进一步区分为 excess fraction 与 etiologic fraction"}
+- {en: "excess fraction", zh: "超额分数", note: "可由观测数据识别的人群归因比例 [Pr(Y=1)-Pr(Y^{a=0}=1)]/Pr(Y=1)，区别于通常不可识别的 etiologic fraction（病因分数）"}
+- {en: "etiologic fraction", zh: "病因分数", note: "实际发病者中若未暴露本不会发病（或延迟发病）的真实比例，一般无法仅凭观测数据点识别"}
+- {en: "number needed to treat (NNT)", zh: "需治数（NNT）", note: "绝对风险差倒数，即每预防一例不良结局平均需要治疗的人数"}
+- {en: "noncollapsibility; non-collapsibility", zh: "不可折叠性", avoid: ["不可压缩性"], note: "与已有表 collapsibility（可折叠性）配套；指即便无混杂，边际效应度量也不等于各层条件效应度量的加权平均（如 OR 与 HR），严格区别于混杂偏倚"}
+# ---- 二、识别条件、可交换性与估计基础 ----
+- {en: "identification; nonparametric identification", zh: "识别", note: "区别于 estimation（估计）：识别是无限样本／总体层面的问题，研究估计目标能否唯一表示为观测数据分布的泛函；已有表 identifiability 译“可识别性”"}
+- {en: "identifiability conditions", zh: "可识别性条件", note: "将反事实因果估计目标表示为观测数据分布泛函所需的假定，What If 核心三条件为可交换性、正性与一致性"}
+- {en: "partial identification", zh: "部分识别", note: "当识别假定不足以唯一确定因果效应点值时，识别其所落范围（因果效应界）的框架"}
+- {en: "bounds for causal effect; natural bounds; sharp bounds", zh: "因果效应界", note: "部分识别得到的上下界；natural bounds 译“自然界”，sharp bounds 译“精确界”"}
+- {en: "estimation", zh: "估计", note: "区别于 identification（识别）：基于有限样本构造估计量逼近已识别的估计目标，涉及随机变异与偏倚-方差权衡"}
+- {en: "estimand", zh: "估计目标", avoid: ["待估量", "目标量"], note: "与 ICH E9(R1) 中文版一致；estimator 估计量，estimate 估计值"}
+- {en: "consistent estimator", zh: "相合估计量", avoid: ["一致估计量"], note: "随样本量趋于无穷依概率收敛到真值的估计量；与已有表 consistency（相合性）一致，严禁与因果识别假定 consistency（一致性）混淆"}
+- {en: "Fisher consistent", zh: "Fisher 相合", avoid: ["Fisher 一致"], note: "将总体真实分布代入估计泛函即可精确还原目标参数的性质"}
+- {en: "consistency (identifiability condition); consistency assumption; causal consistency", zh: "一致性（识别假定）", avoid: ["因果相合性"], note: "因果识别三条件之一：若观测处理 A=a 则观测结局 Y=Y^a（隐含无多重处理版本）；严禁与统计估计量的 consistency（已有表译“相合性”）混淆"}
+- {en: "sequential consistency", zh: "序贯一致性", note: "时变处理下的识别一致性假定，非估计量相合性"}
+- {en: "stable unit treatment value assumption (SUTVA)", zh: "个体处理稳定性假定（SUTVA）", note: "Rubin 潜在结局框架中合并“无干扰”与“无多重处理版本（一致性）”两条假定的总称"}
+- {en: "interference; no interference", zh: "干扰", note: "一个体的结局是否受其他个体处理取值影响；no interference 译“无干扰”，违背无干扰时产生溢出效应"}
+- {en: "exchangeability; marginal exchangeability", zh: "可交换性", avoid: ["可互换性"], note: "What If 与流行病学首选，指 Y^a 独立于 A；与 ignorability（可忽略性，Rubin 统计框架）、unconfoundedness（无混杂性，计量／ML 文献）及 exogeneity（外生性）在对应数学条件下等价，按原书用词分别译出"}
+- {en: "conditional exchangeability", zh: "条件可交换性", note: "给定协变量 L 后 Y^a 独立于 A，即无未测量混杂；与 conditional ignorability（条件可忽略性）、unconfoundedness（无混杂性）相通"}
+- {en: "mean exchangeability", zh: "均值可交换性", note: "比分布层面的完全可交换性更弱，仅要求反事实结局的条件期望与处理独立"}
+- {en: "partial exchangeability", zh: "部分可交换性", note: "仅对某一处理水平（如 Y^{a=0} 独立于 A）成立的可交换性，足以识别 ATT"}
+- {en: "full exchangeability", zh: "完全可交换性", note: "反事实结局的整个分布（而非仅均值）独立于处理分配"}
+- {en: "sequential exchangeability", zh: "序贯可交换性", note: "时变处理下，每个时点给定此前协变量与处理历史时，未来潜在结局独立于当期处理；static sequential exchangeability 译“静态序贯可交换性”"}
+- {en: "ignorability; strong ignorability; conditional ignorability", zh: "可忽略性", avoid: ["可忽视性"], note: "Rubin 框架及 Ding、Chernozhukov 常用；strong ignorability（强可忽略性）指无混杂性与重叠性同时成立；与 exchangeability（可交换性）、unconfoundedness（无混杂性）按原书分别译出；已有表 ignorable 译“可忽略”"}
+- {en: "sequential ignorability", zh: "序贯可忽略性", note: "既指时变处理下的序贯可交换性，也指因果中介分析中处理与中介相继满足无混杂的识别假定"}
+- {en: "unconfoundedness; no unmeasured confounding; selection on observables", zh: "无混杂性", avoid: ["无混淆性"], note: "计量经济学及 Ding、Wager 常用，与 conditional exchangeability（条件可交换性）、conditional ignorability（条件可忽略性）数学含义相通；no unmeasured confounding 随文译“无未测量混杂”，selection on observables 译“基于可观测变量的选择”"}
+- {en: "sequential unconfoundedness", zh: "序贯无混杂性", note: "Wager 对时变处理与动态策略下序贯可交换性的表述"}
+- {en: "exogeneity; conditional exogeneity", zh: "外生性", note: "计量经济学与 Chernozhukov 常用，对应可交换性／无混杂性；conditional exogeneity 译“条件外生性”；已有表 strict exogeneity 译“严格外生性”"}
+- {en: "positivity; experimental treatment assumption", zh: "正性", avoid: ["积极性"], note: "因果识别三条件之一：在协变量每一层内接受各水平处理的概率均严格大于 0；计量经济学常称 overlap（重叠性）"}
+- {en: "structural positivity", zh: "结构正性", note: "与随机正性相对；结构性正性违背指某些亚群在机制上绝对不可能接受某处理（如禁忌证）"}
+- {en: "sequential positivity", zh: "序贯正性", note: "时变处理下每期给定历史协变量与处理历史时的正性条件"}
+- {en: "overlap; overlap assumption; limited overlap", zh: "重叠性", note: "Ding、Wager、Chernozhukov 对 positivity（正性）的常用称呼，指处理组与对照组倾向评分分布有共同支集；limited overlap 译“有限重叠”"}
+- {en: "trimming; propensity score trimming", zh: "修剪", note: "在有限重叠情形下剔除极端倾向评分观测以控制权重方差；避免单译“截尾”以免与删失、截断混淆"}
+- {en: "mean independence", zh: "均值独立性", note: "条件期望不随给定变量变化，弱于统计独立性"}
+# ---- 三、效应修饰、交互作用与充分病因 ----
+- {en: "effect modification; effect-measure modification", zh: "效应修饰", note: "与已有表 interaction（交互作用）严格区分：效应修饰仅干预单个处理 A，考察其因果效应是否随另一变量 V 的取值而异，不要求干预 V；交互作用要求对两个因素实施联合干预；见 What If 第 4–5 章"}
+- {en: "heterogeneity of treatment effects; treatment effect heterogeneity", zh: "处理效应异质性", note: "与 effect modification（效应修饰）在数学上常等价，但更侧重描述不同亚组或个体间处理效应的差异，见 CATE"}
+- {en: "heterogeneous treatment effect (HTE)", zh: "异质性处理效应（HTE）", note: "随个体或亚组特征变化的处理效应"}
+- {en: "causal effect modifier", zh: "因果效应修饰因素", note: "已有表 effect modifier 译“效应修饰因素”；本身对结局有因果效应的效应修饰因素，区别于 surrogate effect modifier（代理效应修饰因素）"}
+- {en: "surrogate effect modifier", zh: "代理效应修饰因素", note: "本身不直接影响结局、仅因与真实因果效应修饰因素相关而在分层中呈现效应修饰的变量"}
+- {en: "qualitative effect modification", zh: "定性效应修饰", note: "处理效应在不同分层中方向相反（一正一负）的效应修饰"}
+- {en: "additive effect modification", zh: "加性效应修饰", note: "在加性尺度（如风险差）上存在的效应修饰"}
+- {en: "multiplicative effect modification", zh: "乘性效应修饰", note: "在乘性尺度（如风险比、比值比）上存在的效应修饰"}
+- {en: "additive interaction", zh: "加性交互作用", note: "已有表 interaction 译“交互作用”；在 What If 中指联合干预两因素时在加性尺度上的交互作用，区别于单因素干预下的效应修饰"}
+- {en: "multiplicative interaction", zh: "乘性交互作用", note: "联合干预两因素时在乘性尺度上的交互作用"}
+- {en: "superadditive interaction; subadditive interaction", zh: "超加性交互作用／亚加性交互作用", note: "联合干预效应大于（超加性）或小于（亚加性）两单因素效应之和"}
+- {en: "supermultiplicative interaction; submultiplicative interaction", zh: "超乘性交互作用／亚乘性交互作用", note: "联合干预乘性效应大于（超乘性）或小于（亚乘性）两单因素乘性效应之积"}
+- {en: "counterfactual response type; response type", zh: "反事实响应类型", note: "按个体在各处理水平下的联合潜在结局划分的类型（如二元结局的必定发病、致病、保护、免疫四类）"}
+- {en: "sufficient cause", zh: "充分病因", note: "Rothman 因果模型中必然导致结局发生的最小条件组合"}
+- {en: "sufficient-component cause", zh: "充分组分病因", note: "由若干组分病因（component causes）共同构成充分病因的流行病学因果框架"}
+- {en: "sufficient cause interaction; biologic interaction", zh: "充分病因交互作用", note: "存在某些个体需要两个处理同时存在才触发某充分病因路径的机制性交互，区别于尺度依赖的统计交互作用；biologic interaction 译“生物学交互作用”"}
+- {en: "synergism", zh: "协同作用", note: "充分病因模型中两因素正向交互、共同致病的情形"}
+- {en: "antagonism", zh: "拮抗作用", note: "两因素联合效应弱于各自效应或互相抵消的情形"}
+- {en: "compositional epistasis", zh: "组合上位性", note: "遗传流行病学中与充分病因交互作用相对应的概念"}
+# ---- 四、随机试验与随机化推断 ----
+- {en: "randomization; random assignment", zh: "随机化", note: "通过已知概率机制分配处理以保证可交换性；random assignment 随文可译“随机分配”"}
+- {en: "randomized experiment; ideal randomized experiment", zh: "随机试验", note: "ideal randomized experiment 译“理想随机试验”（无失访、完全依从、双盲）"}
+- {en: "marginally randomized experiment", zh: "边际随机试验", note: "所有个体接受处理的概率相同、不依赖协变量的随机试验"}
+- {en: "conditionally randomized experiment", zh: "条件随机试验", note: "处理分配概率依赖基线协变量取值的随机试验，保证条件可交换性"}
+- {en: "sequentially randomized experiment", zh: "序贯随机试验", note: "多时点随访中在每一时点依据截至该时点的历史信息进行随机分配的试验"}
+- {en: "Bernoulli randomized experiment (BRE)", zh: "Bernoulli 随机试验（BRE）", avoid: ["伯努利随机试验"], note: "每个体独立以概率 p 分配至处理组；人名照写英文；已有表已收 completely randomized experiment（完全随机试验）"}
+- {en: "stratified randomized experiment (SRE); stratified RCT", zh: "分层随机试验（SRE）", note: "在各基线协变量层内分别实施完全随机分配的试验"}
+- {en: "matched-pairs experiment (MPE)", zh: "配对随机试验（MPE）", note: "将相似个体两两配对并在每对内随机分配处理与对照的试验，见 Ding 第 7 章；区别于已有表 matched pair design（匹配配对设计）"}
+- {en: "rerandomization; rerandomization using the Mahalanobis distance (ReM)", zh: "再随机化", avoid: ["重随机化"], note: "剔除基线协变量不平衡的随机分配方案以提升估计精度，见 Ding 第 6 章；ReM 译“基于 Mahalanobis 距离的再随机化”"}
+- {en: "post-stratification", zh: "事后分层", note: "完全随机试验完成后按基线离散协变量分层加权以降低估计方差"}
+- {en: "pragmatic trial", zh: "实用性试验", avoid: ["务实试验"], note: "在贴近真实临床实践的条件下评估干预效果的随机试验，与理想化解释性试验相对"}
+- {en: "double-blind", zh: "双盲", note: "受试者与研究者均不知晓处理分配的盲法设计"}
+- {en: "placebo-controlled", zh: "安慰剂对照", note: "对照组给予外观相同但无活性成分安慰剂的试验设计"}
+- {en: "A/B test; A/B testing", zh: "A/B 测试", note: "互联网与工业界对在线随机对照试验的惯称，见 Chernozhukov 第 2 章"}
+- {en: "randomization-based inference; design-based inference", zh: "基于随机化的推断", note: "仅以处理分配随机性作为概率推断来源，不假定数据来自超总体抽样"}
+- {en: "Fisher randomization test (FRT)", zh: "Fisher 随机化检验（FRT）", note: "在精确原假设下利用随机分配分布计算精确 P 值的检验，见 Ding 第 3 章"}
+- {en: "Neymanian inference; repeated sampling inference", zh: "Neyman 推断", note: "有限总体框架下针对平均因果效应的无偏点估计与保守方差推断，见 Ding 第 4 章"}
+- {en: "finite-population; finite-population causal inference", zh: "有限总体", note: "将当前样本内全部潜在结局视为固定常数，随机性仅源于处理分配；与 super-population（超总体）相对"}
+- {en: "super-population", zh: "超总体", note: "将观测样本视为从无限超总体独立同分布抽样所得的推断视角，见 What If 10.3 节与 Ding 第 9 章"}
+- {en: "sharp causal null hypothesis; strong null hypothesis", zh: "精确因果原假设", note: "对每个个体均有 Y_i^1 = Y_i^0；与已有表 sharp null hypothesis（精确原假设）一致，因果语境亦常称“锐利因果原假设／强原假设”，区别于 weak null hypothesis（弱原假设）"}
+- {en: "null hypothesis of no average causal effect; weak null hypothesis", zh: "弱原假设", note: "仅要求总体平均因果效应为零 E[Y^1-Y^0]=0，允许存在正负抵消的个体效应；What If 亦作“无平均因果效应原假设”"}
+- {en: "null preservation", zh: "零效应保持性", note: "真实因果效应为零时，分析估计目标仍严格为零的性质（如精确原假设下的 ITT 分析）"}
+- {en: "difference-in-means estimator", zh: "均值差估计量", note: "处理组与对照组样本结局均值之差"}
+- {en: "regression adjustment", zh: "回归调整", note: "在随机试验或观察性研究中通过回归模型纳入协变量以消除混杂或提高估计精度；Lin 估计量在试验中纳入处理与中心化协变量的交互项"}
+# ---- 五、因果图、混杂、选择偏倚与测量偏倚 ----
+- {en: "causal diagram; causal graph; causal DAG", zh: "因果图", note: "已有表 directed acyclic graph (DAG) 译“有向无环图（DAG）”；因果 DAG 要求图中任意两节点的共同病因亦须纳入图中"}
+- {en: "augmented causal diagram", zh: "增广因果图", note: "What If 8.6 节引入，把确定性箭头与随机箭头纳入因果图的扩展形式"}
+- {en: "signed causal diagram", zh: "带符号因果图", note: "在箭头上标注正负号以分析混杂或选择偏倚方向的因果图"}
+- {en: "twin causal diagram; twin network", zh: "孪生因果图", note: "Balke & Pearl 提出的反事实图模型，What If 7.5 节将其与 SWIG 对比"}
+- {en: "single-world intervention graph (SWIG)", zh: "单世界干预图（SWIG）", note: "Richardson & Robins 提出的将处理节点分裂为自然取值与固定干预值两半的图形工具，统一因果图与潜在结局框架"}
+- {en: "natural value of treatment", zh: "治疗的自然取值", note: "SWIG 中分裂节点的左半部分，表示若不加干预该个体本会自然接受的治疗值"}
+- {en: "decision node; intervention node", zh: "干预节点", note: "因果图或 SWIG 中代表外生干预或决策的节点；decision node 随文可译“决策节点”"}
+- {en: "parent; child; ancestor; descendant; non-descendant", zh: "父节点／子节点／祖先节点／后代节点／非后代节点", note: "因果图与 DAG 中的亲缘关系节点术语；树模型中的 node 沿用已有表“结点”以示区分"}
+- {en: "directed path", zh: "有向路径", note: "因果图中所有箭头首尾相接指向同一方向的路径；已有表 causal pathway 译“因果路径”"}
+- {en: "blocked path; open path", zh: "阻断路径／开放路径", note: "给定条件变量集后被阻断（不传递关联）或保持开放（传递关联）的路径"}
+- {en: "collider", zh: "对撞节点", avoid: ["碰撞变量", "对撞机"], note: "路径上同时有两条箭头指向的节点（如 A -> C <- Y）；不控制时天然阻断路径，控制它或其后代反而打开路径导致选择偏倚"}
+- {en: "d-separation; d-connected", zh: "d-分离", note: "因果图中依据路径阻断规则判断给定变量集下条件独立性的图论准则；d-connected 译“d-连通”"}
+- {en: "faithfulness", zh: "忠实性", note: "因果图上全部 d-连通路径均对应概率分布中的统计关联，无恰好相互抵消的路径"}
+- {en: "Markov factorization; causal Markov condition", zh: "Markov 因子分解", note: "给定父节点时，每个节点条件独立于其全部非后代节点；causal Markov condition 译“因果 Markov 条件”"}
+- {en: "backdoor path", zh: "后门路径", note: "连接处理 A 与结局 Y 且以指向 A 的箭头起始的非因果路径"}
+- {en: "backdoor criterion; generalized backdoor criterion", zh: "后门准则", note: "判断协变量集是否足以阻断全部后门路径且不含处理后代的图论准则；generalized backdoor criterion 译“广义后门准则”（用于时变处理）"}
+- {en: "front-door criterion; front-door formula", zh: "前门准则", note: "借助不受混杂的完全中介变量在存在未测量混杂时识别因果效应的图论准则；front-door formula 译“前门公式”"}
+- {en: "do-calculus; do-operator", zh: "do-演算", note: "Pearl 结构因果模型中表示外生干预 do(A=a)（do-算子）及将其化归为观测分布的三条推理规则"}
+- {en: "nonparametric structural equation model (NPSEM); NPSEM-IE", zh: "非参数结构方程模型（NPSEM）", note: "因果图对应的结构方程表述；NPSEM-IE 指带独立误差假定（implicit 跨世界独立性）的 NPSEM，区别于更弱的 FFRCISTG"}
+- {en: "finest fully randomized causally interpreted structured tree graph (FFRCISTG)", zh: "最细完全随机因果解释结构树图（FFRCISTG）", note: "Robins 提出的反事实模型，不要求跨世界独立性，较 NPSEM-IE 假定更弱，见 What If 6.2 节与第 23 章"}
+- {en: "structural equation model (SEM); triangular structural equation model", zh: "结构方程模型（SEM）", note: "以结构方程刻画变量间因果生成机制的模型；triangular SEM 译“三角结构方程模型”"}
+- {en: "causal discovery", zh: "因果发现", note: "从观测数据中反向学习或推断底层因果图结构的方法"}
+- {en: "unmeasured confounding; unmeasured confounder", zh: "未测量混杂", note: "已有表 confounding 译“混杂”（共同病因导致的偏倚结构）、confounder 译“混杂因素”（用于阻断后门路径的协变量），二者概念严格区分不可混译；unmeasured confounder 译“未测量混杂因素”"}
+- {en: "confounding adjustment", zh: "混杂调整", note: "通过阻断后门路径消除混杂的过程；sufficient set for confounding adjustment 译“混杂调整充分集”，valid adjustment set 译“有效调整集”"}
+- {en: "sufficient set for confounding adjustment; valid adjustment set", zh: "混杂调整充分集"}
+- {en: "confounding by indication; channeling", zh: "适应证混杂", note: "临床观察性研究中因病情严重度或用药适应证影响处方决策所致的混杂；channeling 译“导向偏倚”"}
+- {en: "surrogate confounder", zh: "代理混杂因素", note: "并非真实共同病因、但与未测量混杂因素相关而可用于部分调整的协变量"}
+- {en: "hidden variable", zh: "隐藏变量", note: "What If 9.5 节：补入非因果图使其成为因果图的未观测潜在变量；区别于已有表 latent variable（潜变量）"}
+- {en: "omitted variable bias (OVB)", zh: "遗漏变量偏倚（OVB）", note: "计量经济学中对未控制混杂因素所致偏倚的惯称"}
+- {en: "good control; bad control", zh: "良性控制变量／不良控制变量", note: "Chernozhukov 第 11 章分类：控制不良控制变量（如对撞节点、中介变量、纯工具变量）会引入或放大偏倚"}
+- {en: "M-bias", zh: "M-偏倚", note: "呈 M 形因果结构中控制处理前对撞节点反而打开非因果路径引入的选择偏倚"}
+- {en: "bias amplification; Z-bias", zh: "偏倚放大", note: "控制仅影响处理而不直接影响结局的工具变量（或近似工具变量 Z）导致未测量混杂偏倚被放大的现象，Ding 16.3 节称 Z-偏倚"}
+- {en: "overadjustment; overadjustment for mediators", zh: "过度调整", note: "控制位于处理到结局因果路径上的中介变量或对撞节点所致的偏倚"}
+- {en: "reverse causation; reverse causation bias", zh: "反向因果", note: "结局（或其临床前期状态）反过来影响暴露或处理测量导致的偏倚"}
+- {en: "systematic bias", zh: "系统偏倚", note: "由混杂、选择偏倚或测量偏倚导致的不随样本量增大而消失的偏倚，与已有表 sampling variability（抽样变异）相对；已有表 bias 译“偏倚”"}
+- {en: "bias under the null; bias under the alternative", zh: "原假设下的偏倚／备择假设下的偏倚", note: "What If 第 6、8 章区分真实因果效应为零（原假设）与非零（备择假设）情形下的偏倚结构"}
+- {en: "collider bias; Berkson's bias; Heckman selection bias", zh: "对撞偏倚", note: "控制对撞节点（含按共同效应筛选样本）所致的选择偏倚；已有表 selection bias 译“选择偏倚”"}
+- {en: "selection bias under the null; selection bias under the alternative", zh: "原假设下的选择偏倚／备择假设下的选择偏倚", note: "已有表 selection bias 译“选择偏倚”；选择偏倚源于对共同效应（对撞节点）取条件，区别于共同病因所致的混杂，也区别于 censoring（删失）"}
+- {en: "healthy worker bias", zh: "健康工人偏倚", note: "在职或长期在岗人群较普通人群更健康所致的混杂或选择偏倚"}
+- {en: "self-selection bias; volunteer bias", zh: "自选择偏倚", note: "研究对象自行决定参与或选择处理所导致的选择偏倚；volunteer bias 译“志愿者偏倚”"}
+- {en: "nonresponse bias; missing data bias", zh: "无应答偏倚", note: "因部分对象拒绝应答或数据缺失而导致的选择偏倚；missing data bias 译“缺失数据偏倚”"}
+- {en: "differential loss to follow-up", zh: "差异性失访", note: "已有表 loss to follow-up 译“失访”；失访概率同时与处理和结局危险因素相关时产生选择偏倚"}
+- {en: "selection on unobservables", zh: "基于不可观测变量的选择", note: "与 selection on observables（基于可观测变量的选择）相对，存在未测量混杂或选择偏倚"}
+- {en: "selection without bias", zh: "无偏倚选择", note: "What If 8.6 节：某些尺度下即使对选择节点取条件也未对特定效应度量产生偏倚的情形"}
+- {en: "measurement bias; information bias", zh: "测量偏倚", note: "由变量测量误差或错分导致的系统偏倚；已有表 measurement error 译“测量误差”；流行病学传统常称“信息偏倚”"}
+- {en: "recall bias", zh: "回忆偏倚", note: "病例对照或回顾性研究中结局状态影响研究对象对既往暴露回忆准确性所致的差异性测量偏倚"}
+- {en: "misclassification", zh: "错分", note: "分类变量的测量误差；区别于已有表分类预测模型的 misclassification error（误分类误差）"}
+- {en: "independent measurement error; dependent measurement error", zh: "独立测量误差／相依测量误差", note: "处理与结局的测量误差是否彼此独立，见 What If 9.2 节"}
+- {en: "nondifferential measurement error; differential measurement error", zh: "非差异性测量误差／差异性测量误差", note: "处理测量误差是否独立于结局（或结局测量误差是否独立于处理）"}
+# ---- 六、调整方法、倾向评分、平衡加权与结构模型 ----
+- {en: "stratification", zh: "分层", note: "按协变量取值将样本划分为同质层，既用于混杂调整也用于识别效应修饰；已有表 stratum 译“层”、stratification variable 译“分层变量”"}
+- {en: "restriction", zh: "限定", note: "仅纳入协变量取特定值的研究对象以控制混杂的设计调整方法，见 What If 4.4 节"}
+- {en: "standardization", zh: "标准化", note: "对各层条件结局均值按目标总体混杂因素分布加权平均；单时点处理下与已有表 g-formula（g 公式）等价，时变处理下需推广为广义 g 公式"}
+- {en: "outcome regression", zh: "结局回归", note: "建立结局关于处理与协变量的条件期望回归模型，是标准化／代入 g 公式的基础"}
+- {en: "inverse probability weighting (IPW); inverse probability of treatment weighting (IPTW); inverse propensity score weighting", zh: "逆概率加权（IPW）", note: "已有表 inverse probability weights 译“逆概率权重”；以接受实际处理条件概率的倒数加权构造伪总体以消除混杂"}
+- {en: "pseudo-population", zh: "伪总体", note: "经逆概率加权后构造出的、其中处理与已测混杂因素不再相关的加权总体"}
+- {en: "stabilized weights", zh: "稳定化权重", note: "分子引入处理边际（或仅依赖基线）概率的逆概率权重，用于降低权重方差"}
+- {en: "nonstabilized weights", zh: "非稳定化权重", note: "分子恒为 1 的原始逆概率权重，在非饱和模型或近正性违背时方差较大"}
+- {en: "Horvitz-Thompson estimator", zh: "Horvitz–Thompson 估计量", note: "以样本量 n 为分母的经典逆概率加权估计量"}
+- {en: "Hajek estimator", zh: "Hájek 估计量", note: "以逆概率权重之和进行归一化的加权估计量，通常比 Horvitz–Thompson 估计量方差更小"}
+- {en: "balancing score", zh: "平衡评分", note: "满足给定其取值后协变量与处理条件独立（L 独立于 A | b(L)）的协变量函数；已有表 propensity score（倾向评分）是最粗的平衡评分"}
+- {en: "prognostic score", zh: "预后评分", note: "在未处理组中总结影响潜在结局 Y^0 信息的协变量函数，与倾向评分对偶"}
+- {en: "covariate balance", zh: "协变量平衡", note: "加权、匹配或随机化后处理组与对照组协变量分布一致的程度，常用标准化均值差检验"}
+- {en: "propensity score matching", zh: "倾向评分匹配", note: "已有表 matching 译“匹配”；按倾向评分相近配对，通常估计 ATT 或匹配总体上的效应"}
+- {en: "frequency matching", zh: "频数匹配", note: "使对照组与处理组在特定协变量上的边际分布一致的匹配方式"}
+- {en: "matched population", zh: "匹配总体", note: "经匹配筛选后实际保留下来用于效应比较的子总体，其因果效应未必等于原目标总体的 ATE"}
+- {en: "propensity score stratification", zh: "倾向评分分层", note: "按倾向评分分位数分层后在层内比较并合并的调整方法"}
+- {en: "propensity score weighting", zh: "倾向评分加权", note: "利用倾向评分构造权重（如 IPW、ATT 权重、重叠权重）以平衡协变量"}
+- {en: "Abadie-Imbens matching estimator", zh: "Abadie–Imbens 匹配估计量", note: "带回归偏倚校正与大样本方差公式的最近邻协变量匹配估计量，见 Ding 第 15 章"}
+- {en: "covariate-balancing propensity score (CBPS)", zh: "协变量平衡倾向评分（CBPS）", note: "在估计倾向评分时直接施加协变量矩平衡条件以增强稳健性，见 Wager 7.1 节"}
+- {en: "entropy balancing", zh: "熵平衡", note: "直接求解满足协变量矩平衡约束且偏离均匀权重熵最小的平衡权重，见 Wager 第 7 章"}
+- {en: "balancing weights", zh: "平衡权重", note: "绕过显式倾向评分建模、直接以协变量平衡与方差控制为目标优化求解的权重"}
+- {en: "minimax linear estimation", zh: "极小极大线性估计", note: "在给定函数类上极小化最坏情况均方误差的线性加权因果效应估计方法，见 Wager 7.2 节"}
+- {en: "Riesz representer", zh: "Riesz 表示元", note: "将线性泛函估计目标表示为加权平均 E[gamma(X,W)Y] 的函数 gamma，统一 IPW 与自动去偏机器学习"}
+- {en: "Mantel-Haenszel method", zh: "Mantel–Haenszel 法", note: "跨层加权合并条件比值比或风险比的经典流行病学方法"}
+- {en: "pooling", zh: "合并", note: "将各层条件效应按权重汇总为单一汇总效应的操作，见 What If 4.6 节"}
+- {en: "transportability", zh: "可迁移性", note: "将研究样本中的因果效应外推至外部目标总体的条件与方法，见 What If 4.3 节"}
+- {en: "generalizability", zh: "可推广性", note: "将嵌套于来源总体内的研究样本因果效应推广至该来源总体的性质"}
+- {en: "structural model", zh: "结构模型", note: "对反事实结局分布（而非仅观测条件均值）建模的模型，区别于 predictive model（预测模型），见 What If 15.5 节"}
+- {en: "predictive model", zh: "预测模型", note: "仅对观测数据条件分布 E[Y|A,L] 建模以做预测的模型，不必然赋予参数因果含义"}
+- {en: "marginal structural mean model", zh: "边际结构均值模型", note: "已有表 marginal structural models 译“边际结构模型”；对反事实边际均值建模并通过 IPW 估计"}
+- {en: "marginal structural logistic model", zh: "边际结构 logistic 模型", note: "用于二分类结局、对反事实边际对数比值建模的边际结构模型"}
+- {en: "faux marginal structural model", zh: "伪边际结构模型", note: "What If 12.5 节：形式类似边际结构模型、但对全部混杂因素 L 取条件因而无需 IPW 加权的模型"}
+- {en: "structural nested mean model (SNMM)", zh: "结构嵌套均值模型（SNMM）", note: "已有表 structural nested models 译“结构嵌套模型”；对条件处理效应（blip 函数）建模并用 g 估计求解；前加 additive/multiplicative 分别译“加性／乘性结构嵌套均值模型”"}
+- {en: "rank preservation; additive rank preservation; local rank preservation", zh: "秩保持", note: "What If 14.4、21.4 节：假定改变处理不改变个体潜在结局排序的强假定；用于直观理解结构嵌套模型，但 g 估计本身不要求秩保持"}
+# ---- 七、双重稳健、TMLE 与去偏机器学习 ----
+- {en: "doubly robust estimator; double robustness", zh: "双重稳健估计量", note: "同时结合处理模型（倾向评分）与结局回归模型，只要两者之一设定正确即可保持相合；double robustness 译“双重稳健性”"}
+- {en: "multiply robust estimator", zh: "多重稳健估计量", note: "允许同时指定多个候选处理模型或结局模型，只要其中之一正确即保持相合"}
+- {en: "augmented inverse probability weighted (AIPW) estimator; augmented inverse probability weighting", zh: "增广逆概率加权（AIPW）估计量", note: "最经典的双重稳健估计量，在结局回归基础上加入逆概率加权残差校正项"}
+- {en: "targeted minimum loss-based estimation (TMLE); targeted maximum likelihood estimation", zh: "目标最小损失估计（TMLE）", note: "基于半参数效率理论的双重稳健代入估计框架，经靶向更新步消除代入偏倚并保证估计值留在参数空间内；What If 中两种全称均简写为 TMLE，后者译“目标极大似然估计”"}
+- {en: "clever covariate", zh: "巧妙协变量", avoid: ["聪明协变量"], note: "TMLE 靶向更新步中由倾向评分构造的辅助协变量，使更新后的代入估计量求解有效影响函数得分方程"}
+- {en: "efficient influence function (EIF); influence function", zh: "有效影响函数（EIF）", note: "刻画半参数估计量一阶渐近展开与渐近方差下界的核心函数，是构造 AIPW、TMLE、DML 得分方程的基础"}
+- {en: "semiparametric efficiency; semiparametric efficiency bound", zh: "半参数效率", note: "正则渐近线性估计量在半参数模型下所能达到的最小渐近方差；semiparametric efficiency bound 译“半参数效率界”"}
+- {en: "double and debiased machine learning (DML); debiased machine learning; double machine learning", zh: "双重／去偏机器学习（DML）", note: "Chernozhukov 等提出的结合 Neyman 正交得分与交叉拟合的机器学习因果推断框架；按原书可分别译“去偏机器学习”“双重机器学习”"}
+- {en: "doubly robust machine learning estimator", zh: "双重稳健机器学习估计量", note: "What If 18.4 节对结合机器学习与交叉拟合的 AIPW／TMLE／DML 类估计量的统称"}
+- {en: "Neyman orthogonality; Neyman orthogonal score", zh: "Neyman 正交性", note: "目标参数的得分方程对多余函数估计误差的一阶方向导数为零，从而消除机器学习正则化偏倚的一阶影响，见 Chernozhukov 第 4、9 章"}
+- {en: "nuisance function", zh: "多余函数", avoid: ["讨厌函数", "冗余函数"], note: "与已有表 nuisance parameter（多余参数）一致，指 DML／DR 中非主要推断目标但需辅助估计的高维函数（如倾向评分与结局条件均值）；详见 notes.md"}
+- {en: "cross-fitting", zh: "交叉拟合", avoid: ["交叉拟合法"], note: "将样本分成 K 折，用其余 K-1 折估计多余函数并在本折求得分，消除机器学习过拟合偏倚且不损失样本效率"}
+- {en: "sample splitting", zh: "样本拆分", note: "将样本分为辅助样本与主样本分别估计多余函数和目标参数，交叉拟合为其多折轮换推广；区别于已有表 split-sample validation（样本拆分验证）"}
+- {en: "partialling-out", zh: "剔除协变量影响", avoid: ["部分去除", "局部剔除"], note: "基于 FWL 定理分别对结局与处理回归协变量取残差后再回归，构造部分线性模型的 Neyman 正交得分，见 Chernozhukov 第 1、4、9 章"}
+- {en: "Frisch-Waugh-Lovell (FWL) theorem", zh: "Frisch–Waugh–Lovell（FWL）定理", note: "刻画多元线性回归中单个回归系数等价于先对其他协变量做残差化（局部剔除）后再回归的定理"}
+- {en: "partially linear regression model (PLM)", zh: "部分线性回归模型（PLM）", note: "已有表 partially linear model 译“部分线性模型”；形如 Y = theta D + g(X) + eps，见 Chernozhukov 9.2 节"}
+- {en: "interactive regression model (IRM)", zh: "交互回归模型（IRM）", note: "Chernozhukov 9.3 节允许处理与协变量任意非参数交互的回归模型 Y = g(D, X) + eps，用于 ATE／ATT／GATE 的 DML 推断"}
+- {en: "double lasso", zh: "双重 lasso", note: "分别用 lasso 回归结局与处理以实现局部剔除的高维推断方法，满足 Neyman 正交性，见 Chernozhukov 第 4 章"}
+- {en: "double selection", zh: "双重选择", note: "取结局 lasso 与处理 lasso 选中协变量的并集再做 OLS 推断的 Neyman 正交方法"}
+- {en: "debiased lasso", zh: "去偏 lasso", note: "通过近似精度矩阵校正高维 lasso 正则化偏倚以构造渐近正态置信区间的方法"}
+- {en: "regularization bias", zh: "正则化偏倚", note: "高维正则化或机器学习收缩导致的偏倚，直接代入朴素估计量会破坏置信区间覆盖率"}
+- {en: "Post-Lasso", zh: "后 lasso（Post-Lasso）", note: "先用 lasso 筛选非零变量再在其上做无惩罚 OLS 的两步估计量，见 Chernozhukov 第 3 章"}
+- {en: "adaptive inference", zh: "自适应推断", note: "即使事先未知多余参数真值，渐近分布仍与已知多余参数时相同的统计推断性质，见 Chernozhukov 1.4 节"}
+- {en: "bias-aware inference", zh: "偏倚感知推断", note: "在置信区间构造中显式计入非参数平滑有限样本最大偏倚的推断方法，见 Wager 第 8 章 RDD"}
+- {en: "honest confidence interval", zh: "诚实置信区间", note: "在所考虑的整个参数空间上一致达到名义覆盖概率的置信区间，见 What If 10.2 节"}
+- {en: "calibrated confidence interval; valid confidence interval", zh: "校准置信区间／有效置信区间", note: "覆盖率恰好等于名义水平称校准置信区间，不低于名义水平称有效置信区间，见 What If 10.2 节"}
+- {en: "compatibility interval", zh: "相容区间", note: "What If 10.2 节提及的部分学者建议用以替代“置信区间”的表述"}
+# ---- 八、异质性处理效应、因果森林与策略学习 ----
+- {en: "meta-learner", zh: "元学习器", note: "以任意预测机器学习算法作为基学习器来估计 CATE 的通用框架（包括 S/T/X/R/DR-学习器），见 Chernozhukov 第 15 章"}
+- {en: "S-learner", zh: "S-学习器", note: "将处理作为普通特征纳入单一（Single）预测模型并作差估计 CATE 的元学习器"}
+- {en: "T-learner", zh: "T-学习器", note: "在处理组与对照组分别拟合两个（Two）结局预测模型后作差估计 CATE 的元学习器"}
+- {en: "X-learner", zh: "X-学习器", note: "两阶段插补个体处理效应并按倾向评分加权融合的 CATE 元学习器，在两组样本量悬殊时具优势"}
+- {en: "R-learner; R-loss; Robinson transformation", zh: "R-学习器", note: "Nie & Wager 基于 Robinson 变换（残差化目标函数 R-损失）提出的正交损失型 CATE 估计方法，见 Wager 第 4 章与 Chernozhukov 第 15 章"}
+- {en: "DR-learner", zh: "DR-学习器", note: "以双重稳健（AIPW）伪结局作为回归目标学习 CATE 的元学习器"}
+- {en: "doubly robust pseudo-outcome", zh: "双重稳健伪结局", note: "由 AIPW 影响函数得分构造的条件期望等于 CATE 的伪结局变量"}
+- {en: "causal tree", zh: "因果树", note: "以最大化组间处理效应异质性为切分准则并结合诚实切分的决策树"}
+- {en: "causal forest", zh: "因果森林", note: "Wager & Athey 提出的基于诚实因果树与子抽样、具备渐近正态性与点态置信区间的非参数 CATE 估计方法"}
+- {en: "generalized random forest (GRF)", zh: "广义随机森林（GRF）", note: "将随机森林推广为自适应局部加权矩方程求解器的统一框架，因果森林为其核心特例"}
+- {en: "orthogonal random forest", zh: "正交随机森林", note: "结合局部 Neyman 正交矩方程与随机森林估计高维异质性处理效应的方法"}
+- {en: "honest tree; honesty", zh: "诚实树", note: "将训练样本拆为两份，分别用于确定树切分结构与估计叶结点参数，消除自适应切分偏倚；honesty 译“诚实性”"}
+- {en: "best linear predictor (BLP)", zh: "最优线性预测子（BLP）", note: "Chernozhukov 第 1、14、15 章中将 CATE 投影至线性基函数以实现异质性检验与稳健推断的工具；区别于已有表混合模型的 BLUP（最佳线性无偏预测子）"}
+- {en: "uplift curve; uplift modeling", zh: "增益曲线", note: "评估 CATE 排序效果、刻画按预测效应从高到低干预时的累计增量收益曲线；uplift modeling 译“增益建模”"}
+- {en: "Treatment Operating Characteristic (TOC) curve; Area Under the TOC (AUTOC)", zh: "处理工作特征（TOC）曲线", note: "衡量优先干预前 q 比例高分人群的平均效应超出 ATE 之差的曲线，见 Chernozhukov 15.3 节；AUTOC 译“TOC 曲线下面积”"}
+- {en: "Qini curve", zh: "Qini 曲线", note: "等于 TOC 曲线乘以干预比例 q 的增益评估曲线，类比分类模型中的 Gini 曲线"}
+- {en: "Rank-Weighted Average Treatment Effect (RATE)", zh: "秩加权平均处理效应（RATE）", note: "对 TOC 曲线按优先次序加权积分的 CATE 异质性排序检验统计量，涵盖 AUTOC 与 Qini 系数"}
+- {en: "covariate shift", zh: "协变量偏移", note: "处理组与对照组之间（或训练总体与目标总体之间）协变量分布不一致的现象，见 Chernozhukov 15.1 节"}
+- {en: "policy learning", zh: "策略学习", note: "从观测或试验数据中学习最优个性化处理分配规则的方法，见 Wager 第 5 章"}
+- {en: "policy evaluation; off-policy evaluation", zh: "策略评估", note: "估计给定候选策略预期平均结局的问题；利用由另一历史策略采集的数据评估新策略称“离策略评估”"}
+- {en: "personalized policy; individualized treatment rule (ITR)", zh: "个性化策略", note: "将个体特征映射到推荐处理的决策函数；临床与生物统计常称“个体化处理规则（ITR）”"}
+- {en: "empirical welfare maximization (EWM)", zh: "经验福利最大化（EWM）", note: "在给定策略类中最大化 AIPW 估计策略价值以学习最优处理规则的方法，见 Wager 5.2 节"}
+- {en: "regret", zh: "遗憾", note: "所选策略或在线学习算法的期望价值与最优策略期望价值之差，见 Wager 第 5–6 章"}
+- {en: "adaptive experiment", zh: "自适应试验", note: "依据已收集结局数据动态调整后续个体处理分配概率的序贯试验，见 Wager 第 6 章"}
+- {en: "multi-armed bandit; contextual bandit", zh: "多臂老虎机", note: "平衡探索与利用以极小化累积遗憾的序贯决策框架；依赖协变量特征时称“上下文老虎机”"}
+- {en: "Markov decision process (MDP)", zh: "Markov 决策过程（MDP）", note: "状态转移满足 Markov 性质的多阶段动态决策模型，见 Wager 第 15 章"}
+- {en: "Q-learning; A-learning", zh: "Q-学习／A-学习", note: "多阶段动态处理方案的经典估计方法：Q-学习建模条件期望（Q 函数），A-学习对优势／blip 函数建模并具双重稳健性"}
+# ---- 九、敏感性分析、代理控制与推断原则 ----
+- {en: "Cornfield inequality; Cornfield-type sensitivity analysis", zh: "Cornfield 不等式", note: "定量刻画未测量混杂需达到何种强度才能完全解释观测风险比关联的经典敏感性分析方法，见 Ding 17.1 节"}
+- {en: "E-value", zh: "E 值", note: "VanderWeele & Ding 提出的基于风险比尺度的敏感性指标：完全解释掉观测关联所需的未测量混杂因素与处理及结局的最小关联强度，见 Ding 第 17 章"}
+- {en: "Manski bounds; worst-case bounds", zh: "Manski 界", note: "不依赖无混杂假定、仅用结局取值有界性给出的最坏情况部分识别区间，见 Ding 18.2 节"}
+- {en: "Rosenbaum sensitivity analysis; Rosenbaum bounds", zh: "Rosenbaum 敏感性分析", note: "针对配对观察性研究，量化未测量混杂导致处理分配比值偏离 Gamma 对随机化检验最坏情况 P 值影响的界，见 Ding 第 19 章"}
+- {en: "Cinelli-Hazlett sensitivity analysis", zh: "Cinelli–Hazlett 敏感性分析", note: "基于遗漏变量偏倚与偏决定系数（偏 R^2）量化未测量混杂对回归／DML 因果估计影响的敏感性分析，见 Chernozhukov 12.2 节"}
+- {en: "negative control; negative outcome control; negative exposure control", zh: "阴性对照", note: "理论上不受处理影响（阴性结局对照）或不直接影响结局（阴性暴露对照）但共享未测量混杂结构的辅助变量，用于检验无混杂假定，见 What If 7.6 节与 Ding 16.2 节"}
+- {en: "placebo test; falsification test", zh: "安慰剂检验", note: "在理论上因果效应必为零的情景（假想处理、假想断点或事前时期）中检验识别假定是否被违背；falsification test 译“证伪检验”"}
+- {en: "proximal causal inference", zh: "近端因果推断", note: "利用成对的处理代理与结局代理变量在存在未测量混杂时非参数识别因果效应的方法，见 What If 7.6 节与 Chernozhukov 12.6 节"}
+- {en: "proxy control", zh: "代理控制变量", note: "对未测量混杂因素提供含噪测量的辅助变量，见 Chernozhukov 12.5 节"}
+- {en: "Bradford Hill criteria", zh: "Bradford Hill 准则", note: "流行病学中综合评判暴露与结局因果联系强弱的九条经典准则，见 Ding 17.4 节"}
+- {en: "conditionality principle; ancillarity; continuity principle", zh: "条件性原则", note: "What If 10.4 节讨论的有限样本统计推断基础原则；ancillarity 译“辅助性”，continuity principle 译“连续性原则”"}
+# ---- 十、工具变量与孟德尔随机化 ----
+- {en: "instrumental variable (IV); instrument", zh: "工具变量（IV）", note: "满足相关性、排他性限制与外生性（可交换性）三大工具条件，用于在存在未测量混杂时识别因果效应的变量"}
+- {en: "instrumental conditions", zh: "工具变量条件", note: "有效工具变量须满足的相关性、排他性限制与无混杂（独立性）三项基本条件"}
+- {en: "relevance condition", zh: "相关性条件", note: "工具变量条件之一：工具变量与处理之间存在非零统计关联（唯一可由数据直接检验的条件）"}
+- {en: "exclusion restriction", zh: "排他性限制", avoid: ["排除限制"], note: "工具变量条件之一：工具变量仅通过影响处理作用于结局，不存在绕过处理的直接因果效应"}
+- {en: "monotonicity; no defiers", zh: "单调性", note: "工具变量第四识别条件之一：工具变量对所有个体接受处理的影响方向一致（即无违抗者），用以识别 LATE／CACE；亦用于充分病因模型"}
+- {en: "effect homogeneity; homogeneity in IV estimation", zh: "效应齐性", note: "已有表 homogeneity 译“齐性”；工具变量点识别总体平均因果效应所需的替代第四条件，见 What If 16.3 节"}
+- {en: "causal instrument", zh: "因果工具变量", note: "本身对处理具有直接因果效应的工具变量，区别于 surrogate instrument（代理工具变量）"}
+- {en: "surrogate instrument", zh: "代理工具变量", note: "本身不直接影响处理、仅与真实因果工具变量共享共同病因的变量，见 What If 16.1 节"}
+- {en: "candidate instrument", zh: "候选工具变量", note: "尚未完全确认满足全部工具变量条件的待评估变量"}
+- {en: "weak instrument; weak identification", zh: "弱工具变量", note: "工具变量与处理关联过弱，导致常规 2SLS 有限样本偏倚严重且 Wald 置信区间失效；weak identification 译“弱识别”"}
+- {en: "usual IV estimand; Wald estimator; Wald estimand", zh: "常规工具变量估计目标", note: "结局对工具的关联与处理对工具的关联之比；对应样本估计量称“Wald 估计量”"}
+- {en: "two-stage least squares (2SLS); TSLS", zh: "两阶段最小二乘法（2SLS）", note: "线性工具变量模型的标准估计方法；Ding 中简称 TSLS"}
+- {en: "indirect least squares (ILS)", zh: "间接最小二乘法（ILS）", note: "恰好识别线性工具变量模型中通过约化式回归系数之比求解结构参数的方法，见 Ding 23.6 节"}
+- {en: "just-identified", zh: "恰好识别", note: "工具变量个数等于内生处理变量个数的情形"}
+- {en: "over-identified", zh: "过度识别", note: "工具变量个数多于内生处理变量个数的情形，允许做过度识别检验"}
+- {en: "Anderson-Rubin test; Fieller-Anderson-Rubin (FAR) confidence set", zh: "Anderson–Rubin 检验", note: "对弱工具变量稳健的精确假设检验与置信集构造方法（FAR 置信集），见 Ding 21.4 节与 Chernozhukov 13.3 节"}
+- {en: "local average treatment effect (LATE)", zh: "局部平均处理效应（LATE）", note: "计量经济学与 Chernozhukov、Wager 常用，在单调性假定下指依从者亚群内的平均因果效应；数学上等价于 CACE，按原书用词分别译出"}
+- {en: "complier average causal effect (CACE); effect in the compliers", zh: "依从者平均因果效应（CACE）", note: "生物统计、Ding 与 What If 常用，数学上等价于 LATE（局部平均处理效应），按原书用词分别译出"}
+- {en: "compliance; noncompliance", zh: "依从", note: "试验或工具变量语境中按分配接受处理的程度；已有表 adherence 译“依从性”；noncompliance 译“不依从”"}
+- {en: "encouragement design", zh: "鼓励设计", note: "无法强制施加处理时，将随机鼓励作为工具变量诱导个体接受处理的试验设计，见 Ding 第 21 章"}
+- {en: "compliance types", zh: "依从类型", note: "按个体在工具变量各取值下的潜在处理向量划分的四类潜在主层（依从者、始终接受者、从不接受者、违抗者）"}
+- {en: "complier", zh: "依从者", note: "潜在处理随工具变量同步变化的个体（A^{z=1}=1, A^{z=0}=0）"}
+- {en: "always-taker", zh: "始终接受者", note: "无论工具变量取值如何均接受处理的个体（A^{z=1}=1, A^{z=0}=1）"}
+- {en: "never-taker", zh: "从不接受者", note: "无论工具变量取值如何均不接受处理的个体（A^{z=1}=0, A^{z=0}=0）"}
+- {en: "defier", zh: "违抗者", note: "潜在处理与工具变量方向相反的个体（A^{z=1}=0, A^{z=0}=1）；单调性假定排除违抗者"}
+- {en: "instrumental variable inequalities", zh: "工具变量不等式", note: "由工具变量识别假定导出的、可利用观测数据证伪的必要不等式条件，见 Ding 第 22 章"}
+- {en: "Mendelian randomization (MR)", zh: "孟德尔随机化（MR）", note: "利用生殖细胞基因变异遵循孟德尔随机分配规律作为工具变量推断暴露对结局因果效应的方法，见 What If 16.1 节与 Ding 第 25 章"}
+- {en: "single nucleotide polymorphism (SNP)", zh: "单核苷酸多态性（SNP）", note: "孟德尔随机化中最常用的遗传工具变量"}
+- {en: "pleiotropy", zh: "多效性", note: "单个基因变异影响多个表型的现象；不经过目标暴露而直接影响结局的水平多效性会违背排他性限制，见 Ding 第 25 章"}
+- {en: "Egger regression; MR-Egger", zh: "Egger 回归", note: "孟德尔随机化中允许存在定向多效性的汇总统计量加权回归方法，其截距可检验平均多效性偏倚，见 Ding 25.2 节"}
+- {en: "InSIDE assumption", zh: "InSIDE 假定", note: "“工具强度独立于直接效应”假定（Instrument Strength Independent of Direct Effect），是 MR-Egger 一致估计的关键条件"}
+- {en: "linkage disequilibrium", zh: "连锁不平衡", note: "不同基因位点等位基因之间的非随机关联，在孟德尔随机化中可能通过关联多效基因引入混杂"}
+- {en: "population stratification", zh: "人群分层", note: "样本包含遗传背景与结局基线风险均不同的亚群，在孟德尔随机化中可造成遗传工具与结局的混杂"}
+# ---- 十一、因果中介与主分层 ----
+- {en: "causal mediation; mediation analysis", zh: "因果中介", note: "将总因果效应分解为经由中介变量的间接效应与不经由中介变量的直接效应；mediation analysis 译“中介分析”"}
+- {en: "mediator", zh: "中介变量", avoid: ["媒介变量"], note: "位于处理指向结局因果路径上的处理后变量；已有表 intermediate variable 译“中间变量”"}
+- {en: "controlled direct effect (CDE)", zh: "受控直接效应（CDE）", note: "将中介变量外生固定于特定值 M=m 时处理对结局的因果效应 E[Y^{a=1,m}-Y^{a=0,m}]，无需跨世界假定，见 What If 22.1 节与 Ding 第 28 章"}
+- {en: "natural direct effect (NDE)", zh: "自然直接效应（NDE）", note: "将中介变量保持在未处理自然取值 M^{a=0} 时改变处理的因果效应；Ding 称 NDE，What If 第 23 章称 pure direct effect（纯直接效应），按原书分别译出"}
+- {en: "pure direct effect", zh: "纯直接效应", note: "What If 第 23 章沿用 Robins & Greenland 对自然直接效应 E[Y^{a=1,M^{a=0}}-Y^{a=0,M^{a=0}}] 的称呼"}
+- {en: "natural indirect effect (NIE)", zh: "自然间接效应（NIE）", note: "固定处理于 a=1 而使中介从 M^{a=0} 变为 M^{a=1} 所致效应；Ding 称 NIE，What If 第 23 章称 total indirect effect（总间接效应），按原书分别译出"}
+- {en: "total indirect effect", zh: "总间接效应", note: "What If 第 23 章对自然间接效应 E[Y^{a=1,M^{a=1}}-Y^{a=1,M^{a=0}}] 的称呼，与纯直接效应相加等于总因果效应"}
+- {en: "nested potential outcome", zh: "嵌套潜在结局", note: "因果中介分析中形如 Y(a, M(a')) 的跨世界潜在结局，见 Ding 27.2 节"}
+- {en: "cross-world independence", zh: "跨世界独立性", note: "要求不同反事实干预世界中的潜在结局与潜在中介相互独立（如 Y^{a,m} 独立于 M^{a^*} | L），原则上无法由任何随机试验直接检验，见 What If 23.1 节"}
+- {en: "mediation formula", zh: "中介公式", note: "Pearl 给出的自然直接／间接效应非参数识别公式，在可分效应视角下对应 g 公式，见 What If 23.2 节与 Ding 27.3 节"}
+- {en: "Baron-Kenny method", zh: "Baron–Kenny 法", note: "经典线性回归中介分析的系数乘积法与系数差法，见 Ding 27.4 节"}
+- {en: "separable effects; separable direct effect; separable indirect effect", zh: "可分效应", note: "Robins–Richardson–Stensrud 提出的干预主义中介与竞争风险理论：将处理分解为仅直接作用于结局与仅作用于中介的两个可独立干预组分，使中介假定原则上可被试验证伪，见 What If 23.3–23.4 节"}
+- {en: "principal stratification; principal strata", zh: "主分层", avoid: ["主要分层"], note: "Frangakis & Rubin 提出的按处理后变量在各处理水平下的联合潜在取值定义处理前潜在亚群（主层）的方法，避免直接调整处理后变量引入对撞偏倚，见 Ding 第 26 章"}
+- {en: "principal stratum direct effect", zh: "主层直接效应", note: "在中介取值不受处理改变的主层（M^1 = M^0）内定义的因果效应，见 What If 22.1 节"}
+- {en: "principal score", zh: "主层评分", note: "给定基线协变量时个体属于某一主层的条件概率，见 Ding 26.5 节"}
+- {en: "principal ignorability", zh: "主层可忽略性", note: "给定基线协变量后不同主层内潜在结局分布均值相等的识别假定，见 Ding 26.5 节"}
+- {en: "truncation by death", zh: "死亡截断", note: "测量非死亡结局（如生活质量）之前个体已死亡导致结局未定义的问题，见 Ding 26.4 节"}
+- {en: "survivor average causal effect (SACE)", zh: "存活者平均因果效应（SACE）", note: "死亡截断问题中在“无论是否处理均存活”主层内定义的唯一有明确定义的因果效应，见 Ding 26.4 节"}
+# ---- 十二、时变治疗、g 方法与目标试验模拟 ----
+- {en: "time-varying treatment", zh: "时变治疗", note: "随访期间治疗状态随时间演变的多时点治疗，区别于单时点基线治疗；与已有表 time-varying covariate（时变协变量）一致"}
+- {en: "treatment history", zh: "治疗历史", note: "个体自基线至 k 时刻的完整治疗取值序列"}
+- {en: "time-varying confounding", zh: "时变混杂", note: "随时间演变的混杂结构，常伴随处理-混杂反馈"}
+- {en: "time-varying confounder", zh: "时变混杂因素", note: "随时间变化且同时影响后续处理与结局的混杂变量；与 time-varying confounding（时变混杂）区分"}
+- {en: "treatment-confounder feedback", zh: "治疗-混杂反馈", note: "既往治疗影响后续时变混杂因素，后者又影响后续治疗的循环结构，导致传统回归分层法产生偏倚，必须使用 g 方法，见 What If 第 20 章"}
+- {en: "confounder on the causal pathway", zh: "因果路径上的混杂因素", note: "既是既往处理的后代又是后续处理的混杂因素，即处理-混杂反馈的核心结构"}
+- {en: "treatment strategy; treatment regime; policy; plan", zh: "治疗策略", note: "规定个体在每个随访时点应接受何种治疗的规则；regime 亦译“治疗方案”，策略学习语境下 policy 译“策略”"}
+- {en: "static treatment strategy; static regime", zh: "静态治疗策略", note: "预先固定各时点治疗取值（如“始终治疗”或“始终不治疗”），不随个体随访期间演变的协变量历史变化；区别于 dynamic treatment strategy（动态治疗策略）"}
+- {en: "dynamic treatment strategy; dynamic treatment regime (DTR)", zh: "动态治疗策略", note: "各时点依据个体截至该时点的协变量与治疗历史动态决定下一步治疗的规则（如指标超阈值即启动治疗）；区别于 static treatment strategy（静态治疗策略）"}
+- {en: "deterministic treatment strategy", zh: "确定性治疗策略", note: "对每个给定历史指定唯一治疗值的策略，与 random treatment strategy（随机治疗策略）相对"}
+- {en: "random treatment strategy; stochastic treatment strategy", zh: "随机治疗策略", note: "按给定概率分布随机指定治疗值的策略，与确定性治疗策略相对"}
+- {en: "sustained treatment strategy", zh: "持续治疗策略", note: "跨越多个随访时点持续执行的治疗策略，区别于仅在基线施加的 point treatment（单时点治疗）"}
+- {en: "point treatment", zh: "单时点治疗", note: "仅在单一基线时点决定并施加的治疗，与时变治疗、持续治疗策略相对"}
+- {en: "optimal treatment strategy; optimal dynamic treatment regime", zh: "最优治疗策略", note: "在所有可行策略中使目标结局期望最优的治疗策略"}
+- {en: "g-methods", zh: "g 方法", note: "Robins 提出的一族能处理“处理-混杂反馈”的因果推断方法，包含 g 公式（标准化）、逆概率加权与 g 估计；字母大小写与已有表 g-formula（g 公式）保持一致"}
+- {en: "parametric g-formula; plug-in g-formula", zh: "参数 g 公式", note: "已有表 g-formula 译“g 公式”；用参数模型拟合各期条件协变量与结局分布并代入（或经蒙特卡罗模拟）实现广义标准化，见 What If 第 13、21 章"}
+- {en: "g-computation; g-computation algorithm formula", zh: "g 计算", note: "与已有表 g-formula（g 公式）同义，流行病学与生物统计文献亦称“g 计算算法公式”"}
+- {en: "big g-formula", zh: "大 g 公式", note: "What If 21.6 节：把未测变量也包括在内的 g 公式"}
+- {en: "iterated conditional expectation (ICE) g-formula", zh: "迭代条件期望（ICE）g 公式", note: "自随访终点向基线逐期递推回归条件期望以估计时变处理效应，无需模拟协变量联合分布，见 What If 21.3 节"}
+- {en: "g-estimation", zh: "g 估计", note: "结构嵌套模型的专用估计方法，利用条件可交换性构建估计方程求解 blip 参数，勿与 g 公式混淆，见 What If 第 14、21 章"}
+- {en: "blip function", zh: "blip 函数", note: "结构嵌套模型中度量单个时点施加处理相比未处理的条件增量因果效应函数，保留英文；见 notes.md"}
+- {en: "g-null test", zh: "g 零检验", note: "在精确原假设下利用 g 估计检验时变处理是否存在任何因果效应且不依赖强参数假定的检验，见 What If 20.2 节"}
+- {en: "g-null paradox", zh: "g 零悖论", note: "存在时变混杂时，某些常规参数 g 公式模型在真实因果效应严格为零时必然发生模型误设的悖论，见 What If 21.3 节"}
+- {en: "target trial; target experiment", zh: "目标试验", note: "观察性因果研究在设计阶段明确对标的假想实用性随机试验，见 What If 3.6 节与第 22 章"}
+- {en: "target trial emulation", zh: "目标试验模拟", avoid: ["目标试验仿真"], note: "利用观察性数据逐项对应模拟目标试验方案要素（入组标准、策略、时间零点、结局与分析）以消除自致偏倚的框架"}
+- {en: "sequential emulation", zh: "序贯模拟", note: "对符合多次入组资格的个体在每个时间单位序贯模拟一系列目标试验并合并分析的策略，见 What If 22.4 节"}
+- {en: "time zero", zh: "时间零点", note: "目标试验模拟中入组资格确认、处理策略分配与结局随访同步开始的起始时点；错配会诱发不朽时间偏倚"}
+- {en: "immortal time bias", zh: "不朽时间偏倚", note: "与《生存分析译注》一致；因时间零点设在满足处理定义之前，使处理组在获处理前天然不可能发生结局所致的偏倚"}
+- {en: "grace period", zh: "宽限期", note: "目标处理策略允许个体在满足入组条件后一定时间窗内启动处理的规定，见 What If 22.4 节"}
+- {en: "cloning", zh: "克隆", note: "模拟含宽限期或持续策略的目标试验时，将每个体复制多份分配至各候选策略、偏离策略时人为删失并以逆概率删失加权校正的方法（克隆-删失-加权），见 What If 22.4 节"}
+- {en: "intention-to-treat effect", zh: "意向性治疗效应", note: "已有表 intention to treat 译“意向性治疗”；比较随机分配 Z 本身的因果效应，不考虑后续依从性；严格区别于 per-protocol effect（符合方案效应）与已有表 as-treated analysis（按实际处理分析）"}
+- {en: "modified intention-to-treat analysis; pseudo-intention-to-treat analysis", zh: "改良意向性治疗分析", note: "排除部分随机化后未开始治疗或缺失基线者的变体 ITT 分析；pseudo-ITT 译“伪意向性治疗分析”"}
+- {en: "per-protocol effect", zh: "符合方案效应", avoid: ["按方案效应", "依方案效应"], note: "全体研究对象完全遵循研究方案指定处理策略时的因果效应；区别于 intention-to-treat effect（意向性治疗效应）与已有表 as-treated analysis（按实际处理分析，仅按实际接受处理比较而不看分配组）"}
+- {en: "per-protocol analysis; on-treatment analysis", zh: "符合方案分析", avoid: ["按方案分析"], note: "仅纳入依从方案者的传统分析方法，易引入选择偏倚与混杂；区别于需用 g 方法估计的 per-protocol effect（符合方案效应）与已有表 as-treated analysis（按实际处理分析）；on-treatment analysis 译“在治分析”"}
+- {en: "observational analog", zh: "观察性对应量", note: "目标试验模拟中利用观察性数据定义的、与目标试验 ITT 或符合方案效应相对应的因果效应，见 What If 22.3 节"}
+# ---- 十三、因果生存分析与删失 ----
+- {en: "censoring", zh: "删失", avoid: ["截尾"], note: "与《生存分析译注》一致；未完整观测到个体结局时间的数据机制；What If 将删失建模为干预节点，信息性删失会产生已有表所称 selection bias（选择偏倚），但删失与选择偏倚并非同义词"}
+- {en: "administrative censoring; administrative end of follow-up", zh: "行政删失", note: "因研究到达预定随访截止日期（行政随访终点）导致的删失，见 What If 17.1 节"}
+- {en: "informative censoring; non-informative censoring", zh: "信息性删失／非信息性删失", note: "删失机制与结局风险相关时为信息性删失，会诱发选择偏倚；反之称非信息性删失"}
+- {en: "artificial censoring", zh: "人为删失", note: "目标试验模拟或克隆-删失-加权分析中，当个体偏离既定处理策略时主动将其删失并配合逆概率删失加权"}
+- {en: "risk (epidemiological); cumulative incidence", zh: "风险", note: "随访至 k 时刻前发生结局的累积概率 Pr[T<=k]=1-Pr[T>k]（即累积发生率），分母恒为基线人数；严格区别于 hazard（危险率，分母为 k 时刻仍存活者）与已有表 odds（比值，p/(1-p)）；已有表 risk ratio 译“风险比”、risk difference 译“风险差”"}
+- {en: "hazard; discrete-time hazard", zh: "危险率", note: "截至 k-1 时刻未发生事件者在 k 时刻发生事件的条件概率 Pr[T=k|T>k-1]（连续时间为瞬时条件失效率）；《生存分析译注》中 hazard function 译“风险函数（危险率函数）”，本书第 17 章与 risk（风险）同句对比，统一译“危险率”以消歧，见 notes.md"}
+- {en: "hazard ratio (HR)", zh: "危险率比（HR）", note: "两个处理组危险率之比；《生存分析译注》译“风险比”，但已有表已将 risk ratio 定为“风险比”，本书第 17 章需明确对比 risk ratio 与 hazard ratio，故译“危险率比（HR）”，见 notes.md"}
+- {en: "built-in selection bias", zh: "内置选择偏倚", note: "危险率比（HR）因每个时刻只对迄今存活者取条件而天然引入的选择偏倚，即使在理想随机试验中只要存在个体易感性异质性与非零效应即存在，见 What If 17.2 节"}
+- {en: "survival probability; survival curve", zh: "生存概率", note: "已有表 survival function 译“生存函数”；Pr[T>k]=1-risk(k)；survival curve 译“生存曲线”"}
+- {en: "restricted mean survival time (RMST)", zh: "限制平均生存时间（RMST）", note: "截至预定时间 tau 的生存曲线下面积，用于替代 HR 以规避比例风险假定与内置选择偏倚，见 What If 17.2 节"}
+- {en: "competing event; competing risk", zh: "竞争事件", note: "先于目标结局发生并永久阻止目标结局发生的事件（如他因死亡）；区别于 censoring（删失）；competing risk 译“竞争风险”"}
+- {en: "frailty", zh: "脆弱", note: "与《生存分析译注》一致；个体未观测到的基础易感性异质性，是导致 HR 内置选择偏倚与不可折叠性的重要原因"}
+- {en: "accelerated failure time (AFT) model; structural nested accelerated failure time model", zh: "加速失效时间（AFT）模型", note: "与《生存分析译注》一致；直接对生存时间尺度建模，What If 17.6 节以 g 估计拟合结构嵌套 AFT 模型"}
+- {en: "structural nested cumulative failure time model; structural nested cumulative survival time model", zh: "结构嵌套累积失效时间模型", note: "What If 17.6 节用于生存结局的两类结构嵌套模型，后者译“结构嵌套累积生存时间模型”"}
+- {en: "left truncation; delayed entry", zh: "左截断", note: "与《生存分析译注》一致；研究对象仅在存活至入组时点后才进入样本（延迟进入），区别于 censoring（删失）"}
+# ---- 十四、断点回归、双重差分、合成控制与干扰 ----
+- {en: "regression discontinuity design (RDD)", zh: "断点回归设计（RDD）", note: "利用处理分配在连续驱动变量临界截断点处的跳跃识别局部因果效应的准试验设计，见 Ding 第 20、24 章、Chernozhukov 第 17 章、Wager 第 8 章"}
+- {en: "sharp RDD", zh: "精确断点回归", note: "在截断点处处理概率由 0 确定性地跳变至 1 的断点回归设计"}
+- {en: "fuzzy RDD", zh: "模糊断点回归", note: "在截断点处处理概率发生小于 1 的跳跃的断点回归设计，需结合工具变量框架识别断点处依从者局部效应"}
+- {en: "running variable; forcing variable", zh: "驱动变量", avoid: ["运行变量"], note: "决定个体是否越过断点接受处理的连续变量；亦译“分配变量”，见 notes.md"}
+- {en: "cutoff", zh: "截断点", note: "断点回归中决定处理分配发生跳跃的驱动变量临界阈值；已有表 cutpoint 译“切点”、break-point 译“断点”"}
+- {en: "manipulation; McCrary test", zh: "操纵", note: "断点回归中个体人为操控驱动变量以越过截断点的现象，可用 McCrary 密度连续性检验诊断，见 Ding 20.2 节"}
+- {en: "difference-in-differences (DiD); difference in differences", zh: "双重差分（DiD）", note: "比较处理组与对照组在干预前后结局变化量之差以消除不随时间变化的未测量混杂，见 Chernozhukov 第 16 章与 Wager 13.1 节"}
+- {en: "parallel trends; parallel trends assumption; conditional parallel trends", zh: "平行趋势", note: "双重差分的核心识别假定：若无干预，处理组与对照组平均潜在结局随时间呈相同变化趋势；conditional parallel trends 译“条件平行趋势”"}
+- {en: "two-way fixed effects (TWFE)", zh: "双向固定效应（TWFE）", note: "同时含个体与时间固定效应的面板回归；在交错采用且存在异质性处理效应时可能产生负权重偏倚"}
+- {en: "staggered adoption", zh: "交错采用", note: "不同研究对象或地区在不同时间点陆续接受处理的面板设计，见 Chernozhukov 16.4 节与 Wager 13.1 节"}
+- {en: "event-study design; event study", zh: "事件研究设计", note: "围绕干预发生相对时间估计各期动态处理效应及事前趋势的面板分析设计，见 Wager 第 13 章"}
+- {en: "panel data", zh: "面板数据", note: "对同一批个体在多个时间点重复观测得到的数据，与 repeated cross-sections（重复横断面数据）相对"}
+- {en: "repeated cross-sections", zh: "重复横断面数据", note: "在不同时间点各自独立抽样不同个体得到的横断面数据序列，见 Chernozhukov 16.A 节"}
+- {en: "synthetic control", zh: "合成控制", note: "通过对未处理对照单元非负加权构造逼近处理单元干预前轨迹的“合成对照”以估计反事实结局，见 Wager 13.2 节"}
+- {en: "synthetic difference-in-differences", zh: "合成双重差分", note: "结合合成控制的单元权重与双重差分的时间权重及双向固定效应的面板因果估计方法，见 Wager 13.2 节"}
+- {en: "spillover; spillover effect; network interference", zh: "溢出效应", note: "违背 SUTVA 无干扰假定时，一个体的处理经社会或生物网络对其他个体结局产生的因果影响，见 Wager 第 11–12 章"}
+- {en: "exposure mapping", zh: "暴露映射", note: "在干扰或网络结构下，将全体处理分配向量映射为个体所受有效暴露水平的函数，见 Wager 11.1 节"}
+- {en: "direct effect (under interference); indirect effect (under interference)", zh: "干扰下的直接效应／间接效应", note: "干扰语境下区分改变个体自身处理的直接效应与改变他人处理的间接（溢出）效应，区别于因果中介分析中的直接／间接效应"}
+- {en: "crossover experiment; crossover trial", zh: "交叉试验", note: "同一个体先后接受不同治疗并比较结局的试验，What If 细节要点 2.1"}
+- {en: "carryover effect", zh: "延滞效应", note: "前一时期的治疗对后一时期结局的影响，交叉试验的识别条件之一是没有延滞效应"}
+- {en: "missing not at random (MNAR)", zh: "非随机缺失（MNAR）", note: "GLMLMM 讲义卷三第 17 章写作 NMAR，含义相同"}
+- {en: "risk period", zh: "风险期", note: "定义风险时的随访时期，What If 细节要点 2.2"}
+- {en: "stratum-specific", zh: "层特异", note: "修饰风险、风险比等量时用；stratum-specific effect 仍译条件因果效应或层特异效应，随原文"}
+- {en: "fully randomized causally interpreted structured tree graph (FRCISTG)", zh: "完全随机因果解释结构树图（FRCISTG）", note: "Robins 1986；参见 FFRCISTG"}
+- {en: "time-fixed treatment", zh: "固定治疗", note: "不随时间变化的治疗，What If 第 19 章起与时变治疗相对；与 point treatment（单时点治疗）近义。time-fixed confounding 译“固定混杂”"}
+- {en: "unconditional sequential exchangeability; sequential unconditional exchangeability", zh: "无条件序贯可交换性", note: "每个时点不需给定协变量、只给定既往治疗即成立的序贯可交换性（What If 图 19.1）"}
+- {en: "full sequential exchangeability", zh: "完全序贯可交换性", note: "所有静态策略下的反事实结局与协变量历史联合地独立于当期治疗，What If 技术要点 19.3"}
+- {en: "generalized backdoor criterion", zh: "广义后门准则", note: "后门准则对时变治疗的推广（Pearl 与 Robins 1995）"}
+- {en: "extended g-formula", zh: "扩展 g 公式", note: "识别依赖治疗自然取值的策略的 g 公式推广"}
+- {en: "modified treatment policy", zh: "修正治疗策略", note: "依赖治疗自然取值的策略（Diaz 等 2021）；卷四及配套书译“修正处理策略”"}
+- {en: "causal confounder", zh: "因果混杂因素", note: "真正作为治疗与结局共同原因的变量（常为未测的 U），区别于能阻断后门路径的已测混杂因素"}
+- {en: "time-dependent confounder", zh: "依赖于时间的混杂因素", note: "time-varying confounder（时变混杂因素）的旧称"}
+- {en: "single selection", zh: "单重选择", note: "M01；只用 Y 对 D、W 的一次 lasso 筛选控制变量，与 double selection（双重选择）相对"}
+- {en: "moment condition; moment equation", zh: "矩条件；矩方程", note: "M01"}
+- {en: "Gateaux derivative; pathwise derivative", zh: "Gateaux 导数；路径导数", note: "M01；沿某一方向的导数"}
+- {en: "approximate sparsity", zh: "近似稀疏性", note: "M01；CML 定义 3.1.1"}
+- {en: "simultaneous confidence band; simultaneous inference", zh: "同时置信带；同时推断", avoid: ["联合置信带"], note: "M01"}
+- {en: "marginal confidence interval", zh: "边际置信区间", note: "M01；逐个系数的置信区间"}
+- {en: "desparsified lasso", zh: "去稀疏化 lasso", note: "M01；与去偏 lasso 相近"}
+- {en: "oracle residual; oracle estimator", zh: "理想残差；理想估计量", avoid: ["先知残差"], note: "M01、M03；首次出现附 oracle，指已知总体回归函数时的残差或估计量"}
+- {en: "plug-in rule (lasso penalty)", zh: "代入规则", note: "M01；按公式计算惩罚参数，不用交叉验证"}
+- {en: "heteroskedasticity-robust standard error", zh: "异方差稳健标准误", note: "M01"}
+- {en: "conditional convergence hypothesis", zh: "条件收敛假说", note: "M01；增长经济学"}
+- {en: "one-hot encoding", zh: "独热编码", note: "M01"}
+- {en: "weak ignorability", zh: "弱可忽略性", note: "可交换性加正性；strong ignorability 为完全可交换性加正性"}
+- {en: "identifying assumption", zh: "识别假定", note: "识别因果效应所需的、数据之外的假定"}
+- {en: "point intervention", zh: "单时点干预", note: "只在一个时点设定治疗的干预"}
+- {en: "joint counterfactual", zh: "联合反事实", note: "同时设定几个变量时的反事实，如 Y^{x,a}"}
+- {en: "non-intervention variable", zh: "非干预变量", note: "血压、体重、社会经济地位等不能直接干预的变量，What If 3.4 节"}
+- {en: "effective no-direct-effect (ENDE) intervention", zh: "有效无直接效应（ENDE）干预", note: "能把 A 变为指定值，且除通过 A 外对 Y 没有效应的干预，What If 3.4 节"}
+- {en: "interventionist approach", zh: "干预主义方法", note: "以定义明确的干预定义反事实的因果推断框架，What If 细节要点 3.4"}
+- {en: "recursive substitution", zh: "递归代入", note: "由单步前瞻反事实（one-step-ahead counterfactual）构造其他反事实，What If 技术要点 3.2"}
+- {en: "study population", zh: "研究总体", note: "实际纳入研究的个体，区别于目标总体"}
+- {en: "working model", zh: "工作模型", note: "估计时采用、不要求正确的模型"}
+- {en: "kernel regression; bandwidth", zh: "核回归；带宽", note: "What If 技术要点 11.1"}
+- {en: "functional form", zh: "函数形式", note: "对变量间关系形状的限制，What If 11.2 节边注"}
+- {en: "credible interval", zh: "可信区间", note: "贝叶斯推断的区间，What If 细节要点 11.2"}
+- {en: "doubly fragile", zh: "双重脆弱", note: "两个工作模型都误设时，双重稳健估计量可能比单一模型的估计量更差，Ding 12.4 节"}
+- {en: "data-generating process", zh: "数据生成过程", note: "模拟研究中生成数据的设定"}
+- {en: "total effect (with competing events); direct effect not mediated by the competing event", zh: "（有竞争事件时的）总效应；不经由竞争事件的直接效应", note: "Young 等 2020：前者不干预竞争事件，后者设想消除竞争事件，见配套 C13"}
+- {en: "risk under elimination of competing events; risk without elimination of competing events", zh: "消除竞争事件时的风险；不消除竞争事件时的风险", note: "对应 1−KM 与累积发生率，见配套 C13"}
+- {en: "cause-specific hazard; subdistribution hazard", zh: "特定原因危险率；部分分布危险率", note: "《生存分析》讲义第 9 章译作“特定原因风险、部分分布风险”"}
+- {en: "semi-competing risks", zh: "半竞争风险", note: "目标事件不阻止另一事件、反之则阻止"}
+- {en: "g-null theorem", zh: "g 零定理", note: "Robins（1986）：在对所有策略的序贯随机化下，各时点治疗在给定历史时与 Y 条件独立，当且仅当所有策略下 Y 的分布相同，见 What If 技术要点 20.1"}
+- {en: "cumulative treatment", zh: "累积治疗", note: "cum(ā) = a_0 + … + a_K，即治疗的时点数，见 What If 20.4、21.2 节"}
+- {en: "new-user design", zh: "新使用者设计", note: "只纳入此前未用过该治疗者，从开始用药时随访，避免比较现患使用者的偏倚，见 What If 20.5 节"}
+- {en: "average predictive effect (APE)", zh: "平均预测效应（APE）", note: "M02；CML 用语，无混杂性成立时等于 ATE"}
+- {en: "residualize; residualized", zh: "残差化", note: "M02"}
+- {en: "overlap weights (overlap-weighted effect)", zh: "重叠权重", note: "M02；权重 m(X){1-m(X)}，部分线性模型误设时估计的就是这一加权平均效应"}
+- {en: "own-observation bias", zh: "自身观测偏倚", note: "M02；预测模型用到了个体自己的数据而产生的偏倚"}
+- {en: "mean square prediction error (MSPE); mean square approximation error (MSAE)", zh: "均方预测误差（MSPE）；均方近似误差（MSAE）", note: "M02"}
+- {en: "strong identification", zh: "强识别", note: "M02；CML 定义 9.4.1"}
+- {en: "proxy treatment; proxy controls", zh: "代理处理；代理控制变量", note: "M02"}
+- {en: "law of iterated expectations", zh: "迭代期望定律", note: "M02"}
+- {en: "omitted confounder bias", zh: "遗漏混杂因素偏倚", note: "M02；即遗漏变量偏倚"}
+- {en: "partial R-squared", zh: "偏 $R^2$", note: "M02"}
+- {en: "robustness value (sensitivity analysis)", zh: "稳健值", note: "M02；Cinelli 和 Hazlett（2020）"}
+- {en: "least favorable parametric submodel", zh: "最不利参数子模型", note: "M02、M04"}
+- {en: "higher-order orthogonal score", zh: "高阶正交得分", note: "M02"}
+- {en: "causally interpreted structured tree graph", zh: "因果解释结构树图", note: "Robins 的树图表示，每个分支给出条件概率与人数，见 What If 图 21.1–21.3"}
+- {en: "g-formula density", zh: "g 公式密度", note: "g 公式给出的 (Y, L̄) 或 Y 的密度，见 What If 技术要点 21.1"}
+- {en: "total ordering", zh: "全序", note: "与 DAG 拓扑结构相容的变量排序，每个变量排在其祖先之后，见 What If 技术要点 21.1"}
+- {en: "natural course", zh: "自然过程", note: "不干预时的治疗过程；参数 g 公式在自然过程下应还原观测均值，用于检查模型"}
+- {en: "marginal odds ratio (MOR)", zh: "边际比值比（MOR）", note: "M04"}
+- {en: "fluctuation parameter", zh: "波动参数", note: "M04；TMLE 更新步骤中的 ε"}
+- {en: "targeting step", zh: "靶向步骤", note: "M04"}
+- {en: "substitution estimator", zh: "代入估计量", note: "M04；与 plug-in estimator 同义"}
+- {en: "Super Learner (SL)", zh: "Super Learner", note: "M04；不译，即以交叉验证确定权重的堆叠"}
+- {en: "variation-independent (parameters)", zh: "变动独立", note: "两组参数的取值范围互不约束；见 What If 技术要点 21.3（g 零悖论）"}
+- {en: "sequential regression model", zh: "序贯回归模型", note: "What If 21.3 节；ICE 与双稳健估计中由后往前逐期回归"}
+- {en: "K+2 robustness", zh: "K+2 重稳健性", note: "What If 21.3 节；另 triply/quadruply robust 译三重/四重稳健"}
+- {en: "strong overlap", zh: "强重叠性", note: "M03；倾向评分一致地远离 0 和 1"}
+- {en: "weak double robustness; strong double robustness", zh: "弱双重稳健性；强双重稳健性", note: "M03；弱：一个模型相合即相合；强：误差乘积足够小时达到渐近正态"}
+- {en: "feasible estimator", zh: "可行估计量", note: "M03；与理想估计量相对，多余函数用估计值代入"}
+- {en: "oracle equivalence", zh: "理想等价", note: "M03；可行估计量与理想估计量渐近等价"}
+- {en: "universally consistent", zh: "普遍相合", note: "M03"}
+- {en: "local asymptotic minimax", zh: "局部渐近极小极大", note: "M03"}
+- {en: "Hölder smoothness class", zh: "Hölder 光滑类", note: "M03"}
+- {en: "higher-order influence function (HOIF)", zh: "高阶影响函数（HOIF）", note: "M03"}
+- {en: "efficient estimator; efficient variance; semiparametrically efficient", zh: "有效估计量；有效方差；半参数有效", note: "M03；只用于半参数效率理论，首次出现时附英文，与 valid（有效）区分"}
+- {en: "overlap-weighted approximation", zh: "重叠加权近似", note: "M06；R-学习器的极限，权重为 Var(D|Z)"}
+- {en: "conditional average treatment effect on the treated (CATT); on the control (CATC)", zh: "处理组条件平均处理效应（CATT）；对照组条件平均处理效应（CATC）", note: "M06；X-学习器的两步"}
+- {en: "distillation (of a model)", zh: "蒸馏", note: "M06；用简单模型拟合复杂模型的预测值"}
+- {en: "domain adapted X-learner (DAX-learner)", zh: "域自适应 X-学习器（DAX-学习器）", note: "M06"}
+- {en: "counterfactual regression network (CFR-Net)", zh: "反事实回归网络（CFR-Net）", note: "M06；原书图注误作 regret"}
+- {en: "joint density modeling estimator (of the g-formula)", zh: "联合密度建模估计量", note: "What If 细节要点 21.2；与 ICE 估计量、IP 加权估计量并列"}
+- {en: "standard of care", zh: "标准诊疗", note: "What If 22.1 节"}
+- {en: "per-protocol population", zh: "符合方案人群", note: "What If 细节要点 22.3"}
+- {en: "head-to-head trial", zh: "头对头试验", note: "两种积极治疗直接比较的试验；What If 细节要点 22.4"}
+- {en: "non-inferiority trial", zh: "非劣效性试验", note: "What If 22.1 节边注"}
+- {en: "as-treated analysis", zh: "按实际治疗分析", note: "What If 主线 treatment 译“治疗”；配套书和卷四按 glossary_base 作“按实际处理分析”"}
+- {en: "factual (variable); factuals", zh: "事实变量", note: "What If 21.6 节：现实中存在的变量 (Ā, L̄, Y, Ū)，含未测量的 Ū；区别于观测变量和反事实变量"}
+- {en: "coupling argument", zh: "耦合论证", note: "What If 技术要点 21.11"}
+- {en: "optimal regime structural nested model (opt-SNMM)", zh: "最优方案结构嵌套模型（opt-SNMM）", note: "What If 技术要点 21.13；Robins（2004）"}
+- {en: "time-varying parallel trends", zh: "时变平行趋势", note: "What If 技术要点 21.13；双重差分平行趋势假定在时变治疗下的推广（Shahn 等，2022）"}
+- {en: "individual treatment effect (ITE)", zh: "个体处理效应（ITE）", note: "M05；Y(1)−Y(0)，一般不能识别"}
+- {en: "residual-on-residual regression", zh: "残差对残差回归", note: "M05；Robinson（1988）"}
+- {en: "regularization-induced confounding", zh: "正则化诱发的混杂", note: "M05"}
+- {en: "constant treatment effect model", zh: "常处理效应模型", note: "M05"}
+- {en: "modified covariate learner", zh: "修正协变量学习器", note: "M05"}
+- {en: "conformal inference", zh: "保形推断", note: "M05"}
+- {en: "balancedness (of tree splits)", zh: "平衡性", note: "M05；每次切分两侧的样本比例不低于某一常数"}
+- {en: "random feature split", zh: "随机特征切分", note: "M05"}
+- {en: "honest random forest", zh: "诚实随机森林", note: "M05"}
+- {en: "doubly robust forest", zh: "双重稳健森林", note: "M05；以双重稳健信号为结局的诚实森林"}
+- {en: "value (of a policy)", zh: "（策略的）价值", note: "M08；所有人都按该策略处理时的平均结局"}
+- {en: "benefit (of a policy)", zh: "（策略的）收益", note: "M08；与全部不处理相比的改进。泛指从治疗中得到好处时仍说“获益”"}
+- {en: "treatment prioritization rule", zh: "处理优先排序规则", note: "M08"}
+- {en: "priority function", zh: "优先度函数", note: "M08"}
+- {en: "empirical process theory", zh: "经验过程理论", note: "M08"}
+- {en: "minimax regret", zh: "极小极大遗憾", note: "M08"}
+- {en: "limits-of-experiments framework", zh: "试验极限框架", note: "M08"}
+- {en: "empirical risk minimization", zh: "经验风险最小化", note: "M08"}
+- {en: "super-efficiency", zh: "超效率", note: "M08"}
+- {en: "weighted classification", zh: "加权分类", note: "M08"}
+- {en: "cross-world quantity; cross-world parameter; cross-world (nested) counterfactual", zh: "跨世界量；跨世界参数；跨世界（嵌套）反事实", note: "What If 第 23 章：如 E[Y^{a=1,M^{a=0}}]，涉及不能在同一世界同时出现的两个治疗取值"}
+- {en: "separable component", zh: "可分组分", note: "What If 23.2 节：治疗 A 中可单独干预的组分，如尼古丁 N 与其他成分 O；与 separable effects（可分效应）配套"}
+- {en: "expanded causal diagram; expanded graph", zh: "扩展因果图", note: "What If 技术要点 23.2、23.3：加入可分组分或新干预变量后的因果图"}
+- {en: "null set", zh: "零测集", note: "概率为 0 的事件；What If 技术要点 23.2、23.3 中由确定性关系产生"}
+- {en: "SWIG Markov property", zh: "SWIG Markov 性质", note: "What If 技术要点 21.12、23.2"}
+- {en: "surrogate mediator", zh: "代理中介变量", note: "What If 细节要点 23.2：本身不可干预、只是真实中介 H 的代理的变量"}
+- {en: "path-specific effect", zh: "路径特异效应", note: "What If 技术要点 23.3：只沿某条因果路径传递的效应"}
+- {en: "Q-aggregation", zh: "Q-聚合", note: "M07；带惩罚的凸组合，权重集中在少数几个模型"}
+- {en: "scoring set", zh: "评分集", note: "M07；用来选择或合并模型，与训练集、测试集分开"}
+- {en: "DR-score", zh: "DR-评分", note: "M07；以双重稳健信号为结局的平方误差"}
+- {en: "convex regression (stacking)", zh: "凸回归", note: "M07；权重非负且和为 1 的回归"}
+- {en: "expected calibration error", zh: "期望校准误差", note: "M07"}
+- {en: "calibration-distortion decomposition", zh: "校准-失真分解", note: "M07"}
+- {en: "Area Under the Qini Curve (AUQC)", zh: "Qini 曲线下面积（AUQC）", note: "M07；本书的 Qini 曲线已减去随机选择的部分"}
+- {en: "heterogeneity statistic", zh: "异质性统计量", note: "M07；TOC 或 Qini 曲线单侧置信带下端的最大值"}
+- {en: "cost-sensitive classification", zh: "代价敏感分类", note: "M07"}
+- {en: "distributionally robust optimization", zh: "分布稳健优化", note: "M07"}
+- {en: "offline / online policy learning", zh: "离线／在线策略学习", note: "M07"}
+- {en: "interrupted time series (ITS)", zh: "中断时间序列（ITS）", avoid: ["间断时间序列"], note: "Q03；用干预前的趋势外推反事实，见第 33 章"}
+- {en: "controlled interrupted time series", zh: "有对照的中断时间序列", note: "Q03"}
+- {en: "segmented regression", zh: "分段回归", note: "Q03"}
+- {en: "impact model", zh: "影响模型", note: "Q03；干预后结局怎样改变的假设，如水平改变、斜率改变"}
+- {en: "level change; slope change", zh: "水平改变；斜率改变", note: "Q03"}
+- {en: "seasonality", zh: "季节性", note: "Q03"}
+- {en: "autocorrelation; partial autocorrelation function", zh: "自相关；偏自相关函数", note: "Q03"}
+- {en: "autoregressive integrated moving average (ARIMA)", zh: "自回归积分滑动平均（ARIMA）", note: "Q03"}
+- {en: "multiple baseline design", zh: "多基线设计", note: "Q03"}
+- {en: "natural experiment", zh: "自然实验", note: "Q03"}
+- {en: "healthy user bias", zh: "健康使用者偏倚", note: "Q03"}
+- {en: "no anticipation; anticipation effect", zh: "无预期；预期效应", note: "Q01；处理开始前的结局不受将来处理的影响"}
+- {en: "changes-in-changes model", zh: "变化中变化模型", note: "Q01；Athey 和 Imbens（2006）"}
+- {en: "never treated; not-yet-treated", zh: "从未处理者；尚未处理者", note: "Q01；交错采用中的两类对照"}
+- {en: "absorbing treatment", zh: "吸收性处理", note: "Q01；一旦接受处理便一直保持处理状态"}
+- {en: "pre-trends test", zh: "事前趋势检验", note: "Q01"}
+- {en: "Mariel Boatlift", zh: "马列尔船运事件", note: "Q01；Card（1990）"}
+- {en: "block-adoption design", zh: "整块采用设计", note: "Q01；Wager 定义 13.1，所有处理个体同时开始接受处理，与交错采用相对"}
+- {en: "averaged saturated regression", zh: "平均饱和回归", note: "Q01；Wager 式 (13.12)、(13.13)"}
+- {en: "interactive fixed-effects model", zh: "交互固定效应模型", note: "Q01；Wager 式 (13.25)"}
+- {en: "sample-average treatment effect on the treated (SATT)", zh: "样本处理组平均处理效应（SATT）", note: "Q01；Wager 式 (13.8)"}
+- {en: "strict overlap", zh: "严格重叠性", note: "Q02；倾向评分在 η 与 1−η 之间"}
+- {en: "density test (McCrary test)", zh: "密度检验（McCrary 检验）", note: "Q02；检查驱动变量的密度在截断点处是否连续"}
+- {en: "local randomization", zh: "局部随机化", note: "Q02；断点回归的另一种视角，与连续性视角相对"}
+- {en: "local complier average causal effect", zh: "局部依从者平均因果效应", note: "Q02；模糊断点回归识别的效应"}
+- {en: "incumbency advantage", zh: "在任优势", note: "Q02；Lee（2008）的例子"}
+- {en: "intercurrent event", zh: "伴发事件", note: "ICH E9(R1)：开始治疗后发生、影响结局测量值的解释或其存在与否的事件（停药、换药、挽救用药、死亡等），见卷三配套 C10"}
+- {en: "treatment policy strategy", zh: "疗法策略", note: "ICH E9(R1) 五种策略之一：不论伴发事件是否发生都使用变量取值，对应意向性治疗效应"}
+- {en: "hypothetical strategy", zh: "假想策略", note: "ICH E9(R1)：设想伴发事件不发生时的取值，须说明假想情景；E 为偏离方案时对应符合方案效应"}
+- {en: "composite variable strategy", zh: "复合变量策略", note: "ICH E9(R1)：把伴发事件并入变量定义（如死亡计为失败）"}
+- {en: "while on treatment strategy", zh: "在治策略", note: "ICH E9(R1)：只用伴发事件发生前的结局；以死亡为伴发事件时称“存活期间”（while alive）"}
+- {en: "principal stratum strategy", zh: "主层策略", note: "ICH E9(R1)：以按潜在伴发事件界定的主层为目标人群，与主分层（principal stratification）对应"}
+- {en: "population-level summary", zh: "群体层面汇总", note: "ICH E9(R1) 估计目标的第五个属性，如均值差、风险比"}
+- {en: "supplementary analysis", zh: "补充分析", note: "ICH E9(R1)：主分析与敏感性分析之外的分析；TARGET 的 additional analyses 译“附加分析”以示区别"}
+- {en: "rescue medication", zh: "挽救用药"}
+- {en: "target trial framework", zh: "目标试验框架"}
+- {en: "causal contrast", zh: "因果对比", note: "TARGET：两种治疗策略下结局分布的比较，如意向性治疗效应、符合方案效应"}
+- {en: "design-related bias", zh: "设计相关偏倚", note: "TARGET：时间零点与入组、分配未对齐等研究者设计决策引起的偏倚，常表现为不朽时间"}
+- {en: "full analysis set (FAS); per protocol set (PPS)", zh: "全分析集；符合方案集", note: "ICH E9 的分析集"}
+- {en: "tipping point analysis", zh: "临界点分析", note: "敏感性分析：找出使结论改变所需的假定偏离程度"}
+- {en: "concomitant treatment; concomitant therapy", zh: "伴随治疗"}
+- {en: "protocol deviation", zh: "方案偏离"}
+- {en: "coarsening", zh: "粗化", note: "把变量的取值合并为较少的类别（如把中介变量二分类），What If 技术要点 22.2"}
+- {en: "interventionist theory of mediation", zh: "干预主义中介理论", note: "Robins 与 Richardson（2010），What If 第 23 章"}
+- {en: "effectiveness continuum", zh: "效果连续谱", note: "What If 22.3 节：与其区分效力与效果，不如把因果效应看作连续谱上的位置"}
+- {en: "naive per-protocol analysis", zh: "朴素的符合方案分析", note: "不调整混杂与选择偏倚的符合方案分析，What If 细节要点 22.3"}
+- {en: "surrogate endpoint", zh: "替代终点", note: "Ding 例 26.4：早期易测、用以代替长期结局的变量，如 HIV 试验中的 CD4 计数"}
+- {en: "dissociative effect", zh: "分离效应", note: "Frangakis 与 Rubin（2002）：M(1) = M(0) 的主层内的主分层平均因果效应 τ(1,1)、τ(0,0)，见 Ding 26.3 节"}
+- {en: "associative effect", zh: "关联效应", note: "Frangakis 与 Rubin（2002）：M(1) ≠ M(0) 的主层内的主分层平均因果效应，不能当作间接效应，见 Ding 26.3 节"}
+- {en: "employed average causal effect", zh: "就业者平均因果效应", note: "失业问题中“无论是否处理都就业”主层内的效应，与存活者平均因果效应同构，见 Ding 例 26.3"}
+- {en: "Heckman selection model", zh: "Heckman 选择模型", note: "两阶段模型：潜在线性模型决定是否被观测（如就业），结局只在被观测时可见，误差二元正态相关"}
+- {en: "causal necessity (surrogate endpoint)", zh: "因果必要性", note: "Ding 例 26.4 中替代终点的条件：处理不影响替代终点时也不影响结局，即 τ(1,1) = τ(0,0) = 0；与因果图中的 causal sufficiency 无关"}
+- {en: "causal sufficiency (surrogate endpoint)", zh: "因果充分性", note: "Ding 例 26.4 中替代终点的条件（Gilbert 与 Hudgens，2008）：处理影响替代终点时也影响结局；与因果图文献中“无未测量共同原因”的 causal sufficiency 不是同一概念"}
+- {en: "large-sample bounds", zh: "大样本界", note: "样本量无穷大时由观测数据分布导出的参数界，即部分识别区间"}
+- {en: "strong monotonicity", zh: "强单调性", note: "Ding 假定 26.3：M(0) = 0，即对照下处理后变量恒为 0"}
+- {en: "tower property", zh: "迭代期望性质", note: "E(Y) = E{E(Y | X)}"}
+- {en: "moment estimator", zh: "矩估计量"}
+- {en: "Normal mixture model", zh: "正态混合模型", note: "Zhang 等（2009）用于无排他性限制时估计主分层效应，推断可能脆弱"}
+- {en: "randomized field experiment", zh: "随机现场试验", note: "在真实环境（而非实验室）中开展的随机试验，如 JOBS II"}
+- {en: "composition assumption", zh: "复合假定", note: "Ding 假定 27.1：Y(z, M_z) = Y(z)"}
+- {en: "a priori counterfactual", zh: "先验反事实", note: "Frangakis 与 Rubin（2002）：Y(1, M_0)、Y(0, M_1) 这类在任何物理试验中都无法观测的潜在结局，见 Ding 27.2.2 节"}
+- {en: "Science Table", zh: "科学表", note: "Rubin 的全部潜在结局表，Ding 2.2 节；Dawid（2000）称之为“形而上学阵列”（metaphysical array）"}
+- {en: "Fréchet–Hoeffding inequality (bounds)", zh: "Fréchet–Hoeffding 不等式（界）", note: "由两个边际分布给出联合分布的上下界"}
+- {en: "delta method", zh: "delta 方法"}
+- {en: "Sobel's test", zh: "Sobel 检验", note: "用 delta 方法求 θ̂2β̂1 的标准误，检验自然间接效应为 0，见 Ding 27.4.1 节"}
+- {en: "Cornfield-type sensitivity bounds", zh: "Cornfield 型敏感性界", note: "Ding 与 VanderWeele（2016）用于中介分析的敏感性分析方法"}
+- {en: "difference method; product method", zh: "差值法；乘积法", note: "估计自然间接效应的两种线性回归做法，两者在 OLS 下相等（Ding 习题 27.5）"}
+- {en: "Yule–Simpson paradox", zh: "Yule--Simpson 悖论", note: "C01；即 Simpson 悖论，Ding 第 1 章的叫法"}
+- {en: "randomization distribution", zh: "随机化分布", note: "C02；精确原假设下检验统计量由处理分配的随机性诱导的分布"}
+- {en: "Fisher randomization test (FRT)", zh: "Fisher 随机化检验（FRT）", note: "C02"}
+- {en: "permutation test", zh: "置换检验", note: "C02；完全随机试验中 FRT 的别称"}
+- {en: "finite-sample exact", zh: "有限样本精确", note: "C02；对任意样本量 Pr(p<=u)<=u"}
+- {en: "blocking", zh: "区组化", note: "C02；Fisher 试验三原则之一（随机化、重复、区组化）"}
+- {en: "studentized statistic", zh: "学生化统计量", note: "C02"}
+- {en: "pooled variance", zh: "合并方差", note: "C02"}
+- {en: "Behrens–Fisher problem", zh: "Behrens--Fisher 问题", note: "C02"}
+- {en: "heavy-tailed", zh: "重尾", note: "C02"}
+- {en: "working alternative hypothesis", zh: "工作备择假设", note: "C02"}
+- {en: "constant individual causal effect", zh: "恒定个体因果效应", note: "C02"}
+- {en: "finite population central limit theorem (CLT)", zh: "有限总体中心极限定理", note: "C02"}
+- {en: "simple random sampling; simple random sample", zh: "简单随机抽样；简单随机样本", note: "C02；不放回"}
+- {en: "over-coverage", zh: "过度覆盖", note: "C02；置信区间覆盖概率高于名义水平"}
+- {en: "Eicker–Huber–White (EHW) robust variance estimator", zh: "Eicker--Huber--White（EHW）稳健方差估计量", note: "C02；HC0、HC1、HC2、HC3 为其变体"}
+- {en: "coverage rate", zh: "覆盖率", note: "C02；模拟中置信区间覆盖真值的比例"}
+- {en: "contaminated distribution", zh: "污染分布", note: "C02"}
+- {en: "science table", zh: "科学表", note: "C02；Ding 对全部潜在结局表 {Y_i(1), Y_i(0)} 的称呼"}
+- {en: "pseudo-outcome strategy", zh: "伪结局策略", note: "C03；协变量调整 FRT：以 Y 对 X 回归的残差为伪结局"}
+- {en: "model-output strategy", zh: "模型输出策略", note: "C03；协变量调整 FRT：以 Y 对 (Z, X) 回归中 Z 的系数为检验统计量"}
+- {en: "predictive estimator; projective estimator", zh: "预测估计量；投影估计量", note: "C03；Ding 6.2.2.2 节，来自抽样调查文献"}
+- {en: "Lin (2013) estimator", zh: "Lin（2013）估计量", note: "C03；Y 对 (1, Z, X, Z×X) 的 OLS 中 Z 的系数，X 已中心化"}
+- {en: "lagged outcome", zh: "滞后结局", note: "C03；处理前测量的同一结局"}
+- {en: "gain score", zh: "增益得分", note: "C03；Y − X，与 Fitzmaurice 的“变化得分”同义"}
+- {en: "violin plot", zh: "小提琴图"}
+- {en: "balance criterion", zh: "平衡准则", note: "C03；再随机化接受一次分配的条件"}
+- {en: "pretreatment criterion", zh: "处理前准则", note: "C04；Ding 16.3 节：调整全部已观测处理前协变量的主张（VanderWeele 与 Shpitser 2011 的说法）"}
+- {en: "pre-treatment variable; post-treatment variable", zh: "处理前变量；处理后变量", note: "C04；取值在处理分配之前／之后确定的变量；What If 主线中 treatment 译“治疗”时相应作“治疗前／治疗后变量”"}
+- {en: "pre-outcome variable", zh: "结局前变量", note: "C04；CML 11.3 节：处理之后、结局之前确定的变量"}
+- {en: "instrumental variable bias", zh: "工具变量偏倚", note: "C04；Ding 16.3.2 节，即 Z-偏倚（偏倚放大）的别名"}
+- {en: "partial correlation coefficient", zh: "偏相关系数", note: "C04；Ding 16.3.1 节 M-偏倚推导"}
+- {en: "acyclic structural equation model (ASEM)", zh: "无环结构方程模型（ASEM）", note: "C04；CML 第 10、11 章记号"}
+- {en: "policy node; policy variable", zh: "策略节点；策略变量", note: "C04；CML 11.2 节：可被干预、作为处理的节点"}
+- {en: "strict ancestor", zh: "严格祖先节点", note: "C04；不含节点自身的祖先，CML 记作带下划线的 An"}
+- {en: "union of causes", zh: "原因并集", note: "C04；CML 11.2 节：调整处理与结局全部原因（去掉处理的后代）的策略"}
+- {en: "complete treatment proxy; complete outcome proxy", zh: "完全处理代理；完全结局代理", note: "C04；CML 11.3 节：截断未观测混杂流向处理／结局全部信息的代理控制变量"}
+- {en: "neutral control", zh: "中性控制变量", note: "C04；CML 11.3 节：调整与否不影响偏倚、只影响精度的变量"}
+- {en: "homophily; homophily bias", zh: "同质性；同质性偏倚", note: "C04；社交网络中相似个体倾向于结交；据此估计同伴效应时的 M-偏倚"}
+- {en: "peer effect", zh: "同伴效应", note: "C04"}
+- {en: "butterfly bias", zh: "蝴蝶偏倚", note: "C04；CML 图 11.8(c)：M 结构中的对撞节点同时是混杂因素"}
+- {en: "over-control bias", zh: "过度控制偏倚", note: "C04；CML 11.3 节用语，指调整中介变量或其后代所致偏倚，即过度调整（overadjustment）"}
+- {en: "low birthweight paradox", zh: "低出生体重悖论", note: "C04；CML 例 6.3.2，对撞分层偏倚的经典例子"}
+- {en: "collider stratification bias", zh: "对撞分层偏倚", note: "C04；按对撞节点分层或取条件所致偏倚，对撞偏倚的一种说法"}
+- {en: "graph surgery", zh: "图手术", note: "C04；在 DAG 或 SWIG 上删边、拆点表示干预"}
+- {en: "conditional expectation function (CEF)", zh: "条件期望函数（CEF）", note: "C04；CML 记号"}
+- {en: "negative outcome; negative exposure", zh: "阴性结局；阴性暴露", note: "C05；Ding 16.2 节：已知处理对其无效应的结局／已知对结局无效应的暴露，即阴性结局对照、阴性暴露对照"}
+- {en: "latent ignorability", zh: "潜在可忽略性", note: "C05；Ding 17.1 节：给定 (X, U) 时的可忽略性，U 未观测"}
+- {en: "common cause hypothesis", zh: "共同原因假说", note: "C05；Fisher 对吸烟与肺癌关联的质疑：一个未观测的基因同时导致二者"}
+- {en: "sensitivity parameter", zh: "敏感性参数", note: "C05；敏感性分析中无法由数据识别、需要设定或在范围内变动的参数"}
+- {en: "confounding measure", zh: "混杂度量", note: "C05；Ding 第 17 章 RR_ZU、RR_UY：未测量混杂与处理、结局的关联强度"}
+- {en: "Cochran's formula", zh: "Cochran 公式", note: "C05；Ding 17.1 节"}
+- {en: "data processing inequality", zh: "数据处理不等式", note: "C05；信息论结论，Ding 17.2 节脚注与 Cornfield 不等式对照"}
+- {en: "a priori bounds", zh: "先验界", note: "C05；Ding 18.2 节：只用结局取值范围得到的平均因果效应界 [y_min - y_max, y_max - y_min]"}
+- {en: "sign statistic; Wilcoxon signed-rank statistic", zh: "符号统计量；Wilcoxon 符号秩统计量", note: "C05；Ding 19.2 节配对数据检验统计量"}
+- {en: "matched observational study", zh: "匹配观察性研究", note: "C05；Ding 第 19 章"}
+- {en: "preterm birth; pre-eclampsia", zh: "早产；子痫前期", note: "C05；Ding 例 17.2 NCHS 数据的结局"}
+- {en: "leave-one-covariate-out approach", zh: "留一协变量法", note: "C05；Ding 17.5 节：逐个去掉已观测协变量以校准 E 值"}
+- {en: "mean ratio", zh: "均值比", note: "C05；Ding 17.5.3 节，连续结局的风险比类比"}
+- {en: "product term", zh: "乘积项", note: "回归模型中两个变量的乘积（S12）"}
+- {en: "sample average operator", zh: "样本均值算子", note: "技术要点 12.1"}
+- {en: "stabilizing factor", zh: "稳定化因子", note: "稳定化权重的分子"}
+- {en: "zero cell", zh: "零单元格", note: "某层内无人接受某一治疗水平"}
+- {en: "random nonpositivity", zh: "随机非正性", note: "与 structural nonpositivity（结构非正性）相对"}
+- {en: "heteroscedasticity", zh: "异方差性", note: ""}
+- {en: "truncated normal distribution", zh: "截断正态分布", note: ""}
+- {en: "external validity", zh: "外部效度"}
+- {en: "standardized morbidity ratio (SMR)", zh: "标准化发病比（SMR）"}
+- {en: "individual matching", zh: "个体匹配"}
+- {en: "matched pair", zh: "匹配对"}
+- {en: "matching factor", zh: "匹配因素"}
+- {en: "matching set", zh: "匹配集"}
+- {en: "null value", zh: "零效应值", note: "差值尺度为 0，比值尺度为 1"}
+- {en: "odds difference", zh: "比值差"}
+- {en: "doomed; helped; hurt; immune (response types)", zh: "必定发病；获益；受害；免疫", note: "What If 第 5 章的四种响应类型"}
+- {en: "response pattern", zh: "响应模式"}
+- {en: "causal pies", zh: "因果饼图"}
+- {en: "INUS condition", zh: "INUS 条件"}
+- {en: "bag of little bootstraps", zh: "小自助袋法"}
+- {en: "double expectation", zh: "双重期望"}
+- {en: "structural nonpositivity; random nonpositivity", zh: "结构非正性；随机非正性"}
+- {en: "quantitative bias analysis", zh: "定量偏倚分析"}
+- {en: "second-order bias", zh: "二阶偏倚"}
+- {en: "conditional additive rank preservation", zh: "条件加性秩保持"}
+- {en: "conditional log-odds product", zh: "条件对数比值乘积"}
+- {en: "semiparametric marginal structural mean model", zh: "半参数边际结构均值模型"}
+- {en: "faux semiparametric marginal structural model", zh: "伪半参数边际结构模型"}
+- {en: "structural nested logistic model", zh: "结构嵌套 logistic 模型"}
+- {en: "structural nested distribution model", zh: "结构嵌套分布模型"}
+- {en: "distributional independence", zh: "分布独立性"}
+- {en: "nonexchangeability", zh: "不可交换性"}
+- {en: "backward elimination", zh: "向后剔除"}
+- {en: "propensity model", zh: "倾向模型"}
+- {en: "self-inflicted bias", zh: "自致偏倚"}
+- {en: "meta-analysis", zh: "meta 分析", avoid: ["荟萃分析"]}
+- {en: "finest causally interpreted structural tree graph (FCISTG)", zh: "最细因果解释结构树图（FCISTG）", note: "S06；技术要点 6.2"}
+- {en: "complete causal diagram", zh: "完全因果图", note: "S06；所有可能的箭头都存在的因果图"}
+- {en: "moralization", zh: "道德化", note: "S06；图论术语，给共同子节点的父节点连边并去掉方向"}
+- {en: "decision-theoretic approach", zh: "决策论方法", note: "S06；Dawid 的因果推断框架"}
+- {en: "influence diagram", zh: "影响图", note: "S06；加入决策节点的因果图"}
+- {en: "dose-finding randomized trial", zh: "剂量探索随机试验", note: "S06；细节要点 6.4"}
+- {en: "bidirectional edge", zh: "双向边", note: "S07；代替未测共同原因的双向箭头"}
+- {en: "spurious correlation", zh: "虚假相关", note: "S07；Pearson 等（1899）的说法"}
+- {en: "positive confounding; negative confounding", zh: "正混杂；负混杂", note: "S07；细节要点 7.1"}
+- {en: "non-confounder", zh: "非混杂因素", note: "S07"}
+- {en: "structural confounding", zh: "结构混杂", note: "S07"}
+- {en: "change-in-estimate (criterion)", zh: "估计值变化（准则）", note: "S07；按调整前后估计值是否改变来判断混杂的传统做法"}
+- {en: "selection box", zh: "选择方框", note: "S07"}
+- {en: "additive equi-confounding", zh: "加性等混杂", note: "S07；技术要点 7.3，双重差分的识别条件"}
+- {en: "negative treatment control", zh: "阴性治疗对照", note: "S07；与 negative control 一致"}
+- {en: "front-door adjustment", zh: "前门调整", note: "S07；技术要点 7.4"}
+- {en: "backdoor formula", zh: "后门公式", note: "S07；即标准化公式"}
+- {en: "ignorable treatment assignment", zh: "可忽略治疗分配", note: "S08；What If 主线 treatment 译“治疗”"}
+- {en: "bias from ascertainment; ascertainment bias", zh: "检出偏倚", note: "S08"}
+- {en: "incidence-prevalence bias", zh: "发病率–患病率偏倚", note: "S08"}
+- {en: "haplotype", zh: "单倍型", note: "S08"}
+- {en: "product weight", zh: "乘积权重", note: "S08；IP 权重 W^A×W^C"}
+- {en: "cause-specific mortality", zh: "死因别死亡", note: "S08"}
+- {en: "multiplicative survival model; multiplicative mortality model", zh: "乘性生存模型；乘性死亡模型", note: "S08；技术要点 8.2"}
+- {en: "survival ratio", zh: "生存比", note: "S08"}
+- {en: "construct", zh: "构念", note: "S09；心理测量学用语"}
+- {en: "validation sample", zh: "验证样本", note: "S09；测量误差校正用的子样本"}
+- {en: "noncausal arrow; noncausal diagram; noncausal DAG", zh: "非因果箭头；非因果图；非因果 DAG", note: "S09；9.5–9.6 节"}
+- {en: "incomplete DAG", zh: "不完全 DAG", note: "S09"}
+- {en: "ancillary statistic; exact ancillary statistic; approximate ancillary statistic", zh: "辅助统计量；精确辅助统计量；近似辅助统计量", note: "S10；技术要点 10.2–10.3"}
+- {en: "S-ancillary (statistic)", zh: "S-辅助（统计量）", note: "S10；技术要点 10.2"}
+- {en: "extended conditionality principle", zh: "扩展条件性原则", note: "S10；技术要点 10.5"}
+- {en: "non-uniform inference", zh: "非一致推断", note: "S10"}
+- {en: "highest posterior density", zh: "最高后验密度", note: "S10"}
+- {en: "expected information", zh: "期望信息", note: "S10"}
+- {en: "high dimensionality", zh: "高维性", note: "S10"}
+- {en: "deep learning; deep neural network", zh: "深度学习；深度神经网络", note: "S18"}
+- {en: "least squares loss", zh: "最小二乘损失", note: "S18"}
+- {en: "out-of-sample testing", zh: "样本外测试", note: "S18；细节要点 18.2"}
+- {en: "leave-v-out cross-validation", zh: "留 v 交叉验证", note: "S18；细节要点 18.2"}
+- {en: "undercoverage", zh: "覆盖不足", note: "S18；与 over-coverage（过度覆盖）相对"}
+- {en: "singly robust estimator", zh: "单一稳健估计量", note: "S18；与双重稳健相对"}
+- {en: "split-sample estimator; cross-fit estimator", zh: "拆分样本估计量；交叉拟合估计量", note: "S18；技术要点 18.1"}
+- {en: "estimation sample; nuisance sample; nuisance regression", zh: "估计样本；多余样本；多余回归", note: "S18；与 nuisance parameter（多余参数）一致"}
+- {en: "product bias", zh: "乘积偏倚", note: "S18；两个多余函数误差之积"}
+- {en: "data-adaptive procedure", zh: "数据自适应方法", note: "S18"}
+- {en: "average causal effect on the treated (units)", zh: "处理组平均因果效应", note: "C07；Ding 第 13 章标题，记作 τ_T"}
+- {en: "overlap population", zh: "重叠总体", note: "C07；Ding 13.4 节，权重 e(X){1−e(X)}"}
+- {en: "weighting function", zh: "权重函数", note: "C07；Ding 13.4 节的 h(X)"}
+- {en: "matching estimator; bias-corrected matching estimator", zh: "匹配估计量；偏倚校正匹配估计量", note: "C07；Ding 第 15 章"}
+- {en: "exact matching; inexact matching", zh: "精确匹配；非精确匹配", note: "C07"}
+- {en: "matching with replacement; matching without replacement", zh: "有放回匹配；不放回匹配", note: "C07"}
+- {en: "variable-ratio matching", zh: "可变比例匹配", note: "C07"}
+- {en: "distance metric", zh: "距离度量", note: "C07"}
+- {en: "discrete optimization", zh: "离散优化", note: "C07"}
+- {en: "linear expansion", zh: "线性展开", note: "C07；Ding 命题 15.1"}
+- {en: "structural form; reduced form", zh: "结构式；简化式", note: "C09；Ding 定义 25.1"}
+- {en: "ratio estimator (MR)", zh: "比值估计量", note: "C09；β̂_j = Γ̂_j/γ̂_j，MR 文献也称 Wald 比值"}
+- {en: "fixed-effect estimator (meta-analysis)", zh: "固定效应估计量", note: "C09；即 IVW"}
+- {en: "Fisher weighting", zh: "Fisher 加权", note: "C09；按方差倒数加权合并"}
+- {en: "Mendel's second law; law of random assortment", zh: "孟德尔第二定律；自由组合定律", note: "C09；遗传学通称 law of independent assortment"}
+- {en: "genome-wide association study (GWAS)", zh: "全基因组关联研究（GWAS）", note: "C09"}
+- {en: "phenotypic trait", zh: "表型性状", note: "C09"}
+- {en: "apolipoprotein E", zh: "载脂蛋白 E", note: "C09"}
+- {en: "sufficient causation structure", zh: "充分病因结构", note: "与 sufficient cause（充分病因）一致"}
+- {en: "degree of belief", zh: "信念程度", note: "S10；贝叶斯学派对概率的解释"}
+- {en: "exact confidence interval", zh: "精确置信区间", note: "S10；任意样本量下都达到名义覆盖率"}
+- {en: "uniform (asymptotic) confidence interval; uniformly asymptotically normal and unbiased (UANU)", zh: "一致（渐近）置信区间；一致渐近正态且无偏（UANU）", note: "S10；技术要点 10.1，uniform 译“一致”，与 consistent（相合）区分"}
+- {en: "exactly unbiased; exact bias", zh: "精确无偏；精确偏倚", note: "S10；技术要点 10.1"}
+- {en: "source population", zh: "来源总体", note: "S10"}
+- {en: "one-sided noncompliance", zh: "单侧不依从", note: "C08；对照组无法获得处理，D(0)=0"}
+- {en: "testable implication", zh: "可检验推论", note: "C08"}
+- {en: "placebo effect", zh: "安慰剂效应", note: "C08"}
+- {en: "single-blind; open trial", zh: "单盲；开放试验", note: "C08；与 double-blind（双盲）对应"}
+- {en: "adjusted outcome", zh: "调整结局", note: "C08；Ding 21.2.2 节 A_i = Y_i − τ_c D_i"}
+- {en: "Fieller–Creasy problem", zh: "Fieller–Creasy 问题", note: "C08；比值参数的置信集"}
+- {en: "job-search self-efficacy", zh: "求职自我效能感", note: "C08；JOBS II 数据"}
+- {en: "factorial experiment", zh: "析因试验", note: "C08；与 factorial design（析因设计）一致"}
+- {en: "negative control outcome", zh: "阴性对照结局", note: "S07；技术要点 7.3，与 negative outcome control（阴性结局对照）同义"}
+- {en: "hidden confounder", zh: "隐藏混杂因素", note: "C09；Ding 25.3 节，即未测量的混杂因素"}

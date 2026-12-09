@@ -1,0 +1,159 @@
+% Ding 第 17 章切片 b（17.4–17.5 节）配套译读
+% 原书范围：PDF 第 263–269 页（印刷页 237–243 页，从 17.4 Extensions 至 17.6 Homework Problems 之前）
+
+\compsub{Ding 17.4}{推广}
+
+\paragraph{17.4.1\quad E 值与 Bradford Hill 因果关系准则}
+E 值为因果关系提供证据，但证据并非证明。E 值越大，解释掉观测风险比所需的未测量混杂因素就越强，因果关系的证据也就越强。E 值越小，解释掉观测风险比所需的未测量混杂因素就越弱，因果关系的证据也就越弱。结合 17.5.1 节的讨论可知，观测风险比越大，因果关系的证据越强。这与 Bradford Hill 爵士提出的第一条因果关系准则——关联的\emph{强度}（Bradford Hill，1965）——密切相关。定理 17.1 为他的启发式论证提供了数学量化。
+
+在一篇著名论文中，Bradford Hill（1965）提出了九条准则，用于为假定原因与结局之间的因果关系提供证据。
+
+\paragraph{定义 17.2}
+Bradford Hill 给出了因果关系的九条准则：
+\begin{enumerate}
+  \item 强度（strength）；
+  \item 一致性（consistency）（译注：指不同研究、不同人群的结果相互一致，不是潜在结局框架中的一致性假定）；
+  \item 特异性（specificity）；
+  \item 时间顺序（temporality）；
+  \item 生物学梯度（biological gradient）；
+  \item 合理性（plausibility）；
+  \item 连贯性（coherence）；
+  \item 试验（experiment）；
+  \item 类比（analogy）。
+\end{enumerate}
+
+E 值是论证其第一条准则的一种方式。也就是说，更强的关联往往为因果关系提供更有力的证据，因为要解释掉更强的关联，需要更强的混杂度量。我们在 Ding 第二部分已经讨论过随机试验，这印证了他的第八条准则。受篇幅所限，我略去对其余准则的详细讨论，鼓励读者阅读 Bradford Hill（1965）。近期，该论文以 Bradford Hill（2020）的形式重印，并附有多位因果推断领域知名学者的深刻评论。
+
+\paragraph{17.4.2\quad logistic 回归后的 E 值}
+对于二分类结局，流行病学家通常以结局 $Y_i$ 对处理指示变量 $Z_i$ 和协变量 $X_i$ 拟合 logistic 回归：
+\[
+  \Pr(Y_i = 1 \mid Z_i, X_i) = \frac{e^{\beta_0 + \beta_1 Z_i + \beta_2^{\mathsf{T}} X_i}}{1 + e^{\beta_0 + \beta_1 Z_i + \beta_2^{\mathsf{T}} X_i}}.
+\]
+在上述 logistic 模型中，$Z_i$ 的系数是给定协变量时处理与结局之间条件比值比的对数：
+\[
+  \beta_1 = \log \frac{\Pr(Y_i = 1 \mid Z_i = 1, X_i = x) / \Pr(Y_i = 0 \mid Z_i = 1, X_i = x)}{\Pr(Y_i = 1 \mid Z_i = 0, X_i = x) / \Pr(Y_i = 0 \mid Z_i = 0, X_i = x)}.
+\]
+重要的是，该 logistic 模型假定在协变量的所有取值下具有共同的比值比。此外，当结局罕见（即 $\Pr(Y_i = 1 \mid Z_i = 1, X_i = x)$ 与 $\Pr(Y_i = 1 \mid Z_i = 0, X_i = x)$ 均接近 0）时，条件比值比近似等于条件风险比（见 Ding 命题 1.1(3)）：
+\[
+  \beta_1 \approx \log \frac{\Pr(Y_i = 1 \mid Z_i = 1, X_i = x)}{\Pr(Y_i = 1 \mid Z_i = 0, X_i = x)} = \log \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}.
+\]
+因此，基于估计得到的 logistic 回归系数及其置信限，我们可以立即计算 E 值。这是 E 值最主要的应用。
+
+\paragraph{例 17.2}
+\texttt{NCHS2003.txt} 包含国家卫生统计中心（National Center for Health Statistics）的出生证明数据，其中以下二分类指示变量对我们有用：
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\texttt{PTbirth} & 早产 \\
+\texttt{preeclampsia} & 子痫前期 \\
+\texttt{ageabove35} & 年龄 $\geq 35$ 岁的高龄产妇（处理） \\
+\texttt{somecollege} & 大学教育 \\
+\texttt{mar} & 婚姻状况 \\
+\texttt{smoking} & 吸烟状况 \\
+\texttt{drinking} & 饮酒状况 \\
+\texttt{hispanic} & 母亲的族裔 \\
+\texttt{black} & 母亲的族裔 \\
+\texttt{nativeamerican} & 母亲的族裔 \\
+\texttt{asian} & 母亲的族裔 \\
+\bottomrule
+\end{tabular}
+\end{center}
+该版本的数据来自 Valeri 和 VanderWeele（2014）。本例关注结局 \texttt{PTbirth}，Ding 习题 17.5 关注结局 \texttt{preeclampsia}（一种妊娠期多系统高血压疾病）。下面的 R 代码在拟合 logistic 回归后计算了 E 值。根据所得 E 值，我们得出结论：要解释掉点估计值，最大混杂度量必须大于 1.94；要解释掉置信下限，最大混杂度量必须大于 1.91。这些混杂度量虽然不如 17.3 节中的那样强，但在流行病学研究中显得相当大。
+
+下面的简单 R 代码计算了例 17.2 中的数值：
+\begin{RCode}[例 17.2：拟合 logistic 回归并计算点估计值]
+> NCHS2003 = read.table("NCHS2003.txt", header = TRUE, sep = "\t")
+> ## outcome: PTbirth
+> y_logit = glm(PTbirth ~ ageabove35 +
++                 mar + smoking + drinking + somecollege +
++                 hispanic + black + nativeamerican + asian,
++               data = NCHS2003,
++               family = binomial)
+> log_or   = summary(y_logit)$coef[2, 1:2]
+> est      = exp(log_or[1])
+> lower.ci = exp(log_or[1] - 1.96*log_or[2])
+> est
+\end{RCode}
+\begin{verbatim}
+Estimate
+1.305982
+\end{verbatim}
+\begin{RCode}[例 17.2：点估计值的 E 值]
+> evalue(est)
+\end{RCode}
+\begin{verbatim}
+Estimate
+1.938127
+\end{verbatim}
+\begin{RCode}[例 17.2：置信下限]
+> lower.ci
+\end{RCode}
+\begin{verbatim}
+Estimate
+1.294619
+\end{verbatim}
+\begin{RCode}[例 17.2：置信下限的 E 值]
+> evalue(lower.ci)
+\end{RCode}
+\begin{verbatim}
+Estimate
+1.912211
+\end{verbatim}
+
+\begin{rcheck}[R 复现：例 17.1 与例 17.2 的 E 值]
+\texttt{code/C05\_evalue.R} 读入 Ding 在 Harvard Dataverse 公开的 \texttt{NCHS2003.txt}（约 100 MB，392 万条出生记录），两个例子的数字与原书逐位相同。原书把比值比直接当作风险比，依据的是结局罕见。早产在这份数据中占 12.7\%，略低于 VanderWeele 与 Ding（2017）划分常见结局的 15\%；若按常见结局处理，用他们建议的 $\sqrt{\mathrm{OR}}$ 近似风险比，E 值为 1.55（置信下限 1.53），比 1.94、1.91 小不少。结局比例在 10\% 以上时，两种算法都值得报告。
+\begin{RCode}[code/C05\_evalue.R（运行结果）]
+== 例 17.1（吸烟与肺癌）
+       rr     lower      E_rr   E_lower 
+10.729780  8.017414 20.947334 15.518182 
+
+== 例 17.2（NCHS 2003：高龄产妇与早产）
+样本量 3918541 ；早产比例 0.1271 
+      OR     E_OR    lower  E_lower 
+1.305982 1.938127 1.294619 1.912211 
+
+== 补充：按常见结局用 sqrt(OR) 近似 RR
+RR_approx         E     lower   E_lower 
+    1.143     1.547     1.138     1.534 
+\end{RCode}
+\end{rcheck}
+
+\paragraph{17.4.3\quad 非零真实因果效应}
+定理 17.1 假定处理对结局没有真实因果效应。Ding 和 VanderWeele（2016）证明了一个允许存在非零真实因果效应的一般性定理。
+
+\paragraph{定理 17.2}
+将 $\mathrm{RR}_{UY \mid x}$ 的定义修改为
+\[
+  \mathrm{RR}_{UY \mid x} = \max_{z = 0, 1} \frac{\Pr(Y = 1 \mid Z = z, U = 1, X = x)}{\Pr(Y = 1 \mid Z = z, U = 0, X = x)}.
+\]
+假定式 (17.1) 成立，则有
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{true}} \geq \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \Big/ \frac{\mathrm{RR}_{ZU \mid x}\mathrm{RR}_{UY \mid x}}{\mathrm{RR}_{ZU \mid x} + \mathrm{RR}_{UY \mid x} - 1}.
+\]
+
+定理 17.1 是定理 17.2 在 $\mathrm{RR}_{ZY \mid x}^{\mathrm{true}} = 1$ 时的特例。定理 17.2 的证明见 Ding 和 VanderWeele（2016）的原始论文。无需任何额外假定，给定观测风险比 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 与两个敏感性参数 $\mathrm{RR}_{ZU \mid x}$、$\mathrm{RR}_{UY \mid x}$，定理 17.2 给出了真实风险比 $\mathrm{RR}_{ZY \mid x}^{\mathrm{true}}$ 的下界。
+
+当处理表面上对结局具有预防作用时，观测风险比小于 1。此时，定理 17.1 和定理 17.2 不能直接使用，必须重新标记处理水平，并基于 $1 / \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 计算 E 值。
+
+\compsub{Ding 17.5}{批评与回应}
+
+自原始论文发表以来，E 值已成为许多流行病学研究中报告的标准数值。不过，它也招致了一些批评（Ioannidis 等，2019）。下面我将回顾 E 值的一些局限性。
+
+\paragraph{17.5.1\quad E 值只是风险比的单调变换}
+从 Ding 图 17.2 可以看出，若风险比较大，则 E 值 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} + \sqrt{\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}(\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - 1)}$ 近似等于 $2\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$，关于风险比呈线性。若风险比较小，则 E 值关于 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 的非线性更明显。批评者常说，E 值仅仅是风险比的点估计量或置信限的单调变换，因此没有提供任何额外信息。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding17-2.pdf} % book: Figure 17.2
+  \caption*{\textbf{Ding 图 17.2}\quad 作为风险比单调变换的 E 值：三幅图对应不同的风险比取值范围。}
+\end{figure}
+
+这一说法部分正确。E 值确实完全基于风险比的点估计量或置信限计算。然而，依据定理 17.1，它具有有意义的解释：要解释掉观测风险比，混杂度量的最大值必须至少达到 E 值。
+
+\paragraph{17.5.2\quad E 值的校准}
+E 值等于完全解释掉观测关联时，混杂因素与处理之间的关联和混杂因素与结局之间的关联二者中的最大值（译注：准确地说，是这两个关联中较大的那个至少要达到的值）。一个明显的问题是，该混杂因素本质上是潜在的，因此判断某个 E 值是大是小并非易事。另一个相关问题是，E 值取决于我们控制了多少已观测协变量 $X$，因为它量化的是给定 $X$ 后的残余混杂强度。因此，不同研究之间的 E 值不能直接比较。E 值为因果关系提供了证据，但必须结合所研究问题的背景知识谨慎评估这一证据。
+
+下面的留一协变量法是校准 E 值的一种直观方法。设 $X = (X_1, \ldots, X_p)$，可以假定分量 $X_j$ 未观测到，并计算给定其余已观测协变量时的 $Z$-$X_j$ 与 $X_j$-$Y$ 风险比（$j = 1, \ldots, p$）。如果我们认为未测量的 $U$ 不如某些已观测协变量强，这些风险比便为由 $U$ 引起的混杂度量提供了取值范围。不过，据我所知，该方法尚无形式化论证。
+
+\paragraph{17.5.3\quad 最适用于二分类结局与风险比}
+定理 17.1 对二分类结局和风险比非常适用。Ding 和 VanderWeele（2016）还针对其他因果参数提出了敏感性分析方法，包括二分类结局的风险差、非负结局的均值比，以及生存结局的危险率比（HR；《生存分析》讲义译作“风险比”）。然而，这些方法都不如基于风险比的二分类结局 E 值那样简洁优雅。Ding 第 18 章将提出一种针对平均因果效应的简单敏感性分析方法，该方法可将 Ding 第三部分中的结局回归、IPW 以及双重稳健估计量作为特例纳入其中。

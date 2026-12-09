@@ -1,0 +1,179 @@
+% Ding 第 4 章（4.1–4.3 节）配套译读
+% 原书范围：PDF 第 69–75 页（印刷页 43–49 页，至 4.4 Regression analysis of the CRE 之前）
+\compstart{Ding 第 4 章}{完全随机试验中的 Neyman 重复抽样推断}{Neymanian Repeated Sampling Inference in Completely Randomized Experiments}
+
+在开创性论文中，Neyman（1923）不仅提出了潜在结局的记号，还推导出 CRE 下平均因果效应推断的严谨数学结果。与 Fisher 在精确原假设下计算 P 值的思路不同，Neyman（1923）基于点估计量的抽样分布，提出了无偏点估计量与保守置信区间。本章将介绍 Neyman（1923）的基本结果，它们对理解 Ding 第二部分的后续各章十分重要。
+
+\compsub{Ding 4.1}{有限总体量}
+
+考虑包含 $n$ 个个体的 CRE，其中 $n_1$ 个接受处理，$n_0$ 个接受对照。对个体 $i = 1, \ldots, n$，潜在结局为 $Y_i(1)$ 与 $Y_i(0)$，个体效应为 $\tau_i = Y_i(1) - Y_i(0)$。潜在结局的有限总体均值为
+\[
+  \bar{Y}(1) = n^{-1} \sum_{i=1}^n Y_i(1), \quad \bar{Y}(0) = n^{-1} \sum_{i=1}^n Y_i(0),
+\]
+方差\footnote{此处取除数 $n - 1$ 可使本章的主要定理形式更为简洁。若将除数改为 $n$，公式会变得复杂，但不会从根本上改变结论。当 $n$ 较大时，两者的差别很小。}为
+\[
+  S^2(1) = (n - 1)^{-1} \sum_{i=1}^n \{Y_i(1) - \bar{Y}(1)\}^2, \quad S^2(0) = (n - 1)^{-1} \sum_{i=1}^n \{Y_i(0) - \bar{Y}(0)\}^2,
+\]
+协方差为
+\[
+  S(1, 0) = (n - 1)^{-1} \sum_{i=1}^n \{Y_i(1) - \bar{Y}(1)\}\{Y_i(0) - \bar{Y}(0)\}.
+\]
+个体效应的均值为
+\[
+  \tau = n^{-1} \sum_{i=1}^n \tau_i = \bar{Y}(1) - \bar{Y}(0).
+\]
+方差为
+\[
+  S^2(\tau) = (n - 1)^{-1} \sum_{i=1}^n (\tau_i - \tau)^2.
+\]
+上述方差与协方差之间有如下关系。
+
+\paragraph{引理 4.1}
+$2S(1, 0) = S^2(1) + S^2(0) - S^2(\tau)$。
+
+引理 4.1 是一项基本结果，在后续讨论中将会用到。引理 4.1 的证明只需初等代数，留作 Ding 习题 4.1。
+
+这些固定量都是科学表 $\{Y_i(1), Y_i(0)\}_{i=1}^n$ 的函数。我们希望基于 CRE 的数据 $(Z_i, Y_i)_{i=1}^n$ 估计平均因果效应 $\tau$。
+
+\compsub{Ding 4.2}{Neyman（1923）的定理}
+
+基于观测结局，我们可以计算样本均值
+\[
+  \hat{\bar{Y}}(1) = n_1^{-1} \sum_{i=1}^n Z_i Y_i, \quad \hat{\bar{Y}}(0) = n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i,
+\]
+以及样本方差
+\[
+  \hat{S}^2(1) = (n_1 - 1)^{-1} \sum_{i=1}^n Z_i \{Y_i - \hat{\bar{Y}}(1)\}^2, \quad \hat{S}^2(0) = (n_0 - 1)^{-1} \sum_{i=1}^n (1 - Z_i) \{Y_i - \hat{\bar{Y}}(0)\}^2.
+\]
+然而，$S(1, 0)$ 与 $S^2(\tau)$ 没有对应的样本版本，因为对每个个体 $i$，都永远无法同时观测到潜在结局 $Y_i(1)$ 与 $Y_i(0)$。Neyman（1923）证明了如下定理。
+
+\paragraph{定理 4.1}
+在 CRE 下，
+\begin{enumerate}
+  \item 均值差估计量 $\hat{\tau} = \hat{\bar{Y}}(1) - \hat{\bar{Y}}(0)$ 是 $\tau$ 的无偏估计量：
+  \[
+    \E(\hat{\tau}) = \tau;
+  \]
+  \item $\hat{\tau}$ 的方差为
+  \begin{align}
+    \mathrm{var}(\hat{\tau}) &= \frac{S^2(1)}{n_1} + \frac{S^2(0)}{n_0} - \frac{S^2(\tau)}{n} \tag{Ding 4.1} \\
+    &= \frac{n_0}{n_1 n} S^2(1) + \frac{n_1}{n_0 n} S^2(0) + \frac{2}{n} S(1, 0); \tag{Ding 4.2}
+  \end{align}
+  \item 方差估计量
+  \[
+    \hat{V} = \frac{\hat{S}^2(1)}{n_1} + \frac{\hat{S}^2(0)}{n_0}
+  \]
+  作为 $\mathrm{var}(\hat{\tau})$ 的估计量是保守的，即
+  \[
+    \E(\hat{V}) - \mathrm{var}(\hat{\tau}) = \frac{S^2(\tau)}{n} \ge 0,
+  \]
+  等号成立当且仅当对所有个体都有 $\tau_i = \tau$。
+\end{enumerate}
+
+定理 4.1 的证明将在 4.3 节给出。在证明定理 4.1 之前，有必要先明确该定理中 $\E(\cdot)$ 与 $\mathrm{var}(\cdot)$ 的含义。潜在结局都是固定常数，只有处理指示变量 $Z_i$ 是随机的。因此，期望与方差都是针对 $Z_i$ 的随机性所取的，这些 $Z_i$ 是 $n_1$ 个 1 与 $n_0$ 个 0 的随机置换。Ding 图 4.1 展示了 $\hat{\tau}$ 的随机性：它是由 $M = \binom{n}{n_1}$ 种可能的处理分配所诱发的 $\{\hat{\tau}^1, \ldots, \hat{\tau}^M\}$ 上的离散均匀分布。对比 Ding 图 4.1 与 Ding 图 3.1，即可看出 FRT 与 Neyman（1923）的定理之间的关键区别：
+\begin{enumerate}
+  \item FRT 适用于任意检验统计量，而 Neyman（1923）的定理仅针对均值差。尽管我们可以参照 Neyman（1923）的定理推导其他估计量的性质，但对一般估计量，这种数学推导通常相当困难。
+  \item 在 Ding 图 3.1 中，观测结局向量 $\boldsymbol{Y}$ 是固定的；而在 Ding 图 4.1 中，观测结局向量 $\boldsymbol{Y}(\boldsymbol{z}^m)$ 会随 $\boldsymbol{z}^m$ 的变化而改变。
+  \item Ding 图 3.1 中的所有 $T(\boldsymbol{z}^m, \boldsymbol{Y})$ 都可由观测数据算出，但 Ding 图 4.1 中的 $\hat{\tau}^m$ 是假想值，因为并非所有潜在结局都已知。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{ding4-1.pdf} % book: Figure 4.1
+  \caption*{\textbf{Ding 图 4.1}\quad Neyman（1923）定理的示意图，其中 $\boldsymbol{Y}(\boldsymbol{z}^m)$ 表示处理向量 $\boldsymbol{z}^m$ 下的观测结局向量。（译注：图中方差公式的 $(\hat{\tau}^m - \hat{\tau})^2$ 应为 $(\hat{\tau}^m - \tau)^2$。）}
+\end{figure}
+
+点估计量 $\hat{\tau}$ 是标准的，但在 CRE 的潜在结局框架下，它的方差是非平凡的。式 (4.1) 的方差公式不同于经典的均值差方差公式\footnote{在经典两样本问题中，处理下的结局是从均值为 $\mu_1$、方差为 $\sigma_1^2$ 的分布中独立同分布（IID）抽取的，对照下的结局是从均值为 $\mu_0$、方差为 $\sigma_0^2$ 的分布中独立同分布抽取的。在这一假定下，有
+\[
+  \mathrm{var}(\hat{\tau}) = \frac{\sigma_1^2}{n_1} + \frac{\sigma_0^2}{n_0}.
+\]
+这里的 $\mathrm{var}(\cdot)$ 是针对结局的随机性所取的。该方差公式不含依赖于个体因果效应方差的第三项。}，因为它不仅依赖于潜在结局的有限总体方差，还依赖于个体效应的有限总体方差，或者等价地说，依赖于潜在结局的有限总体协方差。遗憾的是，由于 $Y_i(1)$ 与 $Y_i(0)$ 永远无法同时观测到，$S^2(\tau)$ 与 $S(1, 0)$ 无法从数据中识别。
+
+式 (4.1) 略显令人费解：个体效应越异质，$\hat{\tau}$ 的变异反而越小。4.5.1 节将用数值例子验证式 (4.1)。这背后的直觉是什么？下面基于等价的式 (4.2) 给出解释。比较潜在结局正相关与负相关两种情形。尽管处理组是从 $n$ 个个体的有限总体中抽取的简单随机样本，但在一次实现的试验中，仍有可能观测到相对较大的处理潜在结局。假设发生了这种情况。
+\begin{enumerate}
+  \item 若 $S(1, 0) > 0$，则这些接受处理的个体也具有相对较大的对照潜在结局。因此，对照下的观测结局相对较小，从而导致 $\hat{\tau}$ 较大。
+  \item 若 $S(1, 0) < 0$，则这些接受处理的个体同时具有相对较小的对照潜在结局。因此，对照下的观测结局相对较大，从而导致 $\hat{\tau}$ 较小。
+\end{enumerate}
+如果在一次实现的试验中观测到相对较小的处理潜在结局，相反的情形也会发生。总体上看，尽管 $\hat{\tau}$ 的无偏性不依赖于潜在结局之间的相关，但相比 $S(1, 0) < 0$，在 $S(1, 0) > 0$ 下更容易观测到更极端的 $\hat{\tau}$。因此，当潜在结局正相关时，$\hat{\tau}$ 的方差更大。
+
+Li 和 Ding（2017，定理 5 与命题 3）基于有限总体中心极限定理（CLT），进一步证明了 $\hat{\tau}$ 的如下渐近正态性。
+
+\paragraph{定理 4.2}
+令 $n \to \infty$ 且 $n_1 \to \infty$。若 $n_1 / n$ 在 $(0, 1)$ 内存在极限值，$\{S^2(1), S^2(0), S(1, 0)\}$ 存在极限值，且
+\[
+  \max_{1 \le i \le n} \{Y_i(1) - \bar{Y}(1)\}^2 / n \to 0, \quad \max_{1 \le i \le n} \{Y_i(0) - \bar{Y}(0)\}^2 / n \to 0,
+\]
+则
+\[
+  \frac{\hat{\tau} - \tau}{\sqrt{\mathrm{var}(\hat{\tau})}} \to \mathrm{N}(0, 1)
+\]
+依分布收敛，且
+\[
+  \hat{S}^2(1) \to S^2(1), \quad \hat{S}^2(0) \to S^2(0)
+\]
+依概率收敛。
+
+定理 4.2 的证明技术性较强，超出了 Ding 原书的范围。该定理保证了在大样本和若干正则条件下，$\hat{\tau}$ 的抽样分布可用正态分布近似。此外，它还保证了结局的样本方差对总体方差是相合的，进而保证 Neyman（1923）方差估计量的概率极限不小于 $\hat{\tau}$ 的真实方差。这就为 $\tau$ 的如下保守大样本置信区间提供了理论依据：
+\[
+  \hat{\tau} \pm z_{1-\alpha/2} \sqrt{\hat{V}},
+\]
+其中 $z_{1-\alpha/2}$ 是标准正态随机变量的 $1 - \alpha/2$ 分位数。该区间在渐近意义上与标准两样本问题的置信区间相同（参见 Ding 附录 A.4.1 节）。当样本量足够大时，该置信区间覆盖 $\tau$ 的概率至少为 $1 - \alpha$。由对偶性，这一置信区间导出针对
+\[
+  H_{0\mathrm{N}} : \tau = 0
+\]
+的检验，该原假设称为弱原假设。
+
+由于缺失一个潜在结局这一根本问题，我们至多只能得到保守的方差估计量。在统计学中，置信区间的定义允许过度覆盖，因而也允许方差估计具有保守性（参见 Ding 附录 A.2 节）。如果在实践中低报处理效应问题不大，那么保守性也问题不大。但有时，若结局度量的是处理的副作用，保守性就可能带来问题。在医学试验中，低报新药的副作用可能对患者健康造成严重后果。
+
+\compsub{Ding 4.3}{证明}
+
+本节证明定理 4.1。
+
+首先，由表示式
+\begin{align*}
+  \hat{\tau} &= n_1^{-1} \sum_{i=1}^n Z_i Y_i - n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i \\
+  &= n_1^{-1} \sum_{i=1}^n Z_i Y_i(1) - n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i(0)
+\end{align*}
+以及期望的线性性质，可得 $\hat{\tau}$ 的无偏性：
+\begin{align*}
+  \E(\hat{\tau}) &= \E\left\{ n_1^{-1} \sum_{i=1}^n Z_i Y_i(1) - n_0^{-1} \sum_{i=1}^n (1 - Z_i) Y_i(0) \right\} \\
+  &= n_1^{-1} \sum_{i=1}^n \E(Z_i) Y_i(1) - n_0^{-1} \sum_{i=1}^n \E(1 - Z_i) Y_i(0) \\
+  &= n_1^{-1} \sum_{i=1}^n \frac{n_1}{n} Y_i(1) - n_0^{-1} \sum_{i=1}^n \frac{n_0}{n} Y_i(0) \\
+  &= n^{-1} \sum_{i=1}^n Y_i(1) - n^{-1} \sum_{i=1}^n Y_i(0) \\
+  &= \tau.
+\end{align*}
+
+其次，可将 $\hat{\tau}$ 进一步写作
+\[
+  \hat{\tau} = \sum_{i=1}^n Z_i \left\{ \frac{Y_i(1)}{n_1} + \frac{Y_i(0)}{n_0} \right\} - n_0^{-1} \sum_{i=1}^n Y_i(0).
+\]
+由简单随机抽样的引理 C.2（Ding 附录 C），可得 $\hat{\tau}$ 的方差：
+\begin{align*}
+  \mathrm{var}(\hat{\tau}) &= \frac{n_1 n_0}{n(n - 1)} \sum_{i=1}^n \left\{ \frac{Y_i(1)}{n_1} + \frac{Y_i(0)}{n_0} - \frac{\bar{Y}(1)}{n_1} - \frac{\bar{Y}(0)}{n_0} \right\}^2 \\
+  &= \frac{n_1 n_0}{n(n - 1)} \Biggl[ \frac{1}{n_1^2} \sum_{i=1}^n \{Y_i(1) - \bar{Y}(1)\}^2 + \frac{1}{n_0^2} \sum_{i=1}^n \{Y_i(0) - \bar{Y}(0)\}^2 \\
+  &\qquad\qquad\quad + \frac{2}{n_1 n_0} \sum_{i=1}^n \{Y_i(1) - \bar{Y}(1)\}\{Y_i(0) - \bar{Y}(0)\} \Biggr] \\
+  &= \frac{n_0}{n_1 n} S^2(1) + \frac{n_1}{n_0 n} S^2(0) + \frac{2}{n} S(1, 0).
+\end{align*}
+由引理 4.1，方差还可写作
+\begin{align*}
+  \mathrm{var}(\hat{\tau}) &= \frac{n_0}{n_1 n} S^2(1) + \frac{n_1}{n_0 n} S^2(0) + \frac{1}{n} \{S^2(1) + S^2(0) - S^2(\tau)\} \\
+  &= \frac{S^2(1)}{n_1} + \frac{S^2(0)}{n_0} - \frac{S^2(\tau)}{n}.
+\end{align*}
+
+第三，由于处理组是从 $n$ 个个体中抽取的样本量为 $n_1$ 的简单随机样本，Ding 附录 C 的引理 C.3 保证了 $Y_i(1)$ 的样本方差是总体方差的无偏估计量：
+\[
+  \E\{\hat{S}^2(1)\} = S^2(1).
+\]
+类似地，$\E\{\hat{S}^2(0)\} = S^2(0)$。因此，$\hat{V}$ 是式 (4.1) 前两项的无偏估计量。
+
+\begin{supderiv}[补充推导：Ding 附录 C 中简单随机抽样的两个引理]
+本讲义没有收入 Ding 附录 C，这里写出第 3、4 章用到的两个引理。设有 $n$ 个固定的数 $c_1, \ldots, c_n$，均值 $\bar{c}$，方差 $S_c^2 = (n - 1)^{-1} \sum_{i} (c_i - \bar{c})^2$；从中不放回地随机抽 $n_1$ 个（$Z_i = 1$ 表示第 $i$ 个被抽中），$n_0 = n - n_1$。
+
+\textbf{引理 C.2。} 样本均值 $\hat{\bar{c}} = n_1^{-1} \sum_i Z_i c_i$ 满足 $\E(\hat{\bar{c}}) = \bar{c}$，$\mathrm{var}(\hat{\bar{c}}) = (1 - n_1 / n) S_c^2 / n_1$；等价地，$\mathrm{var}(\sum_i Z_i c_i) = \frac{n_1 n_0}{n (n - 1)} \sum_i (c_i - \bar{c})^2$。证明只用两个矩：$\mathrm{var}(Z_i) = n_1 n_0 / n^2$；$i \ne j$ 时 $\Pr(Z_i = Z_j = 1) = n_1 (n_1 - 1) / \{n (n - 1)\}$，所以 $\mathrm{cov}(Z_i, Z_j) = -n_1 n_0 / \{n^2 (n - 1)\}$。不妨令 $\bar{c} = 0$（平移不改变方差），则 $\sum_{i \ne j} c_i c_j = -\sum_i c_i^2$，
+\[
+  \mathrm{var}\Bigl(\sum_i Z_i c_i\Bigr) = \frac{n_1 n_0}{n^2} \sum_i c_i^2 + \frac{n_1 n_0}{n^2 (n - 1)} \sum_i c_i^2 = \frac{n_1 n_0}{n (n - 1)} \sum_i c_i^2 .
+\]
+定理 4.1 的证明取 $c_i = Y_i(1) / n_1 + Y_i(0) / n_0$；例 3.1 和例 3.3 分别取 $c_i = Y_i$ 与 $c_i = R_i$。
+
+\textbf{引理 C.3。} 样本方差 $\hat{S}_c^2 = (n_1 - 1)^{-1} \sum_i Z_i (c_i - \hat{\bar{c}})^2$ 满足 $\E(\hat{S}_c^2) = S_c^2$。理由：$\sum_i Z_i (c_i - \hat{\bar{c}})^2 = \sum_i Z_i (c_i - \bar{c})^2 - n_1 (\hat{\bar{c}} - \bar{c})^2$，两项的期望分别为 $(n_1 / n)(n - 1) S_c^2$ 与 $(1 - n_1 / n) S_c^2$，相减得 $(n_1 - 1) S_c^2$。
+\end{supderiv}

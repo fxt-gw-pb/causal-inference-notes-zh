@@ -1,0 +1,253 @@
+% Ding 第 17 章切片 a（章首、17.1–17.3 节）配套译读
+% 原书范围：PDF 第 257–263 页（印刷页 231–237 页，从第 17 章章首至 17.4 Extensions 之前）
+
+\compstart{Ding 第 17 章}{E 值：存在未测量混杂的观察性研究中的因果关系证据}{E-Value: Evidence for Causation in Observational Studies with Unmeasured Confounding}
+
+Ding 第三部分讨论的所有方法都高度依赖可忽略性假定，要求控制处理与结局之间的全部混杂。然而，我们无法利用数据验证可忽略性假定。由于可能存在未测量混杂，观察性研究常受到批评。Ding 第 1 章回顾的著名 Yule--Simpson 悖论表明，一个未测量的二分类混杂因素就可能完全逆转处理与结局之间的观测关联。不过，要逆转更大的观测关联，该未测量混杂因素必须与处理和结局都具有更强的关联。也就是说，并非所有观察性研究都完全等同；有些研究提供的因果关系证据强于另一些研究。
+
+接下来三章将讨论多种敏感性分析技术，用于在存在未测量混杂时量化基于观察性研究的因果关系证据。本章从 E 值讲起，该指标由 VanderWeele 和 Ding（2017）基于 Ding 和 VanderWeele（2016）的理论提出。它更适用于采用 logistic 回归估计处理对二分类结局条件风险比的观察性研究。Ding 第 18 章讨论基于结局回归、IPW 与双重稳健估计的平均因果效应敏感性分析。Ding 第 19 章讨论针对匹配观察性研究的 Rosenbaum 敏感性分析框架。
+
+\compsub{Ding 17.1}{Cornfield 型敏感性分析}
+
+尽管不假定给定 $X$ 下的可忽略性：
+\[
+  Z \nindep \{Y(1), Y(0)\} \mid X,
+\]
+我们仍假定给定 $X$ 与未测量混杂因素 $U$ 下的潜在可忽略性：
+\[
+  Z \indep \{Y(1), Y(0)\} \mid (X, U).
+\]
+尽管本章的方法可以推广到其他非负结局（Ding 和 VanderWeele，2016），但它最适用于二分类结局 $Y$。下面聚焦于二分类 $Y$。风险比尺度上的真实条件因果效应定义为
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{true}} = \frac{\Pr\{Y(1) = 1 \mid X = x\}}{\Pr\{Y(0) = 1 \mid X = x\}},
+\]
+而观测条件风险比等于
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} = \frac{\Pr(Y = 1 \mid Z = 1, X = x)}{\Pr(Y = 1 \mid Z = 0, X = x)}.
+\]
+一般而言，在存在未测量混杂因素 $U$ 时，二者并不相等：
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{true}} \neq \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}
+\]
+因为
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{true}} = \frac{\int \Pr(Y = 1 \mid Z = 1, X = x, U = u) f(u \mid X = x)\,\mathrm{d}u}{\int \Pr(Y = 1 \mid Z = 0, X = x, U = u) f(u \mid X = x)\,\mathrm{d}u}
+\]
+与
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} = \frac{\int \Pr(Y = 1 \mid Z = 1, X = x, U = u) f(u \mid Z = 1, X = x)\,\mathrm{d}u}{\int \Pr(Y = 1 \mid Z = 0, X = x, U = u) f(u \mid Z = 0, X = x)\,\mathrm{d}u}
+\]
+是对 $U$ 的不同分布取平均得到的。
+
+历史上，Doll 和 Hill（1950）发现，即使调整了许多已观测协变量 $X$，吸烟对肺癌的风险比仍为 9\footnote{他们最初的分析基于一项病例对照研究，估计的是吸烟对肺癌的比值比。但由于肺癌属于罕见结局，风险比接近比值比；见 Ding 命题 1.1。}。Fisher（1957）批评该结果并非因果关系，因为即便吸烟对肺癌不存在真实的因果效应，也可能存在某种隐藏基因同时导致吸烟与肺癌。这就是\term{共同原因}{common cause}假说，Reichenbach（1957）也曾对此有所讨论。Cornfield 等（1959）采取了更具建设性的视角，提出如下问题：这一未测量混杂因素必须有多强，才能解释掉吸烟与肺癌之间的观测关联？下文将采用 Ding 和 VanderWeele（2016）对该问题的一般表述。
+
+考虑如下因果图：
+\begin{center}
+\begin{causaldag}[x=1.2cm,y=1.1cm]
+  \node (U) at (1,1) {$U$};
+  \node (Z) at (0,0) {$Z$};
+  \node (Y) at (2,0) {$Y$};
+  \draw (U) -- (Z);
+  \draw (U) -- (Y);
+\end{causaldag}
+\end{center}
+该图已以 $X$ 为条件，因此 $Z \indep Y \mid (X, U)$。以 $X$ 和 $U$ 为条件时，观测不到 $Z$ 与 $Y$ 之间的关联；但仅以 $X$ 为条件时，可以观测到 $Z$ 与 $Y$ 之间的关联。尽管可以像 Ding 和 VanderWeele（2016）那样允许 $U$ 为一般类型的变量，但为简化表述，这里假定 $U$ 为二分类变量。
+
+定义两个敏感性参数：
+\[
+  \mathrm{RR}_{ZU \mid x} = \frac{\Pr(U = 1 \mid Z = 1, X = x)}{\Pr(U = 1 \mid Z = 0, X = x)}
+\]
+度量处理与混杂因素之间的关联，而
+\[
+  \mathrm{RR}_{UY \mid x} = \frac{\Pr(Y = 1 \mid U = 1, X = x)}{\Pr(Y = 1 \mid U = 0, X = x)},
+\]
+度量混杂因素与结局之间的关联，二者均以协变量 $X = x$ 为条件。我们可以证明如下主要结果。
+
+\paragraph{定理 17.1}
+在 $Z \indep Y \mid (X, U)$ 下，假定
+\begin{equation}
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} > 1, \quad \mathrm{RR}_{ZU \mid x} > 1, \quad \mathrm{RR}_{UY \mid x} > 1. \tag{Ding 17.1}
+\end{equation}
+则有
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \le \frac{\mathrm{RR}_{ZU \mid x}\mathrm{RR}_{UY \mid x}}{\mathrm{RR}_{ZU \mid x} + \mathrm{RR}_{UY \mid x} - 1}.
+\]
+
+在定理 17.1 中，假定式 (17.1) 不失一般性。若 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} < 1$，可重新标记处理与对照水平，以确保 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} > 1$。若 $\mathrm{RR}_{ZU \mid x} < 1$，可将未测量混杂因素 $U$ 重新定义为 $1 - U$，以确保 $\mathrm{RR}_{ZU \mid x} > 1$。若 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} > 1$ 且 $\mathrm{RR}_{ZU \mid x} > 1$，则 $\mathrm{RR}_{UY \mid x} > 1$ 自动成立。我将这一微妙的技术细节留作 Ding 习题 17.2。
+
+若条件独立性 $Z \indep Y \mid (X, U)$ 成立，定理 17.1 给出了处理对结局观测风险比的上界。在这一条件独立性假定下，处理与结局之间的关联完全源于处理与混杂因素的关联 $\mathrm{RR}_{ZU \mid x}$，以及混杂因素与结局的关联 $\mathrm{RR}_{UY \mid x}$。该上界等于 $\mathrm{RR}_{ZU \mid x} \times \mathrm{RR}_{UY \mid x} / (\mathrm{RR}_{ZU \mid x} + \mathrm{RR}_{UY \mid x} - 1)$。Lee（2011）曾给出类似的不等式。该不等式也与线性模型中的 Cochran 公式或遗漏变量偏倚公式有关，相关内容已在 Ding 第 16 章习题 16.2 中回顾。
+
+反之，要产生某一特定的观测风险比 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$，两个混杂度量 $\mathrm{RR}_{ZU \mid x}$ 与 $\mathrm{RR}_{UY \mid x}$ 不能任意取值。二者的函数 $\mathrm{RR}_{ZU \mid x} \times \mathrm{RR}_{UY \mid x} / (\mathrm{RR}_{ZU \mid x} + \mathrm{RR}_{UY \mid x} - 1)$ 必须至少与 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 一样大。
+
+下面给出定理 17.1 的证明。
+
+\paragraph{定理 17.1 的证明}
+定义
+\[
+  f_{1,x} = \Pr(U = 1 \mid Z = 1, X = x), \quad f_{0,x} = \Pr(U = 1 \mid Z = 0, X = x).
+\]
+可将 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 分解为
+\begin{align*}
+  &\phantom{={}}\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \\
+  &= \frac{\Pr(Y = 1 \mid Z = 1, X = x)}{\Pr(Y = 1 \mid Z = 0, X = x)} \\
+  &= \frac{\left[\begin{aligned}
+        &\Pr(U = 1 \mid Z = 1, X = x)\Pr(Y = 1 \mid Z = 1, U = 1, X = x) \\
+        &\quad + \Pr(U = 0 \mid Z = 1, X = x)\Pr(Y = 1 \mid Z = 1, U = 0, X = x)
+      \end{aligned}\right]}{\left[\begin{aligned}
+        &\Pr(U = 1 \mid Z = 0, X = x)\Pr(Y = 1 \mid Z = 0, U = 1, X = x) \\
+        &\quad + \Pr(U = 0 \mid Z = 0, X = x)\Pr(Y = 1 \mid Z = 0, U = 0, X = x)
+      \end{aligned}\right]} \\
+  &= \frac{\left[\begin{aligned}
+        &\Pr(U = 1 \mid Z = 1, X = x)\Pr(Y = 1 \mid U = 1, X = x) \\
+        &\quad + \Pr(U = 0 \mid Z = 1, X = x)\Pr(Y = 1 \mid U = 0, X = x)
+      \end{aligned}\right]}{\left[\begin{aligned}
+        &\Pr(U = 1 \mid Z = 0, X = x)\Pr(Y = 1 \mid U = 1, X = x) \\
+        &\quad + \Pr(U = 0 \mid Z = 0, X = x)\Pr(Y = 1 \mid U = 0, X = x)
+      \end{aligned}\right]} \\
+  &= \frac{f_{1,x}\mathrm{RR}_{UY \mid x} + 1 - f_{1,x}}{f_{0,x}\mathrm{RR}_{UY \mid x} + 1 - f_{0,x}} \\
+  &= \frac{(\mathrm{RR}_{UY \mid x} - 1)f_{1,x} + 1}{\frac{\mathrm{RR}_{UY \mid x} - 1}{\mathrm{RR}_{ZU \mid x}}f_{1,x} + 1}.
+\end{align*}
+利用 Ding 习题 17.1 的结论，可以验证 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 关于 $f_{1,x}$ 递增。
+因此，令 $f_{1,x} = 1$，可得
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \le \frac{(\mathrm{RR}_{UY \mid x} - 1) + 1}{\frac{\mathrm{RR}_{UY \mid x} - 1}{\mathrm{RR}_{ZU \mid x}} + 1} = \frac{\mathrm{RR}_{ZU \mid x}\mathrm{RR}_{UY \mid x}}{\mathrm{RR}_{ZU \mid x} + \mathrm{RR}_{UY \mid x} - 1}.
+\]
+\par\noindent\hfill$\square$
+
+在定理 17.1 的证明中，我们得到了如下恒等式：
+\begin{equation}
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} = \frac{(\mathrm{RR}_{UY \mid x} - 1)f_{1,x} + 1}{\frac{\mathrm{RR}_{UY \mid x} - 1}{\mathrm{RR}_{ZU \mid x}}f_{1,x} + 1}. \tag{Ding 17.2}
+\end{equation}
+但这一恒等式涉及三个参数
+\[
+  \{f_{1,x}, \mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x}\};
+\]
+相关公式见 Ding 习题 17.4。相比之下，定理 17.1 中的上界仅涉及两个参数
+\[
+  \{\mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x}\}
+\]
+用以度量混杂因素的强度。在数学上，恒等式 (17.2) 强于定理 17.1 中的不等式。然而，与定理 17.1 相比，式 (17.2) 涉及更多敏感性参数。因此，敏感性分析中存在精确性与便利性之间的权衡。
+
+\compsub{Ding 17.2}{E 值}
+
+下面的引理 17.1 有助于导出定理 17.1 的若干有趣推论。我将该引理的证明留作 Ding 习题 17.3。
+
+\paragraph{引理 17.1}
+对 $w_1 > 1$ 且 $w_2 > 1$，定义 $\beta(w_1, w_2) = w_1 w_2 / (w_1 + w_2 - 1)$。
+\begin{enumerate}
+  \item $\beta(w_1, w_2)$ 关于 $w_1$ 与 $w_2$ 对称；
+  \item $\beta(w_1, w_2)$ 关于 $w_1$ 与 $w_2$ 均递增；
+  \item $\beta(w_1, w_2) \le w_1$ 且 $\beta(w_1, w_2) \le w_2$；
+  \item $\beta(w_1, w_2) \le w^2 / (2w - 1)$，其中 $w = \max(w_1, w_2)$。
+\end{enumerate}
+
+由定理 17.1 与引理 17.1(3) 可得
+\[
+  \mathrm{RR}_{ZU \mid x} \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}, \quad \mathrm{RR}_{UY \mid x} \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}},
+\]
+或等价地，
+\[
+  \min(\mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x}) \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}.
+\]
+因此，要解释掉观测到的相对危险度，两个混杂度量 $\mathrm{RR}_{ZU \mid x}$ 与 $\mathrm{RR}_{UY \mid x}$ 都必须至少与 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 一样大。Cornfield 等（1959）首先导出了不等式 $\mathrm{RR}_{ZU \mid x} \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$，该式也称为\term{Cornfield 不等式}{Cornfield inequality}（Gastwirth 等，1998）。Schlesselman（1978）导出了不等式 $\mathrm{RR}_{UY \mid x} \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$。这些不等式与信息论中的\term{数据处理不等式}{data processing inequality}有关\footnote{在信息论中，\term{互信息}{mutual information}
+\[
+  I(A, B) = \iint p(a, b) \log_2 \frac{p(a, b)}{p(a)p(b)}\,\mathrm{d}a\mathrm{d}b
+\]
+度量两个随机变量 $A$ 与 $B$ 之间的相依性，其中 $p(\cdot)$ 表示 $(A, B)$ 的联合密度或边际密度。\emph{数据处理不等式}是一个著名结论：若 $Z \indep Y \mid U$，则 $I(Z, Y) \le I(Z, U)$ 且 $I(Z, Y) \le I(U, Y)$。Lihua Lei 与 Bin Yu 都曾向我指出 Cornfield 不等式与数据处理不等式之间的联系。}。
+
+若定义 $w = \max(\mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x})$，则由定理 17.1 与引理 17.1(4) 可得
+\begin{align*}
+  & w^2 / (2w - 1) \ge \beta(\mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x}) \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \\
+  \Longrightarrow \quad & w^2 - 2\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} w + \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} \ge 0,
+\end{align*}
+这是一个二次不等式。其中一个根 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - \sqrt{\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}(\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - 1)}$ 恒小于或等于 $1$，因此有
+\[
+  w = \max(\mathrm{RR}_{ZU \mid x}, \mathrm{RR}_{UY \mid x}) \ge \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} + \sqrt{\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}(\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - 1)}.
+\]
+因此，要解释掉观测到的相对危险度，两个混杂度量 $\mathrm{RR}_{ZU \mid x}$ 与 $\mathrm{RR}_{UY \mid x}$ 的最大值必须至少与 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} + \sqrt{\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}(\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - 1)}$ 一样大。基于这一结果，VanderWeele 和 Ding（2017）引入了如下 E 值的概念，用于度量观察性研究中的因果关系证据。
+
+\paragraph{定义 17.1（E 值）}
+给定观测条件风险比 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$，将\term{E 值}{E-value}定义为
+\[
+  \mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} + \sqrt{\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}(\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}} - 1)}.
+\]
+
+E 值是针对参数 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 定义的。在实践中，估计 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 伴有抽样误差。我们可以基于估计得到的 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 计算 E 值，也可以计算 $\mathrm{RR}_{ZY \mid x}^{\mathrm{obs}}$ 置信下限与置信上限对应的 E 值。
+
+Fisher 的 P 值用于度量随机试验中的因果效应证据。我们已在 Ding 第二部分讨论过基于 FRT 的 P 值。然而，在大样本观察性研究中，P 值可能难以作为因果效应证据的良好度量。即使真实因果效应为 0，微小的未测量混杂也会使估计值产生偏倚；由于抽样不确定性很小，这可能导致极小的 P 值。在大样本观察性研究中，抽样不确定性通常是次要的，而由未测量混杂引起的不确定性往往是首要问题，且不会随样本量增大而减弱。VanderWeele 和 Ding（2017）认为，在观察性研究中，E 值是度量因果效应证据的更好指标。
+
+\compsub{Ding 17.3}{一个经典例子}
+
+下面重温一个经典例子。
+
+\paragraph{例 17.1}
+Hammond 和 Horn（1958）利用美国人群研究了吸烟与肺癌之间的关系。忽略协变量时，他们的数据可由如下 $2 \times 2$ 表表示：
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & 肺癌 & 无肺癌 \\
+\midrule
+吸烟者 & 397 & 78557 \\
+非吸烟者 & 51 & 108778 \\
+\bottomrule
+\end{tabular}
+\end{center}
+基于这些数据，他们得到风险比估计值 10.73，其 95\% 置信区间为 $[8.02, 14.36]$（计算公式见 Ding 附录 A.3.2 节）。要解释掉该点估计值，E 值为
+\[
+  10.73 + \sqrt{10.73 \times (10.73 - 1)} = 20.95;
+\]
+要解释掉该置信下限，E 值为
+\[
+  8.02 + \sqrt{8.02 \times (8.02 - 1)} = 15.52.
+\]
+
+Ding 图 17.1 展示了要解释掉风险比点估计值与置信下限所需的两个混杂度量联合取值。具体而言，要解释掉点估计值，二者必须落在实线上方的区域内；要解释掉置信下限，二者必须落在虚线上方的区域内\footnote{经简单代数运算可知，实线与虚线均为双曲线。}。
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.5]{ding17-1.pdf} % book: Figure 17.1
+  \caption*{\textbf{Ding 图 17.1}\quad 基于 Hammond 和 Horn（1958）的数据，解释掉观测风险比所需的混杂强度。}
+\end{figure}
+
+下面的简单 R 代码计算了例 17.1 中的数值：
+\begin{RCode}[例 17.1：定义 E 值函数并计算风险比点估计]
+> ## e-value based on RR
+> evalue = function(rr)
++ {
++   rr + sqrt(rr*(rr - 1))
++ }
+>
+> p1  = 397/(397+78557)
+> p0  = 51/(51+108778)
+> rr = p1/p0
+> logrr = log(p1/p0)
+> se    = sqrt(1/397+1/51-1/(397+78557)-1/(51+108778))
+> upper = exp(logrr+1.96*se)
+> lower = exp(logrr-1.96*se)
+>
+> ## point estimate
+> rr
+\end{RCode}
+\begin{verbatim}
+[1] 10.72978
+\end{verbatim}
+\begin{RCode}[例 17.1：置信下限]
+> ## lower CI
+> lower
+\end{RCode}
+\begin{verbatim}
+[1] 8.017414
+\end{verbatim}
+\begin{RCode}[例 17.1：基于点估计的 E 值]
+> ## e-value based on rr
+> evalue(rr)
+\end{RCode}
+\begin{verbatim}
+[1] 20.94733
+\end{verbatim}
+\begin{RCode}[例 17.1：基于置信下限的 E 值]
+> ## e-value based on lower CI
+> evalue(lower)
+\end{RCode}
+\begin{verbatim}
+[1] 15.51818
+\end{verbatim}

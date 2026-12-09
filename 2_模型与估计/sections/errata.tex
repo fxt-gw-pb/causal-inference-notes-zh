@@ -1,0 +1,92 @@
+% 由 board.py build 生成 errata.tex 的模板：各任务的行写在 errata.d/<任务>.tex，不要直接改 errata.tex。
+\section*{附录\quad 与原书的差异说明}
+\phantomsection\addcontentsline{toc}{section}{附录\quad 与原书的差异说明}
+
+下列各处原书有误或可疑，已用推导、代码或上下文核对。“本讲义”一栏是正文的写法；写“照译”的保留原文，未作改动。
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{2.8cm} p{4.0cm} p{3.0cm} p{4.4cm}@{}}
+\toprule
+位置 & 原书 & 本讲义 & 说明\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+% ---- errata.d/S11.tex ----
+技术要点 11.1，连接函数一句 & $g\{\mathrm{E}[Y\mid X]\}=\sum_{i=1}^{p}\theta_iX_i$ & 求和从 $i=0$ 起 & 原书笔误，同框其余各式都从 $i=0$ 起（$X_0=1$ 对应截距）\\
+11.3 节第 2 段 & $\mathrm{E}[Y\mid A=a]=\theta_0+\theta_1A$ & $\mathrm{E}[Y\mid A]=\theta_0+\theta_1A$ & 原书等号两边的 $a$ 与 $A$ 不一致，与同段前文统一\\
+% ---- errata.d/S12.tex ----
+12.1 节 & 戒烟者平均比未戒烟者年长 4 岁 & 年长 3.4 岁 & 表 12.1 为 46.2 岁与 42.8 岁；用 NHEFS 数据核对，差值为 3.4\\
+12.4 节边注（零效应保持性） & 如果条件可交换性成立，则 $\mathrm{E}[Y]=\beta_0$ & 如果边际可交换性成立，则 $\mathrm{E}[Y]=\beta_0$ & 只有条件可交换性时不一定成立：各层效应相反、平均效应为零，而治疗概率随 $L$ 变化时，$\mathrm{E}[Y]\neq\beta_0$\\
+12.6 节边注（$SW^C$ 的均值） & 关于 $\Pr[C=0\mid A]$ 的模型设定正确时 & 关于 $\Pr[C=0\mid L,A]$ 的模型设定正确时 & 均值为 1 取决于分母的模型；治疗为二分类时，分子的模型是饱和的\\
+技术要点 12.2 & $\mathrm{E}\bigl[\frac{g[A]}{f[A\mid L]}(Y-u)\bigr]=0$ & $\mathrm{E}\bigl[\frac{g[A]I(A=a)}{f[A\mid L]}(Y-u)\bigr]=0$ & 原书漏印示性函数，上文的 Hájek 均值只涉及 $A=a$ 的个体\\
+% ---- errata.d/S13.tex ----
+技术要点 13.2，偏倚的公式 & $\mathrm{E}\bigl[\pi(L)\bigl(\tfrac{1}{\pi(L)}-\tfrac{1}{\pi^*(L)}\bigr)$ $\times(b(L)-b^*(L))\bigr]$ & 括号内两项对调 & 原书相差一个负号，推导见补充框；不影响双重稳健性的结论\\
+技术要点 13.3，$\hat\psi_{1,AIPW}-\hat\psi_{0,AIPW}$ 的展开式 & 最后一项前为减号 & 改为加号 & 由同框第一个等式的右侧直接相减可得\\
+细节要点 13.1 第 2 段 & 在这种有结构正性的情形下 & 在这种缺乏结构正性的情形下 & 同一句后面的括号说明是结构非正性\\
+细节要点 13.2 第 3 段 & 将 $A=0$ 设为 0 & 将 $A$ 设为 0 & 与前半句“将 $A$ 设为 1”对应\\
+13.5 节，可识别性条件一段 & 选择偏倚（细节要点 12.2） & 细节要点 12.1 & 讨论选择偏倚的是细节要点 12.1，本节后文也引用 12.1\\
+13.5 节，敏感性分析一段 & 因所有已知混杂因素均未测量而几乎完全满足可交换性 & 均已测量 & 混杂因素均未测量时，可交换性不可能接近成立\\
+技术要点 13.3 & $\widehat{\pi}(|L)$ & $\widehat{\pi}(L)$ & 多印一条竖线，与技术要点 13.2 的记号统一\\
+% ---- errata.d/C06.tex ----
+\ifshowcomp
+Ding 12.1.2 节脚注 1 & $\mu_z(X_i,\hat\beta_1)$ & $\mu_z(X_i,\hat\beta_z)$ & 下标应随 $z$ 变化\\
+\fi
+% ---- errata.d/S14.tex ----
+14.1 节 & 层的例子写作“未戒烟者、女性、白人……” & 删去“未戒烟者” & 这些层由 $L$ 的取值组合定义，治疗 $A$ 不属于 $L$\\
+技术要点 14.1 & $H(\psi^\dagger)=Y\exp[-\psi_1^\dagger a-\psi_2^\dagger aL]$ & $Y\exp[-\psi_1^\dagger A-\psi_2^\dagger AL]$ & $H$ 由观察到的治疗 $A$ 计算，与 14.5 节的写法一致\\
+14.5 节，网格搜索一段 & $\hat\alpha_1$ 的最小值 & $|\hat\alpha_1|$ 的最小值 & 要找的是最接近 0 的 $\hat\alpha_1$\\
+14.6 节，最后一个模型 & $\mathrm{E}[Y^a-Y^{a=0}]=\beta_1a+\cdots$ & $\mathrm{E}[Y^a-Y^{a=0}\mid A=a,L]=\beta_1a+\cdots$ & 右边含 $L_j$，左边应以 $A=a$ 和 $L$ 为条件\\
+细节要点 14.1 第 2 段 & 通过 g 估计求得，其中 $V$ 由 $L$ 代替 & 用 $V$ 代替 $L$ & 伪总体中只有 $V$ 造成的混杂，g 估计应以 $V$ 为条件\\
+% ---- errata.d/S15.tex ----
+15.4 节，关于正性的一段 & 0.01\% of the study population & 0.1\% & 2 人在约 1600 人中约占 0.1\%，原书小数点有误\\
+15.4 节，匹配的例子 & individual 1089, 1088 & 照译 & 这是数据文件的行号；按全书所用的编号，应为 22005 号和 21983 号\\
+15.4 节末，关于限制的例子 & 2 名评分高于 0.67 的戒烟者是仅有的 50 岁以上、吸烟不足 10 年者 & 照译 & 按本书数据，这样的人共有 5 名（4 人戒烟，1 人未戒烟）\\
+15.5 节末段 & flexible specifications cubic splines & 灵活的设定（如三次样条…… & 原文漏 such as\\
+% ---- errata.d/C07.tex ----
+\ifshowcomp
+Ding 定义 13.1 之后的两式 & 左边写作 $e(X_i,\hat\alpha)$ & $\hat\tau_T^{\mathrm{dr}}$ & 排印错误\\
+同上，第二式 & $\hat\tau_T^{\mathrm{ht}}-\frac1{n_1}\sum\{o(1-Z)+Z\}\mu_0$ & $\hat\tau_T^{\mathrm{ht}}+\frac1{n_1}\sum\{o(1-Z)-Z\}\mu_0$ & 由定义 13.1 展开可得，原书符号有误\\
+Ding 13.1 节末，$\hat\tau_{\mathrm T}$ 的简化式之后 & 式 (??) & 式 (6.12) & 原书交叉引用未解析；对照可知指 Lin 估计量的等价形式 $\hat\tau_{\mathrm L}=\hat\tau-\hat\gamma^{\mathsf T}\hat\tau_X$\\
+Ding 定理 13.3 & $\mu_{0\mathrm T}^{\mathrm{dr}}$ & $\tilde\mu_{0\mathrm T}^{\mathrm{dr}}$ & 漏波浪号，与式 (13.4) 和证明一致\\
+Ding 15.5.3 节，匹配后的平衡检验 & the absence of stars for all coefficients & 所有协变量的系数均不再带有星号 & 输出中截距仍有一个星号（$P=0.0137$）。这在意料之中：匹配后处理组约占一半，截距约为 0.5，而检验的原假设是 0\\
+\fi
+% ---- errata.d/S16.tex ----
+16.4 节正文两处 & Technical Point 16.6 & 技术要点 16.7 & 依从者效应的证明在技术要点 16.7\\
+技术要点 16.2 末段 & Section 16.2 & 16.3 节 & 识别所需的强假定（齐性）见 16.3 节\\
+技术要点 16.3 证明 & condition (ii) holds & 条件 (ii) 和 (iii) 成立 & $\E[Y^{a=0}\mid Z=1]=\E[Y^{a=0}\mid Z=0]$ 需要可交换性，即条件 (iii)\\
+技术要点 16.4、16.7 & usual IV estimator & 常规工具变量估计目标 & 所讨论的是识别，不是估计量\\
+16.4 节倒数第二段 & requires \ldots\ several forms of heterogeneity & 不存在某些形式的异质性 & 括号内的例子说明异质性会破坏这一划分，原书漏 absence of\\
+细节要点 16.3 & conditional mean of the observed mean & 观测结局的条件均值 & 笔误；同框作者名 Thistlewaite 应为 Thistlethwaite\\
+技术要点 16.3 末尾 & 第 5 段与第 6--7 段内容大体重复 & 照译 & 原书修订时留下的重复，不是译稿重复\\
+16.2 节，第 3 段末句 & the denominator of the IV estimator & IV 估计目标的分母 & 同段讨论的是估计目标，与技术要点 16.4 的改法一致\\
+技术要点 16.1 & $a\in[0,1]$，$z\in[0,1]$ & $a\in\{0,1\}$，$z\in\{0,1\}$ & 二分类取值，原书误用区间记号\\
+% ---- errata.d/C08.tex ----
+\ifshowcomp
+Ding 例 21.1，关于 $b$ 的二次不等式 & 右端系数 $z_{1-\alpha/2}$ & $z_{1-\alpha/2}^2$ & 由置信集 $\hat\tau_A^2(b)/\hat V_A(b)\le z_{1-\alpha/2}^2$ 两边乘 $\hat V_A(b)$ 可得，原书漏平方\\
+Ding 21.2.2 节、21.4.2 节 & the $1-\alpha/2$ upper quantile & $1-\alpha/2$ 分位数 & $z_{1-\alpha/2}\approx1.96$ 是 $1-\alpha/2$ 分位数（上 $\alpha/2$ 分位数），与 Ding 4.1 节的译法一致\\
+Ding 21.3.1 节 & 点估计量 $\hat\tau_{\mathrm{c},\mathrm{L}}p$ & $\hat\tau_{\mathrm{c},\mathrm{L}}$ & 排印错误，多出字母 $p$\\
+\fi
+% ---- errata.d/C09.tex ----
+\ifshowcomp
+Ding 式 (25.3) & $(\beta_u+\beta_0\gamma_u)U+\varepsilon_Y$ & $(\beta_u+\beta\gamma_u)U+\varepsilon_Y+\beta\varepsilon_D$ & 把 (25.2) 代入 (25.1) 即得\\
+Ding 式 (25.7) & 误差项 $\varepsilon_Y$ & $\varepsilon_Y+\beta\varepsilon_D$ & 同上\\
+Ding 25.2.2 节 & 即使不假定所有 $\gamma_j$ 为零 & 即使不假定所有 $\alpha_j$ 为零 & 定义 25.2 放宽的是直接效应 $\alpha_j=0$；$\gamma_j$ 不能为零\\
+\fi
+% ---- errata.d/S17.tex ----
+17.4 节，因果对比的公式 & $k=0,2,\ldots$ & $k=0,1,2,\ldots$ & 排印错误\\
+17.5 节末段 & difference 0.2\% & $-0.2\%$ & 80.4\% 减 80.6\%，原书漏负号（置信区间也以负值为中心）\\
+17.4 节末段 & 最大差值 $-1.4\%$（$-3.4\%$，0.7\%） & 照译 & 按官方程序复算为 $-1.9\%$（$-5.0\%$，1.3\%），结论相同\\
+17.1 节 & varies over time $t$ & 随时间 $k$ 变化 & 本章的时间指标为 $k$\\
+细节要点 17.2 末段 & the hazard ratio at time 2 is the probability & 时刻 2 的危险率是……概率 & 所列的条件概率是危险率，不是危险率比\\
+17.3 节首段 & $k=0,1,\ldots,k_{\mathrm{end}}$ & 末项改为 $k_{\mathrm{end}}-1$ & 结局为 $D_{k+1}$，随访止于 $k_{\mathrm{end}}$\\
+17.3 节，联合概率 & $\Pr[C_{k+1}=0,D_{k+1}=0\mid A=a]$ & 下标改为 $k$ & 前一句讨论的是截至时刻 $k$ 的比例\\
+17.3 节，例子第二条 & $\Pr[D_1=0\mid C_0=0]$ & $\Pr[D_1=0\mid C_1=0]$ & 与第四条及乘积公式一致\\
+17.4 节，危险率的记号 & hazard $\Pr[D_{k+1}=0\mid D_k=0,L=l,A]$ & $\Pr[D_{k+1}=1\mid D_k=0,L=l,A]$ & 危险率是发生事件的概率\\
+% ---- errata.d/S18.tex ----
+18.2 节第 1 段 & under a standard least squares loss; see Technical Point 18.1 & 照译 & 技术要点 18.1 讲样本拆分与交叉拟合，没有讨论最小二乘损失；本章其他要点框也没有，疑为修订残留\\
+技术要点 18.2 第 1 段，条件偏倚式 & $\{b(X)-\widehat{b}(X)\}\mid Tr$ & $\{b(X_i)-\widehat{b}(X_i)\}\mid T_r$ & 前两项用 $X_i$，第三项漏下标；条件记号与前文 $T_r$ 不一致\\
+技术要点 18.2 第 3 段 & $n^{1/2}\widehat{se}(\widehat{\psi}_{\text{cross-fit}})$ is semiparametric efficient with standard error \ldots & 照译 & 半参数有效的是估计量 $\widehat{\psi}_{\text{cross-fit}}$；$n^{1/2}\widehat{\mathrm{se}}(\widehat{\psi}_{\text{cross-fit}})$ 收敛到这一标准差\\
+\end{longtable}
+}

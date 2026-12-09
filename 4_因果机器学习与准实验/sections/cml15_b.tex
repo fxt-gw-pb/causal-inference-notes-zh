@@ -1,0 +1,321 @@
+\subsection{用于 CATE 模型选择与集成的评分}
+
+上一节概述了如何在不同元学习策略之间作定性选择。本节讨论如何利用样本外评分实现选择过程的自动化，并进一步探讨如何将不同估计策略得到的模型集成为单一的 CATE 模型。在本节中，我们设想用户已将数据拆分为训练集与评分集，并基于训练集拟合了一组候选 CATE 模型 $T := \{\tau_1, \dots, \tau_M\}$。
+这些模型可以对应于不同的元学习策略以及不同的回归型算法。例如，$\tau_1$ 可以是采用随机森林回归算法的 X-学习器所得结果，$\tau_2$ 是采用梯度 boosting 回归算法的 X-学习器所得结果，$\tau_3$ 是采用线性／logistic 模型算法的 DR-学习器所得结果。
+
+%%box:split
+\begin{supfig}{三份数据的用途}
+\begin{center}
+\definecolor{okO}{RGB}{213,94,0}\definecolor{okB}{RGB}{0,114,178}\definecolor{okG}{RGB}{0,158,115}
+\begin{tikzpicture}[font=\small, >=Latex, b/.style={draw, rounded corners=2pt, align=center, minimum width=31mm, minimum height=11mm, inner sep=3pt}]
+\node[b, draw=okB] (a) at (0,1.5) {训练集}; \node[b, draw=okO] (s) at (5.2,1.5) {评分集}; \node[b, draw=okG] (t) at (10.4,1.5) {测试集};
+\node[b] (a2) at (0,0) {拟合多余函数和\\$M$ 个候选模型}; \node[b] (s2) at (5.2,0) {选择或合并\\得到 $\tau_*$}; \node[b] (t2) at (10.4,0) {检验 $\tau_*$：异质性、\\校准、排序};
+\draw[->] (a)--(a2); \draw[->] (s)--(s2); \draw[->] (t)--(t2); \draw[->] (a2)-- node[above, font=\footnotesize]{$\tau_1,\dots,\tau_M$} (s2); \draw[->] (s2)-- node[above]{$\tau_*$} (t2);
+\end{tikzpicture}
+\end{center}
+评分集用来选择模型（29.2 节），测试集只用来评价选出的模型（29.3 节）。若用评分集评价 $\tau_*$，选中的模型恰好是在这份数据上表现最好的一个，结果会偏于乐观。401(k) 例子按 60\%、20\%、20\% 划分。
+\end{supfig}
+%%endbox
+
+设 $n$ 为评分集的样本量。我们的目标是利用评分集（带置信度地）评估这 $M$ 个模型中哪一个更准确，并设计方法来选取单一模型 $\tau_*$——它既可以是 $T$ 中的某一个模型，也可以是这些模型按权重 $(w_1, \dots, w_M)$ 组成的集成，即 $\tau_*(X) = \sum_{i=1}^M w_i \tau_i(X)$。理想情况下，该模型 $\tau_*$ 应能与 $T$ 中的最优模型相竞争，即以高概率成立：
+\begin{equation}
+  \E(\tau_*(X) - \tau_0(X))^2 \le \min_{j=1}^M \E(\tau_j(X) - \tau_0(X))^2 + \epsilon(n, M), \tag{CML 15.2.1}
+\end{equation}
+其中误差函数 $\epsilon(n, M)$ 应随 $n$ 快速衰减至零，且随候选模型数量 $M$ 缓慢增长。我们可以再次采用双重稳健结局方法，将该问题视作以双重稳健代理结局 $Y_i(\hat{\eta})$ 为标签的回归问题，进而运用回归问题中的模型评分、集成、模型选择与堆叠技术。
+
+\subsubsection{带置信度的模型比较}
+
+我们可以将双重稳健损失
+\begin{equation}
+  \hat{L}_{DR}(\tau; \hat{\eta}) := \mathbb{E}_n(Y(\hat{\eta}) - \tau(X))^2 \tag{CML 15.2.2}
+\end{equation}
+作为每个候选模型的质量评分。由于关注在 $T$ 中选择模型，我们首要关心的是选取一个能准确对模型排序的评分函数。由此，我们首要关心两个模型评分的\emph{差值}，即
+\begin{equation}
+  \hat{\delta}_{i,j}(\hat{\eta}) = \hat{L}_{DR}(\tau_i; \hat{\eta}) - \hat{L}_{DR}(\tau_j; \hat{\eta}), \tag{CML 15.2.3}
+\end{equation}
+能否良好地近似均方误差的\emph{差值}，即
+\begin{equation}
+  \delta^*_{i,j} = \E(\tau_i(X) - \tau_0(X))^2 - \E(\tau_j(X) - \tau_0(X))^2. \tag{CML 15.2.4}
+\end{equation}
+
+考虑评分及其差值的总体对应量：
+\begin{align}
+  L_{DR}(\tau; \eta) &:= \E(Y(\eta) - \tau(X))^2, \tag{CML 15.2.5} \\
+  \delta_{i,j}(\eta) &:= L_{DR}(\tau_i; \eta) - L_{DR}(\tau_j; \eta). \tag{CML 15.2.6}
+\end{align}
+由于 $\E[Y(\eta_0) \mid X] = \tau_0(X)$，有\footnote{请作为习题证明。}：
+\begin{equation}
+  \delta_{i,j}(\eta_0) = \delta^*_{i,j}. \tag{CML 15.2.7}
+\end{equation}
+
+此外，将平方项直接展开即可得到，估计值 $\hat{\eta}$ 处的总体差值满足
+\begin{align*}
+  \delta_{i,j}(\hat{\eta}) &= \E\bigl[\tau_i(X)^2 - \tau_j(X)^2 - 2\,Y(\hat{\eta})(\tau_i(X) - \tau_j(X))\bigr] \\
+                           &= \E\bigl[\tau_i(X)^2 - \tau_j(X)^2 - 2\,\E[Y(\hat{\eta}) \mid X](\tau_i(X) - \tau_j(X))\bigr].
+\end{align*}
+因此，由 $\hat{\eta}$ 的估计误差引起的模型比较误差为
+\[
+  \delta_{i,j}(\hat{\eta}) - \delta_{i,j}(\eta_0) = 2\,\E\bigl[\E[Y(\eta_0) - Y(\hat{\eta}) \mid X](\tau_i(X) - \tau_j(X))\bigr].
+\]
+可见，良好的评分规则应采用偏倚较小的代理标签，即令下式较小：
+\begin{equation}
+  \mathrm{bias}(X; \hat{\eta}) := \E[Y(\eta_0) - Y(\hat{\eta}) \mid X]. \tag{CML 15.2.8}
+\end{equation}
+双重稳健代理标签恰好具备这一性质。具体而言，基于前几节的结果可以证明\footnote{请作为习题证明。}：
+\begin{equation}
+  \mathrm{bias}(X; \hat{\eta}) = \E\bigl[(H(\mu_0) - H(\hat{\mu}))(g_0(D, Z) - \hat{g}(D, Z)) \mid X\bigr]. \tag{CML 15.2.9}
+\end{equation}
+由此推得，$\hat{\eta}$ 的估计误差所导致的模型 $\tau_i$ 与 $\tau_j$ 之间的比较误差为
+\[
+  2\,\E\bigl[(H(\mu_0) - H(\hat{\mu}))(g_0(D, Z) - \hat{g}(D, Z))(\tau_i(X) - \tau_j(X))\bigr].
+\]
+该式具有双重稳健性质：只要 $H(\hat{\mu})$ 或 $\hat{g}$ 中任意一个估计准确，两个模型之间的比较就会准确。此外，评分差值还满足 Neyman 正交性\footnote{请作为习题证明。}：
+\begin{equation}
+  \partial_\eta \delta_{i,j}(\eta_0) = 0. \tag{CML 15.2.10}
+\end{equation}
+又因为 $\hat{\delta}_{i,j}(\eta)$ 是 $\delta_{i,j}(\eta)$ 的经验对应量，故可应用 Neyman 正交性的通用框架推得，评分差值估计 $\hat{\delta}_{i,j}(\hat{\eta})$ 具有 $\sqrt{n}$ 渐近正态性\footnote{类似定理对交叉拟合估计同样成立。实践中，既可以使用在训练集上构造的多余函数估计（该训练集同时也用于构造函数 $\{\tau_1, \dots, \tau_M\}$），也可以在评分集内部实施交叉拟合。}：
+
+\paragraph{定理 15.2.1} 设 $\nu_{ij}(X) = \tau_i(X) - \tau_j(X)$，假设对某个常数 $c > 0$ 有 $\mathbb{E}_n \nu_{ij}(X)^2 \ge c$，并令 $n$ 趋于无穷。只要 $\hat{\mu}$ 与 $\hat{g}$ 在单独的样本上估计并满足
+\[
+  \sqrt{n}\E\bigl[(H(\mu_0) - H(\hat{\mu}))(g_0(D, Z) - \hat{g}(D, Z))\nu_{ij}(X)\bigr] \approx 0,
+\]
+且两个多余函数均相合，即
+\begin{equation}
+  \|\hat{\mu} - \mu_0\|_{L^2} + \|\hat{g} - g_0\|_{L^2} \approx 0, \tag{CML 15.2.11}
+\end{equation}
+则多余函数 $\hat{\mu}, \hat{g}$ 的估计误差对两个模型评分差值的估计误差没有一阶影响：
+\[
+  \sqrt{n}(\hat{\delta}_{i,j}(\hat{\eta}) - \delta^*_{i,j}) \approx \sqrt{n}\,\mathbb{E}_n \bigl[(Y(\eta_0) - \tau_i(X))^2 - (Y(\eta_0) - \tau_j(X))^2 - \delta^*_{i,j}\bigr].
+\]
+因而，估计 $\hat{\delta}_{i,j}$ 集中在 $\delta^*_{i,j}$ 的 $1/\sqrt{n}$ 邻域内，其偏离受正态分布律控制：
+\begin{equation}
+  \sqrt{n}(\hat{\delta}_{i,j}(\hat{\eta}) - \delta^*_{i,j}) \overset{\mathrm{a}}{\sim} N(0, \mathsf{V}), \tag{CML 15.2.12}
+\end{equation}
+其中
+\[
+  \mathsf{V} := \E\Bigl((Y(\eta_0) - \tau_i(X))^2 - (Y(\eta_0) - \tau_j(X))^2 - \delta^*_{i,j}\Bigr)^2.
+\]
+此外，两模型性能差异的置信区间可构造为
+\begin{equation}
+  \Pr\left(\delta^*_{i,j} \in \left[\hat{\delta}_{i,j}(\hat{\eta}) \pm c\sqrt{\hat{\mathsf{V}}/n}\right]\right) \approx 1 - \alpha, \tag{CML 15.2.13}
+\end{equation}
+其中 $c$ 为标准正态分布的 $(1 - \alpha/2)$ 分位数，且
+\[
+  \hat{\mathsf{V}} := \mathbb{E}_n\Bigl((Y(\hat{\eta}) - \tau_i(X))^2 - (Y(\hat{\eta}) - \tau_j(X))^2 - \hat{\delta}_{i,j}(\hat{\eta})\Bigr)^2.
+\]
+
+\paragraph{注 15.2.1（依赖于样本的基模型）} 假定 $\mathbb{E}_n \nu_{ij}(X)^2$ 不小于某个不依赖于 $n$ 的正常数 $c$，是为了保证方差 $V$ 非零。在实践中，由于训练集的样本量会随评分集一同增大，候选模型本身也会随 $n$ 变化。随着训练集样本量趋于无穷，$c$ 很可能收敛于零，此时 $V$ 也会收敛于零。上述定理允许我们比较预测值之差的均方不小于某一常数的模型。如果希望比较差异程度（即 $\E \nu_{ij}(X)^2$）随样本量收缩的模型，在渐近正态近似中就需要更加谨慎。此时，更恰当的做法是考察自归一化量的渐近性质：
+\[
+  \sqrt{\frac{n}{V_n}}(\hat{\delta}_{i,j}(\hat{\eta}) - \delta^*_{i,j}),
+\]
+其中由于允许 $\tau_i, \tau_j$ 依赖于 $n$，现在也允许 $V_n$ 依赖于 $n$。在这种情况下，为了忽略 $\hat{\eta}$ 带来的误差，需要满足
+\[
+  \sqrt{\frac{n}{V_n}}\E\bigl[(H(\mu_0) - H(\hat{\mu}))(g_0(D, Z) - \hat{g}(D, Z))\nu_{ij}(X)\bigr] \approx 0.
+\]
+评分之差等于 $-\nu_{ij}(X)\{2Y(\eta_0)-\tau_i(X)-\tau_j(X)\}$，它给定 $X$ 的条件方差为 $4\nu_{ij}(X)^2\Var(Y(\eta_0)\mid X)$。总方差不小于条件方差的期望，所以
+\[
+  V_n \ge 4\E \nu_{ij}(X)^2 \Var(Y(\eta_0) \mid X).
+\]
+因此，若假定 $\Var(Y(\eta_0) \mid X) \ge c > 0$，则有 $V_n \ge 4c\|\nu_{ij}\|_{L^2}^2$，从而只需满足
+\[
+  \sqrt{n}\E\left[(H(\mu_0) - H(\hat{\mu}))(g_0(D, Z) - \hat{g}(D, Z))\frac{\nu_{ij}(X)}{\|\nu_{ij}\|_{L^2}}\right] \approx 0.
+\]
+若几乎必然成立 $|\nu_{ij}(X)| \le C\|\nu_{ij}\|_{L^2}$，则上式在如下标准条件下即成立：
+\[
+  \sqrt{n}\|H(\mu_0) - H(\hat{\mu})\|_{L^2}\,\|g_0 - \hat{g}\|_{L^2} \approx 0.
+\]
+即便该条件不成立，应用 Cauchy--Schwarz 不等式可知，只需满足
+\[
+  \sqrt{n}\sqrt{\E\bigl[(H(\mu_0) - H(\hat{\mu}))^2(g_0(D, Z) - \hat{g}(D, Z))^2\bigr]} \approx 0,
+\]
+而在如下条件下该式成立：
+\begin{equation}
+  \sqrt{n}\|H(\mu_0) - H(\hat{\mu})\|_{L^4}\,\|g_0 - \hat{g}\|_{L^4} \approx 0. \tag{CML 15.2.14}
+\end{equation}
+此外，为了使置信区间有效，还需要满足
+\begin{equation}
+  \frac{|\mathsf{V} - \hat{\mathsf{V}}|}{\hat{\mathsf{V}}} \approx 0. \tag{CML 15.2.15}
+\end{equation}
+若分母有正常数下界，上式在温和的正则条件下即成立。然而，若考虑分离程度以某种速率 $\sigma_n^2$ 收缩的模型，我们可以对方差估计施加相同的收缩速率；此时，需要方差的估计误差以快于 $\sigma_n^2$ 的速率收缩。因此，我们只能比较分离程度至少主导方差估计预期误差的模型。这一分离程度在阶数上始终大于 $1/n$。不过，该速率究竟能取多小，还取决于各多余函数估计量各自的收敛速率，而不只取决于它们收敛速率的乘积。
+
+\paragraph{注 15.2.2（归一化可解释 DR-评分）} 损失 $\hat{L}_{DR}(\tau; \hat{\eta})$ 在实践中可能不易解释，因为其结果取决于结局中未观测到的异质性以及结局的计量单位。
+作为一种更易解释的性能度量，我们可以将任意候选模型的损失与在训练样本上拟合的最优常数效应模型的损失作比较。设 $\hat{\tau}_c$ 表示常数效应模型，它恒输出在训练数据上估计得到的平均处理效应估计值 $\hat{\theta}$。由此可定义归一化评分：
+\begin{equation}
+  \hat{S}(\tau; \hat{\eta}) = \frac{\hat{L}_{DR}(\hat{\tau}_c; \hat{\eta}) - \hat{L}_{DR}(\tau; \hat{\eta})}{\hat{L}_{DR}(\hat{\tau}_c; \hat{\eta})}. \tag{CML 15.2.16}
+\end{equation}
+该指标可解释为相对于常数模型的相对性能改进，取值在 $(-\infty, 1]$ 中。评分越大，提示 CATE 模型越好。此外，对于任何合理的模型，该评分都是 $[0, 1]$ 中的非负数。
+
+%%box:score
+\begin{supnote}[补充理解：归一化评分为什么通常很小]
+式 (15.2.16) 的分母含有正交信号自身的变异，任何模型都不能减少这一部分。即使候选模型就是真实的 $\tau_0$，评分在大样本下也只有
+\[
+\frac{\Var\{\tau_0(X)\}}{\Var\{\tau_0(X)\}+\E[\Var\{Y(\eta_0)\mid X\}]} .
+\]
+以 401(k) 数据为例，第 28 章复现中正交信号的标准差约为 11.3 万美元。若真实 CATE 的标准差为 6000 美元，评分的上限约为 0.003。因此评分只适合在同一份数据上比较不同模型，不能像 $R^2$ 那样按大小判断模型的好坏。
+\end{supnote}
+%%endbox
+
+\subsubsection{与最优模型竞争}
+
+双重稳健损失还可用于构造集成 $\tau_*$，使其能与 $T$ 中的最优模型相竞争。最简单的做法是选取评分最优的模型，即
+\begin{equation}
+  \tau_* = \arg\min_{\tau \in T} \hat{L}_{DR}(\tau; \hat{\eta}). \tag{CML 15.2.17}
+\end{equation}
+该模型满足式 (15.2.1) 中的理想性能保证，其中（例如参见 Foster 和 Syrgkanis，2023）
+\[
+  \epsilon(n, M) \lesssim \sqrt{\frac{\log(M)}{n}} + \|H(\mu_0) - H(\hat{\mu})\|_{L^2}\,\|g_0 - \hat{g}\|_{L^2}.
+\]
+这一结果中的主导项并不理想，因为它没有随样本量 $n$ 以 $1/n$ 的速率快速衰减。例如，对于参数基模型，我们预期基模型的均方误差达到 $\lesssim 1/n$，此时上述 $1/\sqrt{n}$ 速率就会成为主导项。
+
+这种方法的一个问题在于，所优化的模型空间是非凸的（即在单个模型构成的集合上优化）。可以通过堆叠方法缓解这种非凸性：将优化空间凸化，并在基 CATE 模型的线性组合上极小化双重稳健损失，即
+\begin{equation}
+  \tau_* := \sum_{i=1}^M w^*_i \tau_i, \qquad w^* := \arg\min_{w \in W} \hat{L}_{DR}\left(\sum_{i=1}^M w_i \tau_i; \hat{\eta}\right), \tag{CML 15.2.18}
+\end{equation}
+其中 $W$ 既可以是 $\mathbb{R}^M$——此时上式就是以 $\tau_1(X), \dots, \tau_M(X)$ 为协变量、以 $Y(\hat{\eta})$ 为目标结局的 OLS 回归\footnote{这在数学上等价于第 28.2 节介绍的 BLP 方法，只不过这里将基 CATE 模型的预测值作为构造特征。}——也可以是 $M$ 维单纯形，即
+\[
+  W := \left\{w \in \mathbb{R}^M : w_i \ge 0,\; \sum_{i=1}^M w_i = 1\right\},
+\]
+此时上式对应于协变量和结局与 OLS 情形相同的凸回归。
+在对基模型 $\tau_i$ 的质量不作进一步假定的情形下，上述方法得到的模型 $\tau_*$ 满足式 (15.2.1) 中的理想性能保证，其中（例如参见 Foster 和 Syrgkanis，2023；Han 和 Wu，2022）
+\begin{align*}
+  \epsilon(n, M) \lesssim \min\Biggl\{&\frac{M}{n} + \|H(\mu_0) - H(\hat{\mu})\|_{L^4}\,\|g_0 - \hat{g}\|_{L^4}, \\
+                                      &\sqrt{\frac{\log(M)}{n}} + \|H(\mu_0) - H(\hat{\mu})\|_{L^2}\,\|g_0 - \hat{g}\|_{L^2}\Biggr\}.
+\end{align*}
+上述方法关于样本量给出了快速速率保证，但当基模型的数量 $M$ 很大时表现较差。原因在于，对优化空间的凸化引入了对应于各模型权重的 $M$ 个参数，却没有加入促使解稀疏的惩罚项。
+
+通过一种称为 Q-聚合（Q-aggregation；Lecué 和 Rigollet，2014）的惩罚堆叠方法，可以达到理想的主导速率 $\log(M)/n$——它既关于样本量 $n$ 快速衰减，又仅随基模型数量 $M$ 对数增长。
+该方法依据各个模型自身的性能对其施加惩罚：
+\begin{equation}
+  w = \arg\min_{w \in W} \hat{L}_{DR}\left(\sum_{i=1}^M w_i \tau_i; \hat{\eta}\right) + \sum_{i=1}^M w_i \hat{L}_{DR}(\tau_i; \hat{\eta}), \tag{CML 15.2.19}
+\end{equation}
+其中 $W$ 为 $M$ 维单纯形。这是一个 $M$ 维凸优化规划，可用现代凸优化求解器极快求解。由此得到的集成模型以统计上最优的主导速率与最优模型竞争（参见 Lan 和 Syrgkanis，2023）：
+\[
+  \epsilon(n, M) \lesssim \frac{\log(M)}{n} + \|H(\mu_0) - H(\hat{\mu})\|_{L^4}\,\|g_0 - \hat{g}\|_{L^4}.
+\]
+
+%%box:qagg
+\begin{supderiv}[补充推导：Q-聚合的惩罚项]
+记 $\tau_w=\sum_i w_i\tau_i$，$w$ 在单纯形上。对每个个体，$\sum_i w_i(Y-\tau_i)^2=(Y-\tau_w)^2+\sum_i w_i(\tau_i-\tau_w)^2$。求平均，
+\[
+\sum_i w_i\hat L_{DR}(\tau_i;\hat\eta)=\hat L_{DR}(\tau_w;\hat\eta)+\sum_i w_i\,\mathbb{E}_n\{\tau_i(X)-\tau_w(X)\}^2 .
+\]
+代入式 (15.2.19)，目标函数等于
+\[
+2\hat L_{DR}(\tau_w;\hat\eta)+\sum_i w_i\,\mathbb{E}_n\{\tau_i(X)-\tau_w(X)\}^2 .
+\]
+第二项是被选模型围绕平均值的离散程度。只有合并能明显减小损失时，目标函数才会把权重分给预测值相差很大的模型；否则权重集中在少数几个表现好的模型上。
+\end{supderiv}
+%%endbox
+
+\paragraph{注 15.2.3（堆叠模型的 ATE 与截距）} 在实践中，也可以在堆叠模型中加入截距项，即
+\begin{equation}
+  w = \arg\min_{w \in W,\, c \in \mathbb{R}} \hat{L}_{DR}\left(c + \sum_{i=1}^M w_i \tilde{\tau}_i; \hat{\eta}\right), \tag{CML 15.2.20}
+\end{equation}
+其中 $\tilde{\tau}_i$ 是去均值后的 CATE 模型，即 $\tilde{\tau}_i(X) = \tau_i(X) - \mathbb{E}_n \tau_i(X)$。此时，常数 $c$ 可解释为平均处理效应的最终估计值。鉴于评分数据集通常小于训练数据集，采用来自训练数据集的 ATE 估计值可能更为妥当。例如，可以取训练数据集上 ATE 的双重稳健估计值作为 $c$，记为 $\hat{\theta}_{DR}^{\mathrm{train}}$，而不在评分数据集上对其优化，即
+\begin{equation}
+  w = \arg\min_{w \in W} \hat{L}_{DR}\left(\hat{\theta}_{DR}^{\mathrm{train}} + \sum_{i=1}^M w_i \tilde{\tau}_i; \hat{\eta}\right). \tag{CML 15.2.21}
+\end{equation}
+
+\paragraph{注 15.2.4（面向 CATE 的通用堆叠）} 回归堆叠中通常采用的另一种方法是使用更灵活的堆叠回归器。在 CATE 的堆叠问题中，我们可以将集成问题视作另一个回归问题：利用评分数据集，根据协变量
+\[
+  \tau \circ X := (\tau_1(X), \dots, \tau_M(X)),
+\]
+预测 $Y(\hat{\eta})$。因此，可以调用通用机器学习回归算法求得 $\tau_*$：
+\[
+  \tau_* := O_{T^*}\left(\{\tau \circ X_i, Y_i(\hat{\eta})\}_{i=1}^n\right).
+\]
+然而，在这种情形下应当注意方差与过拟合问题，因为评分数据集的规模通常小于训练数据集。因此，非常灵活的模型可能会使性能恶化。若仅希望与最优基模型竞争，更一般的堆叠回归器的优势并不明确。不过，更一般的回归器有可能找到表现优于最优基模型的模型。在实践中，最常用的回归算法是惩罚线性模型，例如 lasso 或岭回归，并可能要求系数为正。
+
+\paragraph{注 15.2.5（稳定性）} 遗憾的是，基于上述流程（即在训练集上训练通用元学习器模型，并在评分集上评分和堆叠）所选出的最终 CATE 集成模型并不附带置信区间。
+尽管这一流程能够得到均方误差较小的模型，但具体选出的模型可能对数据分析流程中的微小变动相当敏感（例如训练集／评分集拆分的随机性、估计量中的随机性、剔除少量样本等）。即便无法为模型预测或其结构性发现（即哪些是重要特征）构造有效置信区间，针对这类变动对模型开展某种形式的敏感性或稳定性检查依然值得提倡。例如，可以用不同的随机种子重复运行同一流程，或者随机剔除一小部分数据，观察模型各个方面的稳定程度。在下一节中，我们还将讨论可在独立验证集上执行的更正式的统计检验（即若将数据拆分为训练集／评分集／验证集），用以验证所选 CATE 模型的各个方面。
+
+\paragraph{例 15.2.1（简单 DGP 中的模型选择）} 我们重新考察例 15.1.1 中的三个数据生成过程。下文展示了 Q-聚合集成在每个数据生成过程的一份随机样本（$n = 500$）上的表现。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.32\linewidth}\centering
+    \compfig[0.98]{cml15-9a.pdf}\\[-2pt]
+    {\small (a) DGP 1}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}\centering
+    \compfig[0.98]{cml15-9b.pdf}\\[-2pt]
+    {\small (b) DGP 2}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\linewidth}\centering
+    \compfig[0.98]{cml15-9c.pdf}\\[-2pt]
+    {\small (c) DGP 3}
+  \end{minipage}
+  \caption{三个简单 DGP 中 Q-聚合集成的 CATE 预测值（原书没有图注，此句为本讲义所加）。} % book: Figure 15.9
+\end{figure}
+
+此外，在图 29.10 中，我们以 100 次试验的 CATE RMSE 为指标，展示了每种元学习方法以及三种集成方法变体（基于 Q-聚合、凸回归以及直接选取单一最优评分模型）的平均表现。我们发现，尽管在每个 DGP 中最优的学习器各不相同，但集成学习器在所有情形下均始终接近最优者，而其余每一种学习器都至少在一个 DGP 中大幅落后。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    & DGP 1 & DGP 2 & DGP 3 \\
+    \midrule
+    \multirow{2}{*}{DR}
+      & $[0.016 \pm 0.012]$ & $[0.193 \pm 0.036]$ & $[0.049 \pm 0.011]$ \\
+      & $0.015\ (0.036)$    & $0.195\ (0.243)$    & $0.047\ (0.070)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{DRX}
+      & $[0.012 \pm 0.009]$ & $[0.193 \pm 0.037]$ & $[0.178 \pm 0.034]$ \\
+      & $0.010\ (0.030)$    & $0.195\ (0.243)$    & $0.181\ (0.230)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{R}
+      & $[0.002 \pm 0.007]$ & $[0.374 \pm 0.080]$ & $[0.374 \pm 0.079]$ \\
+      & $0.000\ (0.020)$    & $0.418\ (0.421)$    & $0.418\ (0.421)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{T}
+      & $[0.038 \pm 0.005]$ & $[0.235 \pm 0.007]$ & $[0.036 \pm 0.011]$ \\
+      & $0.037\ (0.047)$    & $0.232\ (0.245)$    & $0.035\ (0.056)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{X}
+      & $[0.010 \pm 0.008]$ & $[0.235 \pm 0.007]$ & $[0.223 \pm 0.006]$ \\
+      & $0.008\ (0.028)$    & $0.232\ (0.245)$    & $0.221\ (0.235)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{DAX}
+      & $[0.013 \pm 0.008]$ & $[0.156 \pm 0.053]$ & $[0.155 \pm 0.045]$ \\
+      & $0.010\ (0.030)$    & $0.151\ (0.243)$    & $0.149\ (0.232)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{Q}
+      & $[0.017 \pm 0.014]$ & $[0.165 \pm 0.049]$ & $[0.037 \pm 0.012]$ \\
+      & $0.014\ (0.038)$    & $0.161\ (0.243)$    & $0.035\ (0.056)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{凸回归}
+      & $[0.019 \pm 0.013]$ & $[0.163 \pm 0.042]$ & $[0.038 \pm 0.011]$ \\
+      & $0.018\ (0.037)$    & $0.164\ (0.236)$    & $0.037\ (0.056)$ \\
+    \addlinespace[3pt]
+    \multirow{2}{*}{最优}
+      & $[0.017 \pm 0.015]$ & $[0.171 \pm 0.055]$ & $[0.037 \pm 0.013]$ \\
+      & $0.011\ (0.042)$    & $0.164\ (0.269)$    & $0.036\ (0.061)$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{100 次试验中各元学习与集成方法在三个简单 DGP 下的 CATE RMSE 表现。每个单元格显示 100 次试验中 RMSE 的 $[\text{均值} \pm \text{标准差}]$、中位数（95\% 分位数）。} % book: Figure 15.10
+\end{figure}
+
+\paragraph{例 15.2.2（401(k) 例子中的模型选择）} 我们还从模型比较与集成的视角重新考察 401(k) 例子。首先，我们在图 29.11 中考察各元学习模型相较于常数模型的性能比较。我们发现，在统计上无法得出其中任何一个模型的 RMSE 性能优于常数效应模型的结论。（译注：图中 S-学习器置信区间的下端几乎正好为 0，图注称之为勉强显著；同时比较五个模型时，不宜据此认为它更优。）
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-11.pdf} % book: Figure 15.11
+  \caption{各元学习器模型相较于常数处理效应基线的评分差值及置信区间。我们发现，在所有模型中，仅对 S-学习器勉强能以统计显著性确认其 CATE 评估精度优于常数效应模型。}
+\end{figure}
+
+随后，我们考察各种堆叠方法选出的集成模型。我们发现，OLS 或岭回归等非常灵活的方法可能相当不稳定，而将权重约束为正或落在单纯形内、或促使集成呈现稀疏性的方法在定性上更为合理。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig[0.84]{cml15-12.pdf} % book: Figure 15.12
+  \caption{401(k) 例子中不同堆叠集成模型的 CATE 预测值。回归与分类的机器学习算法均采用梯度 boosting 树（基于 \texttt{xgboost} 库）。CATE 在对应于等距收入分位数的收入网格点上预测，所有其他协变量均代入其中位数取值。作为对比，每幅子图还展示了基于收入构造特征的简单线性形式得到的双重稳健 CATE 最优线性预测子及其 5\%--95\% 置信区间。}
+\end{figure}
+
+随后，出于可解释性考量，我们考察驱动 Q-聚合所选集成模型预测结果的主要因素。具体做法是在该模型的预测值上拟合一棵简单的浅层二叉回归树。鉴于该集成将权重主要赋予了 DR-学习器模型，所得结论与例 15.1.4 相似。
+
+\begin{figure}[htbp]
+  \centering
+  \compfig{cml15-13.pdf} % book: Figure 15.13
+  \caption{以单棵二叉回归树蒸馏基于 Q-聚合的堆叠集成模型。}
+\end{figure}
